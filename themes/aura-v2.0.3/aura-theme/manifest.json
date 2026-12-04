@@ -1,0 +1,24 @@
+{
+  "id": "aura-theme",
+  "name": "Aura Theme",
+  "type": "theme",
+  "version": "2.0.3",
+  "apiVersion": 1,
+  "minAppVersion": "3.0.0",
+  "author": { "name": "Pol Daniel Bordoy" },
+  "description": "Atmospheric reactive glass theme with six skins and a draggable, resizable Orbit Deck: live spectrum, bass-reactive glow and cover-art colours.",
+  "tags": ["glass", "dark", "purple", "reactive", "visualizer", "custom-ui", "mini-player"],
+  "previews": [],
+  "swatch": ["#0b0914", "#18132b", "#9d6bff", "#ff6b9d"],
+  "variants": [
+    { "id": "nebula",   "name": "Nebula",   "swatch": ["#0b0914", "#18132b", "#9d6bff"] },
+    { "id": "popout",   "name": "Pop-Out",  "swatch": ["#120d18", "#241930", "#ff7a59"] },
+    { "id": "dusk",     "name": "Dusk",     "swatch": ["#130e1d", "#221733", "#e056fd"] },
+    { "id": "cobalt",   "name": "Cobalt",   "swatch": ["#060d17", "#0f213b", "#38bdf8"] },
+    { "id": "prism",    "name": "Prism",    "swatch": ["#0c0a16", "#1c1733", "#9d6bff"] },
+    { "id": "obsidian", "name": "Obsidian", "swatch": ["#000000", "#0d0c14", "#b185ff"] }
+  ],
+  "updatedAt": "2026-12-04",
+  "entry": "theme.css",
+  "script": "theme.js"
+}
