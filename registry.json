@@ -879,6 +879,35 @@
           ]
         }
       ]
+    },
+    {
+      "id": "lumen-glass-theme",
+      "name": "Lumen Glass",
+      "type": "theme",
+      "source": "external",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "Pol Daniel Bordoy",
+        "github": "bordoypoldaniel-max"
+      },
+      "description": "A Liquid Glass-inspired LastWave theme with adaptive colors and a refined custom interface.",
+      "tags": [
+        "glass",
+        "liquid-glass",
+        "material-you",
+        "custom-ui",
+        "dark"
+      ],
+      "previews": [
+        "preview.jpg"
+      ],
+      "updatedAt": "2026-12-05",
+      "repo": "bordoypoldaniel-max/Lumen-Glass-Theme",
+      "commit": "154844542d19d9e5ecc9b958acddafd958e275b1",
+      "subpath": "",
+      "stars": 0
     }
   ]
 }
