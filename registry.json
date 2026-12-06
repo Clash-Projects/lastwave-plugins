@@ -879,6 +879,64 @@
           ]
         }
       ]
+    },
+    {
+      "id": "gt3-cockpit",
+      "name": "Porsche 911 GT3 Cockpit",
+      "type": "theme",
+      "source": "official",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "jsjaggi",
+        "github": "jsjaggi"
+      },
+      "description": "Porsche 911 GT3-inspired motorsport cockpit theme with Racing Yellow and Guards Red accents, machined aluminum UI, and precise tachometer-style progress indicators.",
+      "tags": [
+        "motorsport",
+        "porsche",
+        "gt3",
+        "racing",
+        "dark",
+        "mechanical",
+        "cockpit"
+      ],
+      "previews": [
+        "preview.png"
+      ],
+      "swatch": [
+        "#0B0C0E",
+        "#14161B",
+        "#F5C400"
+      ],
+      "updatedAt": "2026-12-06",
+      "featured": false,
+      "staffPick": false,
+      "stars": 0,
+      "path": "themes/gt3-cockpit",
+      "entry": "theme.css",
+      "script": "theme.js",
+      "variants": [
+        {
+          "id": "gt3-night",
+          "name": "GT3 Night Cockpit",
+          "swatch": [
+            "#0B0C0E",
+            "#14161B",
+            "#F5C400"
+          ]
+        },
+        {
+          "id": "gt3-chalk",
+          "name": "GT3 Touring Chalk",
+          "swatch": [
+            "#E8E6E1",
+            "#DCDBD5",
+            "#D90429"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,347 @@
+/* Porsche 911 GT3 Cockpit Theme */
+/* Motorsport-inspired styling with Racing Yellow / Guards Red accents */
+
+:root[data-lw-theme-variant="gt3-night"] {
+  --lw-bg: #0B0C0E;
+  --lw-bg-deep: #0A0B0D;
+  --lw-surface: #14161B;
+  --lw-surface-raised: #181B22;
+  --lw-surface-overlay: #20242C;
+  --lw-bg-elevated: #1A1F2A;
+  --lw-panel-translucent: rgba(10, 11, 13, 0.7);
+  --lw-dock-translucent: rgba(10, 11, 13, 0.85);
+  --lw-rail-translucent: rgba(10, 11, 13, 0.9);
+  
+  --lw-text-primary: #F0F0F2;
+  --lw-text-secondary: #B8BCC0;
+  --lw-text-tertiary: #8A8F96;
+  
+  --lw-accent: #F5C400; /* Racing Yellow */
+  --lw-on-accent: #0A0B0D;
+  --lw-accent-subtle: rgba(245, 196, 0, 0.15);
+  --lw-accent-ink: #F5C400;
+  
+  --lw-outline: rgba(255, 255, 255, 0.08);
+  --lw-outline-soft: rgba(255, 255, 255, 0.04);
+  --lw-divider: rgba(255, 255, 255, 0.06);
+  
+  --lw-success: #22C55E;
+  --lw-warn: #FACC15;
+  --lw-danger: #EF4444;
+  
+  --lw-focus-ring: rgba(245, 196, 0, 0.4);
+  
+  --lw-font-display: 700;
+  --lw-ui-scale: 1;
+  
+  --lw-dock-h: 80px;
+  --lw-titlebar-h: 42px;
+  --lw-track-row-h: 44px;
+}
+
+:root[data-lw-theme-variant="gt3-chalk"] {
+  --lw-bg: #E8E6E1;
+  --lw-bg-deep: #DBDBD5;
+  --lw-surface: #FFFFFF;
+  --lw-surface-raised: #F5F5F7;
+  --lw-surface-overlay: #EBEBED;
+  --lw-bg-elevated: #F0F0F2;
+  --lw-panel-translucent: rgba(232, 230, 225, 0.85);
+  --lw-dock-translucent: rgba(232, 230, 225, 0.7);
+  --lw-rail-translucent: rgba(232, 230, 225, 0.9);
+  
+  --lw-text-primary: #121316;
+  --lw-text-secondary: #555555;
+  --lw-text-tertiary: #7A7A7A;
+  
+  --lw-accent: #D90429; /* Guards Red */
+  --lw-on-accent: #FFFFFF;
+  --lw-accent-subtle: rgba(217, 4, 41, 0.15);
+  --lw-accent-ink: #D90429;
+  
+  --lw-outline: rgba(18, 19, 22, 0.08);
+  --lw-outline-soft: rgba(18, 19, 22, 0.04);
+  --lw-divider: rgba(18, 19, 22, 0.08);
+  
+  --lw-success: #16A34A;
+  --lw-warn: #CA8A04;
+  --lw-danger: #DC2626;
+  
+  --lw-focus-ring: rgba(217, 4, 41, 0.4);
+  
+  --lw-font-display: 700;
+  --lw-ui-scale: 1;
+  
+  --lw-dock-h: 80px;
+  --lw-titlebar-h: 42px;
+  --lw-track-row-h: 44px;
+}
+
+:root[data-lw-theme-variant="gt3-chalk"] {
+  --lw-secondary-accent: #E0A800; /* Racing Yellow (secondary) */
+}
+
+:root[data-lw-theme-variant="gt3-night"] {
+  --lw-secondary-accent: #F5C400; /* Racing Yellow */
+}
+
+/* Title bar - Porsche badge styling */
+[data-lw="title-bar"] {
+  background: linear-gradient(90deg, var(--lw-bg) 0%, var(--lw-bg-deep) 100%) !important;
+  border-bottom: 1px solid var(--lw-outline) !important;
+  height: var(--lw-titlebar-h) !important;
+}
+
+/* Sidebar with machined aluminum feel */
+[data-lw="sidebar"] {
+  background: var(--lw-rail-translucent) !important;
+  border-right: 1px solid var(--lw-outline) !important;
+}
+
+[data-lw="sidebar-item"] {
+  border-radius: 0 12px 12px 0 !important;
+  margin: 4px 8px !important;
+  transition: all 0.2s ease !important;
+  border: 1px solid transparent !important;
+}
+
+[data-lw="sidebar-item"][data-active="true"] {
+  background: radial-gradient(ellipse at 30% 50%, rgba(255,255,255,0.08), transparent 70%) !important;
+  border-color: var(--lw-accent) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12) !important;
+}
+
+[data-lw="sidebar-item"][data-active="true"]::after {
+  content: '' !important;
+  position: absolute !important;
+  right: 8px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 32px !important;
+  height: 2px !important;
+  background: var(--lw-accent) !important;
+  box-shadow: 0 0 8px var(--lw-accent) !important;
+}
+
+/* Player bar - tachometer style progress */
+[data-lw="player-bar"] {
+  background: linear-gradient(180deg, var(--lw-surface-raised) 0%, var(--lw-surface) 100%) !important;
+  border-top: 1px solid var(--lw-outline) !important;
+  height: var(--lw-dock-h) !important;
+  border-radius: 16px 16px 0 0 !important;
+  box-shadow: 0 -4px 12px -4px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* Tachometer-style seekbar */
+[data-lw="player-seekbar"], [data-lw="seekbar-container"] {
+  height: 8px !important;
+  border-radius: 4px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  overflow: hidden !important;
+  position: relative !important;
+}
+
+[data-lw="player-seekbar"]::before, [data-lw="seekbar-container"]::before {
+  content: '' !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  height: 100% !important;
+  background: linear-gradient(90deg, var(--lw-accent), var(--lw-secondary-accent)) !important;
+  box-shadow: 0 0 8px var(--lw-accent) !important;
+  transition: width 0.1s linear !important;
+}
+
+[data-lw="player-seekbar"]::after, [data-lw="seekbar-container"]::after {
+  content: '' !important;
+  position: absolute !important;
+  top: 50% !important;
+  right: -6px !important;
+  transform: translateY(-50%) !important;
+  width: 16px !important;
+  height: 16px !important;
+  background: var(--lw-accent) !important;
+  border-radius: 50% !important;
+  border: 2px solid var(--lw-bg) !important;
+  box-shadow: 0 0 4px var(--lw-accent) !important;
+}
+
+/* Now Playing pill container */
+[data-lw="player-bar"] .dock-left {
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+}
+
+/* Control pills - Racing Yellow focus */
+[data-lw="player-controls"] button,
+[data-lw="player-controls"] .control-button {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 50% !important;
+  border: 1px solid var(--lw-outline) !important;
+  background: var(--lw-surface) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.15s ease !important;
+  color: var(--lw-text-primary) !important;
+}
+
+[data-lw="player-controls"] button:hover,
+[data-lw="player-controls"] .control-button:hover {
+  background: var(--lw-accent) !important;
+  color: var(--lw-on-accent) !important;
+  border-color: var(--lw-accent) !important;
+  box-shadow: 0 0 8px var(--lw-accent) !important;
+}
+
+[data-lw="player-controls"] button:active {
+  transform: scale(0.95) !important;
+}
+
+/* Play/Shuffle/Skip pills - crimson active states */
+[data-lw="shuffle-button"],
+[data-lw="play-button"],
+[data-lw="next-button"],
+[data-lw="prev-button"] {
+  background: var(--lw-surface) !important;
+}
+
+[data-lw="shuffle-button"][data-active="true"],
+[data-lw="play-button"][data-active="true"] {
+  background: linear-gradient(135deg, var(--lw-accent), var(--lw-secondary-accent)) !important;
+  color: var(--lw-on-accent) !important;
+}
+
+/* Track rows - hover state with glowing pill */
+[data-lw="track-row"] {
+  border-radius: 0 0 0 0 !important;
+  transition: all 0.15s ease !important;
+  position: relative !important;
+  overflow: hidden !important;
+}
+
+[data-lw="track-row"]:hover {
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+
+[data-lw="track-row"]:hover::before {
+  content: '' !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: 100% !important;
+  background: linear-gradient(90deg, transparent, rgba(245, 196, 0, 0.1), transparent) !important;
+  opacity: 0 !important;
+  transition: opacity 0.2s ease !important;
+}
+
+[data-lw="track-row"]:hover::before {
+  opacity: 1 !important;
+}
+
+/* Hi-Res / Lossless badges - Porsche spec plate style */
+[data-lw="codec-badge"],
+[data-lw="quality-badge"],
+[data-lw="hi-res-badge"] {
+  background: var(--lw-surface-raised) !important;
+  border: 1px solid var(--lw-outline) !important;
+  border-radius: 4px !important;
+  padding: 2px 8px !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  color: var(--lw-text-secondary) !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+}
+
+[data-lw="hi-res-badge"],
+[data-lw="lossless-badge"] {
+  background: linear-gradient(135deg, var(--lw-accent), var(--lw-secondary-accent)) !important;
+  border-color: var(--lw-accent) !important;
+  color: var(--lw-on-accent) !important;
+  box-shadow: 0 0 8px var(--lw-accent) !important;
+}
+
+/* Album art with chamfered corners */
+[data-lw="artwork"] {
+  border-radius: 8px !important;
+  border: 1px solid var(--lw-outline) !important;
+  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.25) !important;
+  transition: all 0.2s ease !important;
+}
+
+[data-lw="artwork"]:hover {
+  transform: scale(1.03) !important;
+  box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Lyrics view - active line highlighting */
+[data-lw="lyrics-view"] {
+  background: var(--lw-bg) !important;
+}
+
+[data-lw="lyrics-line"] {
+  color: var(--lw-text-secondary) !important;
+  transition: all 0.2s ease !important;
+}
+
+[data-lw="lyrics-line"][data-active="true"] {
+  color: var(--lw-accent) !important;
+  font-weight: 600 !important;
+  text-shadow: 0 0 12px var(--lw-accent) !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+  padding: 8px 16px !important;
+  border-radius: 8px !important;
+  margin: 4px 0 !important;
+}
+
+/* Queue panel styling */
+[data-lw="queue-panel"] {
+  background: var(--lw-bg-elevated) !important;
+  border-left: 1px solid var(--lw-outline) !important;
+}
+
+/* Search bar */
+[data-lw="search-bar"] {
+  background: var(--lw-surface-raised) !important;
+  border-radius: 12px !important;
+  border: 1px solid var(--lw-outline) !important;
+}
+
+/* Duration display */
+[data-lw="track-duration"],
+[data-lw="duration-display"],
+[data-lw="total-duration"] {
+  font-family: "SF Mono", "Menlo", "Monaco", "Consolas", monospace !important;
+  font-weight: 600 !important;
+  color: var(--lw-text-secondary) !important;
+}
+
+[data-lw="time-remaining"]::before {
+  content: "\2212" !important;
+  margin-right: 4px !important;
+  color: var(--lw-accent) !important;
+}
+
+/* Dock container - pointer events re-enabled for controls */
+[data-lw="player-bar"] {
+  pointer-events: auto !important;
+}
+
+/* Status bar and time */
+[data-lw="status-bar"] {
+  color: var(--lw-text-tertiary) !important;
+}
+
+/* Volume slider */
+[data-lw="volume-slider"] input[type="range"] {
+  accent-color: var(--lw-accent) !important;
+}
+
+/* Progress indicator dots for visualizers */
+[data-lw="visualizer"] .progress-dot {
+  background: var(--lw-accent) !important;
+  box-shadow: 0 0 8px var(--lw-accent) !important;
+}
