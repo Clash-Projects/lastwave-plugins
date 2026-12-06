@@ -99,6 +99,7 @@
 }
 
 [data-lw="sidebar-item"] {
+  position: relative !important;
   border-radius: 0 12px 12px 0 !important;
   margin: 4px 8px !important;
   transition: all 0.2s ease !important;
@@ -132,38 +133,13 @@
   box-shadow: 0 -4px 12px -4px rgba(0, 0, 0, 0.3) !important;
 }
 
-/* Tachometer-style seekbar */
+/* Tachometer-style seekbar: accent tokens recolour the app's own fill and handle */
 [data-lw="player-seekbar"], [data-lw="seekbar-container"] {
   height: 8px !important;
   border-radius: 4px !important;
   background: rgba(255, 255, 255, 0.08) !important;
   overflow: hidden !important;
   position: relative !important;
-}
-
-[data-lw="player-seekbar"]::before, [data-lw="seekbar-container"]::before {
-  content: '' !important;
-  position: absolute !important;
-  top: 0 !important;
-  left: 0 !important;
-  height: 100% !important;
-  background: linear-gradient(90deg, var(--lw-accent), var(--lw-secondary-accent)) !important;
-  box-shadow: 0 0 8px var(--lw-accent) !important;
-  transition: width 0.1s linear !important;
-}
-
-[data-lw="player-seekbar"]::after, [data-lw="seekbar-container"]::after {
-  content: '' !important;
-  position: absolute !important;
-  top: 50% !important;
-  right: -6px !important;
-  transform: translateY(-50%) !important;
-  width: 16px !important;
-  height: 16px !important;
-  background: var(--lw-accent) !important;
-  border-radius: 50% !important;
-  border: 2px solid var(--lw-bg) !important;
-  box-shadow: 0 0 4px var(--lw-accent) !important;
 }
 
 /* Now Playing pill container */
@@ -232,13 +208,9 @@
   left: 0 !important;
   right: 0 !important;
   height: 100% !important;
-  background: linear-gradient(90deg, transparent, rgba(245, 196, 0, 0.1), transparent) !important;
-  opacity: 0 !important;
-  transition: opacity 0.2s ease !important;
-}
-
-[data-lw="track-row"]:hover::before {
+  background: linear-gradient(90deg, transparent, var(--lw-accent-subtle), transparent) !important;
   opacity: 1 !important;
+  pointer-events: none !important;
 }
 
 /* Hi-Res / Lossless badges - Porsche spec plate style */
