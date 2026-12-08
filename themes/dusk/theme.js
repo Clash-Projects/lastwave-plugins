@@ -446,6 +446,19 @@ function findLyricIndex(lines, posMs) {
   return match;
 }
 
+// Plain lyrics scraped from the web can carry HTML entities (&#x27;).
+// A textarea decodes them as text only; nothing in it is ever run.
+function decodeLyricText(text) {
+  if (!/&(#x?[0-9a-f]+|[a-z]+);/i.test(text)) return text;
+  const ta = document.createElement('textarea');
+  ta.innerHTML = text;
+  return ta.value;
+}
+
+// Page furniture that web lyric scrapes leave on the first line,
+// e.g. "4 ContributorsTranslationsRomanization".
+const LYRIC_JUNK_RE = /^\d+\s*Contributors?/i;
+
 function parseLyricsPayload(trackId, res) {
   if (!res) {
     return { trackId, status: 'empty', synced: false, lines: [] };
@@ -457,16 +470,16 @@ function parseLyricsPayload(trackId, res) {
   let lines = raw
     .map((l) => ({
       startMs: Math.max(0, Number(l.timeMs) || 0),
-      text: String(l.text || '').trim(),
+      text: decodeLyricText(String(l.text || '').trim()),
     }))
-    .filter((l) => l.text);
+    .filter((l) => l.text && !LYRIC_JUNK_RE.test(l.text));
 
   const synced = Boolean(res.isSynced && lines.length > 0);
   if (!lines.length && res.plainLyrics && String(res.plainLyrics).trim()) {
     lines = String(res.plainLyrics)
       .split(/\r?\n/)
-      .map((line) => ({ startMs: 0, text: line.trim() }))
-      .filter((l) => l.text);
+      .map((line) => ({ startMs: 0, text: decodeLyricText(line.trim()) }))
+      .filter((l) => l.text && !LYRIC_JUNK_RE.test(l.text));
   }
   return {
     trackId,
@@ -489,7 +502,10 @@ function invokeTauriLyrics(track, forceRefresh) {
       album: track.album || '',
       durationSeconds: dur > 0 ? dur : null,
       forceRefresh: Boolean(forceRefresh),
-      wordByWord: false,
+      // Without word timing the app falls back to plain web lyrics; with it,
+      // it returns the same synced lyrics its own view shows. Only line
+      // times are used here.
+      wordByWord: true,
       videoId: track.videoId || null,
       preferredProviderId: 'auto',
       excludeProviderIds: [],
@@ -1187,7 +1203,17 @@ function mountNowPlayingView(container, opts = {}) {
     }
   }
 
+  // Start the stage below the title bar only when one is on screen; in the
+  // app's fullscreen there is none, and a fixed offset left a strip of the
+  // page showing above the stage.
+  function syncStageTop() {
+    const bar = document.querySelector('[data-lw="title-bar"]');
+    const top = bar ? Math.max(0, Math.round(bar.getBoundingClientRect().bottom)) : 0;
+    fs.root.style.setProperty('--dk-fs-top', `${top}px`);
+  }
+
   function syncFullscreenMode() {
+    syncStageTop();
     const nativeImmersive = isNativeImmersiveShell();
     const active = Boolean(currentTrack && (fsUserOpen || nativeImmersive));
     rootEl.dataset.fullscreen = String(active);
@@ -1247,6 +1273,12 @@ function mountNowPlayingView(container, opts = {}) {
   };
   window.addEventListener('keydown', onFsKey, true);
   viewCleanups.push(() => window.removeEventListener('keydown', onFsKey, true));
+
+  const onStageResize = () => {
+    if (!viewDisposed && rootEl.dataset.fsOverlay === 'true') syncStageTop();
+  };
+  window.addEventListener('resize', onStageResize, { passive: true });
+  viewCleanups.push(() => window.removeEventListener('resize', onStageResize));
 
   const onDocFsChange = () => {
     if (!viewDisposed) syncFullscreenMode();

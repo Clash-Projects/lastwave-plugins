@@ -2547,11 +2547,11 @@ body {
   inset: 0;
   /* The stage lives inside the main stage, which stacks under the title bar
      and the floating nav; start below the bar so its window controls stay usable. */
-  top: var(--lw-titlebar-h, 40px);
+  top: var(--dk-fs-top, var(--lw-titlebar-h, 40px));
   /* An ancestor can be taller than the window, so size to the viewport
      rather than trusting bottom: 0. */
   bottom: auto;
-  height: calc(100vh - var(--lw-titlebar-h, 40px));
+  height: calc(100vh - var(--dk-fs-top, var(--lw-titlebar-h, 40px)));
   z-index: var(--dk-z-fullscreen);
   background: var(--lw-bg);
 }
