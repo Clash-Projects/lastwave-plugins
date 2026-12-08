@@ -949,6 +949,80 @@
       "commit": "fc511adf7b18d6359678798aa9416eefc2fa3f5e",
       "subpath": "",
       "stars": 0
+    },
+    {
+      "id": "dusk",
+      "name": "Dusk",
+      "type": "theme",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "Arshpreet Singh",
+        "github": "arshsaini04"
+      },
+      "description": "Frosted translucent smoked-glass redesign with a live Now Playing thumbnail and Dusk sunset backdrop, floating top navigation and bottom player dock, periwinkle and apricot signals, and Slate, Sage, and Bone Well variants.",
+      "tags": [
+        "dark",
+        "light",
+        "glass",
+        "slate",
+        "minimal",
+        "calm",
+        "periwinkle",
+        "apricot",
+        "top-nav",
+        "floating-dock",
+        "accessible"
+      ],
+      "previews": [
+        "previews/home.png",
+        "previews/now-playing.png",
+        "previews/search.png"
+      ],
+      "swatch": [
+        "#0e1017",
+        "#171a23",
+        "#a0b0f4",
+        "#f4ba87"
+      ],
+      "variants": [
+        {
+          "id": "slate",
+          "name": "Dusk (Slate)",
+          "swatch": [
+            "#0e1017",
+            "#171a23",
+            "#a0b0f4"
+          ]
+        },
+        {
+          "id": "sage",
+          "name": "Sage (Ridge)",
+          "swatch": [
+            "#0e1017",
+            "#171a23",
+            "#97ccae"
+          ]
+        },
+        {
+          "id": "well",
+          "name": "Bone Well (Light)",
+          "swatch": [
+            "#f3efea",
+            "#fffdfb",
+            "#3e4999"
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-08",
+      "featured": false,
+      "staffPick": false,
+      "stars": 0,
+      "source": "official",
+      "path": "themes/dusk",
+      "entry": "theme.css",
+      "script": "theme.js"
     }
   ]
 }
