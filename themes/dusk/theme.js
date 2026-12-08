@@ -1473,6 +1473,7 @@ function mountNowPlayingView(container) {
     const repeat = LastWave?.player?.getRepeat?.() || 'off';
 
     fs.root.dataset.playing = String(playing);
+    rootEl.dataset.playing = String(playing);
     for (const btn of [playBtn, fs.playBtn]) {
       btn.innerHTML = playing ? NP_ICONS.pause : NP_ICONS.play;
       btn.setAttribute('aria-label', playing ? 'Pause' : 'Play');
@@ -1731,16 +1732,20 @@ function mountNowPlayingView(container) {
         if (String(liked) !== likeBtn.getAttribute('aria-pressed')) syncLikeState(currentTrack);
       }
 
-      // Energy only drives the fullscreen aurora; scope it there and quantise it
-      // so the orbs are not restyled on every frame.
-      if (isFs) {
-        const targetEnergy = playing ? Math.min(1, liveRms * 1.9) : 0;
-        smoothEnergy += (targetEnergy - smoothEnergy) * 0.14;
-        const energyStr = (Math.round(smoothEnergy * 50) / 50).toFixed(2);
-        if (energyStr !== lastEnergyStr) {
-          lastEnergyStr = energyStr;
+      // Energy drives the fullscreen aurora and the living cover's glow. Write it
+      // only to the visible stage, quantised, so nothing restyles every frame.
+      const calm = isPerfMode() || isReducedMotion();
+      const targetEnergy = playing && !calm ? Math.min(1, liveRms * 1.9) : 0;
+      smoothEnergy += (targetEnergy - smoothEnergy) * 0.14;
+      const energyStr = (Math.round(smoothEnergy * 50) / 50).toFixed(2);
+      const energyKey = `${isFs ? 'fs' : 'np'}:${energyStr}`;
+      if (energyKey !== lastEnergyStr) {
+        lastEnergyStr = energyKey;
+        if (isFs) {
           fs.aurora.style.setProperty('--dk-fs-energy', energyStr);
           fs.coverBox.style.setProperty('--dk-fs-energy', energyStr);
+        } else {
+          coverStage.style.setProperty('--dk-energy', energyStr);
         }
       }
 

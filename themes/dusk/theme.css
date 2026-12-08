@@ -1620,14 +1620,37 @@ body {
   inset: 8%;
   border-radius: 28px;
   background: radial-gradient(circle at 50% 50%, var(--dk-np-glow, var(--lw-accent)) 0%, transparent 72%);
-  opacity: 0.34;
+  /* Breathes with the music (--dk-energy is 0 when paused or calm). */
+  opacity: calc(0.34 + var(--dk-energy, 0) * 0.3);
+  transform: scale(calc(1 + var(--dk-energy, 0) * 0.08));
+  transition: opacity 180ms var(--dk-ease-out), transform 180ms var(--dk-ease-out);
   filter: blur(34px);
   pointer-events: none;
   z-index: 0;
 }
 
 :root[data-lw-theme-variant="well"] .dk-np-cover-glow {
-  opacity: 0.16;
+  opacity: calc(0.16 + var(--dk-energy, 0) * 0.18);
+}
+
+/* Living cover: a slow Canvas-style pan and zoom across the artwork while a
+   track plays; it holds still when paused. */
+.dk-np-cover-img,
+.dk-fs-cover-img {
+  transform-origin: 50% 50%;
+  animation: dk-cover-drift 26s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+
+.dk-np[data-playing="true"] .dk-np-cover-img,
+.dk-np[data-playing="true"] .dk-fs-cover-img {
+  animation-play-state: running;
+}
+
+@keyframes dk-cover-drift {
+  0% { transform: scale(1.06) translate(-1.6%, -1.2%); }
+  50% { transform: scale(1.13) translate(1.4%, 0.6%); }
+  100% { transform: scale(1.08) translate(-0.6%, 1.6%); }
 }
 
 .dk-np-cover {
@@ -3406,6 +3429,12 @@ input[type="range"],
   display: none !important;
 }
 
+:root[data-performance="true"] .dk-np-cover-img,
+:root[data-performance="true"] .dk-fs-cover-img {
+  animation: none !important;
+  transform: none !important;
+}
+
 :root[data-performance="true"] [data-lw="shelf"] :hover > [data-lw="artwork"],
 :root[data-performance="true"] [data-lw="shelf"] [data-lw="artwork"]:hover,
 :root[data-performance="true"] [data-lw="home-page"] [data-dk-home-card="true"] :hover > [data-lw="artwork"],
@@ -3421,6 +3450,13 @@ input[type="range"],
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /* The living cover holds a still, uncropped frame. */
+  .dk-np-cover-img,
+  .dk-fs-cover-img {
+    animation: none !important;
+    transform: none !important;
   }
 
   /* Keep the state change, drop the travel: no hover lifts or press nudges. */
