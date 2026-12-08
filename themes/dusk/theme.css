@@ -22,6 +22,7 @@
   --dk-ink-400: #999fa9;
 
   /* Bone Well (Light Archival Desk Surfaces) */
+  --dk-card-white: #ffffff;
   --dk-card-0: #fffdfb;
   --dk-well-100: #f3efea;
   --dk-well-200: #e9e4dd;
@@ -111,6 +112,13 @@
   --dk-glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
   --dk-glass-hi-strong: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
   --dk-shadow-card: 0 28px 56px -24px rgba(2, 3, 9, 0.72);
+  /* Artwork depth scale: art tile < cover < fullscreen stage. */
+  --dk-shadow-art: 0 20px 42px -14px rgba(2, 3, 9, 0.72);
+  --dk-shadow-cover: 0 28px 60px -18px rgba(2, 3, 9, 0.68);
+  --dk-shadow-stage: 0 32px 72px -18px rgba(2, 3, 9, 0.78);
+  --dk-shadow-disc: 0 24px 54px rgba(2, 3, 9, 0.65);
+  --dk-edge: 0 0 0 1px rgba(255, 255, 255, 0.13);
+  --dk-edge-hi: inset 0 1px 0 rgba(255, 255, 255, 0.24);
   --dk-bg-scrim: linear-gradient(180deg, rgba(14, 16, 23, 0.22) 0%, rgba(14, 16, 23, 0.44) 55%, rgba(14, 16, 23, 0.88) 100%);
   --dk-art-opacity: 0.82;
   --dk-art-filter: blur(18px) saturate(1.38) brightness(0.74);
@@ -212,9 +220,15 @@
   --dk-glass-hero: linear-gradient(155deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 253, 251, 0.64) 60%, rgba(243, 239, 234, 0.72) 100%);
   --dk-glass-solid: var(--dk-card-0);
   --dk-glass-popover: rgba(255, 253, 251, 0.96);
-  --dk-glass-hi: inset 0 1px 0 #ffffff, inset 0 0 0 1px rgba(2, 3, 9, 0.07);
-  --dk-glass-hi-strong: inset 0 1px 0 #ffffff, inset 0 0 0 1px rgba(2, 3, 9, 0.09);
+  --dk-glass-hi: inset 0 1px 0 var(--dk-card-white), inset 0 0 0 1px rgba(2, 3, 9, 0.07);
+  --dk-glass-hi-strong: inset 0 1px 0 var(--dk-card-white), inset 0 0 0 1px rgba(2, 3, 9, 0.09);
   --dk-shadow-card: 0 22px 44px -22px rgba(2, 3, 9, 0.14);
+  --dk-shadow-art: 0 18px 36px -16px rgba(2, 3, 9, 0.2);
+  --dk-shadow-cover: 0 22px 44px -16px rgba(2, 3, 9, 0.22);
+  --dk-shadow-stage: 0 26px 56px -18px rgba(2, 3, 9, 0.24);
+  --dk-shadow-disc: 0 22px 46px rgba(2, 3, 9, 0.22);
+  --dk-edge: 0 0 0 1px rgba(2, 3, 9, 0.08);
+  --dk-edge-hi: inset 0 1px 0 var(--dk-card-white);
   --dk-bg-scrim: linear-gradient(180deg, rgba(243, 239, 234, 0.66) 0%, rgba(243, 239, 234, 0.8) 58%, rgba(233, 228, 221, 0.94) 100%);
   --dk-art-opacity: 0.24;
   --dk-art-filter: blur(22px) saturate(1.1) brightness(1.04);
@@ -278,7 +292,7 @@
   --lw-shadow-transport: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 6px rgba(2, 3, 9, 0.16);
 
   --dk-horizon:
-    radial-gradient(110% 80% at 24% 0%, #fffdfb 0%, var(--dk-well-100) 48%, var(--dk-well-200) 100%);
+    radial-gradient(110% 80% at 24% 0%, var(--dk-card-0) 0%, var(--dk-well-100) 48%, var(--dk-well-200) 100%);
 }
 
 /* ==========================================================================
@@ -946,7 +960,7 @@ body {
 }
 
 [data-lw="hero-header"] .hero-art [data-lw="artwork"] {
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 20px 42px -14px rgba(2, 3, 9, 0.72) !important;
+  box-shadow: var(--dk-edge), var(--dk-shadow-art) !important;
 }
 
 /* Frosted translucent glass Discovery shelves */
@@ -1624,17 +1638,7 @@ body {
   border-radius: 20px;
   overflow: hidden;
   background: var(--dk-glass);
-  box-shadow:
-    0 28px 60px -18px rgba(2, 3, 9, 0.68),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 0 0 1px rgba(255, 255, 255, 0.12);
-}
-
-:root[data-lw-theme-variant="well"] .dk-np-cover {
-  box-shadow:
-    0 22px 44px -16px rgba(2, 3, 9, 0.22),
-    inset 0 1px 0 #ffffff,
-    0 0 0 1px rgba(2, 3, 9, 0.08);
+  box-shadow: var(--dk-shadow-cover), var(--dk-edge-hi), var(--dk-edge);
 }
 
 .dk-np-cover-img {
@@ -2632,9 +2636,7 @@ body {
       rgba(255, 255, 255, 0.045) 4px,
       rgba(16, 18, 28, 0.92) 5px
     );
-  box-shadow:
-    0 24px 54px rgba(2, 3, 9, 0.65),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  box-shadow: var(--dk-shadow-disc), inset 0 0 0 1px rgba(255, 255, 255, 0.16);
   display: grid;
   place-items: center;
   transition: transform 520ms var(--dk-ease-out);
@@ -2714,11 +2716,8 @@ body {
   overflow: hidden;
   background: var(--dk-glass);
   transform: translateX(-10%) scale(calc(1 + var(--dk-fs-energy, 0) * 0.032));
-  box-shadow:
-    0 32px 72px -18px rgba(2, 3, 9, 0.78),
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 0 0 1px rgba(255, 255, 255, 0.14);
-  transition: transform 180ms ease-out;
+  box-shadow: var(--dk-shadow-stage), var(--dk-edge-hi), var(--dk-edge);
+  transition: transform 180ms var(--dk-ease-out);
 }
 
 .dk-fs-cover[data-swap="true"] {
