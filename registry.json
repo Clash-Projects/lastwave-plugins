@@ -908,6 +908,47 @@
       "commit": "70c022d12962b7726830b35235c887b4abce369c",
       "subpath": "",
       "stars": 0
+    },
+    {
+      "id": "material-3",
+      "name": "Material 3",
+      "type": "theme",
+      "source": "external",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "Aarnav L.",
+        "github": "Aarnav-Tech"
+    },
+      "description": "Android-style Material 3 Expressive theme with a floating island player, adaptive colour from the artwork and optional Material You dynamic colour(WIP). Dark, light and dynamic variants.",
+      "tags": [
+        "material",
+        "material-you",
+        "dark",
+        "light",
+        "google",
+        "custom-ui"
+     ],
+      "previews": [
+        "previews/1.png"
+      ],
+      "swatch": [
+        "#141218",
+        "#211F26",
+        "#D0BCFF"
+    ],
+      "variants": [
+        { "id": "dark", "name": "Dark", "swatch": ["#141218", "#211F26", "#D0BCFF"] },
+        { "id": "light", "name": "Light", "swatch": ["#FEF7FF", "#F3EDF7", "#6750A4"] },
+        { "id": "dynamic-dark", "name": "Dynamic Dark", "swatch": ["#101514", "#1D2523", "#7FD6C8"] },
+        { "id": "dynamic-light", "name": "Dynamic Light", "swatch": ["#F6FAF8", "#E9F0EE", "#1F7A6E"] }
+    ],
+      "updatedAt": "2026-12-08",
+      "repo": "Aarnav-Tech/lastwave-material-3",
+      "commit": "662f9a9dd14dab4017948ef5f724ad9ea631578f",
+      "subpath": "",
+      "stars": 0
     }
   ]
 }
