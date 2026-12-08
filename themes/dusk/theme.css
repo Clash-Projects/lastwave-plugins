@@ -57,6 +57,12 @@
   --dk-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --dk-blur: 22px;
 
+  /* Layers: nav strip < transport dock < open title-bar menus < fullscreen */
+  --dk-z-nav: 55;
+  --dk-z-dock: 60;
+  --dk-z-menu: 70;
+  --dk-z-fullscreen: 90;
+
   /* Typography */
   --lw-font-family: "Wix Madefor Text", "Inter", "Segoe UI Variable Text", ui-sans-serif, system-ui, sans-serif;
   --lw-font-display: "Wix Madefor Display", "Wix Madefor Text", "Inter", "Segoe UI Variable Display", ui-sans-serif, system-ui, sans-serif;
@@ -429,7 +435,7 @@ body {
    reach the page (it sits inside the bar's own blur), so lay the glass tint
    over a solid canvas base instead of letting page text bleed through. */
 [data-lw="title-bar"]:has(.lw-popover[data-open="true"]) {
-  z-index: 70 !important;
+  z-index: var(--dk-z-menu) !important;
 }
 
 [data-lw="title-bar"] .lw-popover {
@@ -447,7 +453,7 @@ body {
   bottom: auto !important;
   left: 50% !important;
   transform: translateX(-50%) !important;
-  z-index: 55 !important;
+  z-index: var(--dk-z-nav) !important;
   display: flex !important;
   flex-direction: row !important;
   align-items: center !important;
@@ -1073,7 +1079,7 @@ body {
   bottom: var(--dk-dock-bottom) !important;
   left: 50% !important;
   transform: translateX(-50%);
-  z-index: 60 !important;
+  z-index: var(--dk-z-dock) !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
@@ -2271,7 +2277,7 @@ body {
 .dk-np[data-fs-overlay="true"] .dk-fs {
   position: fixed;
   inset: 0;
-  z-index: 90;
+  z-index: var(--dk-z-fullscreen);
   background: var(--lw-bg);
 }
 
@@ -3401,6 +3407,24 @@ input[type="range"],
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /* Keep the state change, drop the travel: no hover lifts or press nudges. */
+  [data-lw="shelf"] :hover > [data-lw="artwork"],
+  [data-lw="shelf"] [data-lw="artwork"]:hover,
+  [data-lw="home-page"] [data-dk-home-card="true"] :hover > [data-lw="artwork"],
+  [data-lw="home-page"] [data-dk-home-card="true"] [data-lw="artwork"]:hover,
+  [data-lw="plugin-store-card"]:hover,
+  [data-lw="title-bar"] .bar-btn:active,
+  [data-lw="hero-header"] .hero-actions .lw-press:active,
+  [data-lw="immersive-player-dock"] .dock-glyph:active,
+  [data-lw="immersive-player-dock"] .dock-play:active,
+  .dk-np-cta:active,
+  .dk-np-chip-btn:active,
+  .dk-np-icon-btn:active,
+  .dk-np-play-btn:active,
+  .dk-fs-exit-btn:active {
+    transform: none !important;
   }
 }
 
