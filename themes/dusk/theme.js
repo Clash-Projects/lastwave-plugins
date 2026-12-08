@@ -835,7 +835,10 @@ function createFullscreenStage(handlers) {
   };
 }
 
-function mountNowPlayingView(container) {
+// stageOnly: render just the fullscreen stage (opened from LastWave's own
+// Now Playing); closing it calls onClose instead of returning to a Dusk screen.
+function mountNowPlayingView(container, opts = {}) {
+  const stageOnly = Boolean(opts.stageOnly);
   const viewCleanups = [];
   let viewDisposed = false;
   let rafId = 0;
@@ -843,7 +846,7 @@ function mountNowPlayingView(container) {
   let activeTab = store?.get('npTab', 'lyrics') === 'queue' ? 'queue' : 'lyrics';
   let fsView = store?.get('fsView', 'lyrics');
   if (fsView !== 'visual' && fsView !== 'queue') fsView = 'lyrics';
-  let fsUserOpen = false;
+  let fsUserOpen = stageOnly;
   let currentTrack = null;
   let lastTrackKey = '';
   let lastQueueSig = '';
@@ -885,6 +888,7 @@ function mountNowPlayingView(container) {
     cls: 'dk-np',
     attrs: { 'data-empty': 'true', 'data-fullscreen': 'false', 'data-fs-overlay': 'false' },
   });
+  if (stageOnly) rootEl.dataset.stageOnly = 'true';
 
   // Empty state
   const emptyCard = dkEl('div', { cls: 'dk-np-empty' }, [
@@ -935,18 +939,9 @@ function mountNowPlayingView(container) {
     attrs: { type: 'button', 'aria-label': 'Enter fullscreen stage', title: 'Fullscreen stage' },
   });
 
-  // Spotify Canvas and music videos only play in LastWave's own Now Playing,
-  // so offer a switch to it (Dusk keeps styling it) and remember the choice.
-  const canvasBtn = dkEl('button', {
-    cls: 'dk-np-icon-btn',
-    html: NP_ICONS.canvas,
-    attrs: { type: 'button', 'aria-label': 'Switch to LastWave Now Playing (Canvas and music video)', title: 'Canvas & video view' },
-  });
-  canvasBtn.addEventListener('click', () => setNpSource('app'));
-
   const topBar = dkEl('div', { cls: 'dk-np-top' }, [
     backBtn,
-    dkEl('div', { cls: 'dk-np-top-right' }, [specBadge, canvasBtn, eqBtn, miniBtn, fsOpenBtn]),
+    dkEl('div', { cls: 'dk-np-top-right' }, [specBadge, eqBtn, miniBtn, fsOpenBtn]),
   ]);
 
   const coverImg = dkEl('img', {
@@ -1227,6 +1222,10 @@ function mountNowPlayingView(container) {
   });
 
   const closeUserFullscreen = () => {
+    if (stageOnly) {
+      opts.onClose?.();
+      return;
+    }
     fsUserOpen = false;
     syncFullscreenMode();
     if (fsOpenBtn.isConnected) fsOpenBtn.focus({ preventScroll: true });
@@ -1237,14 +1236,17 @@ function mountNowPlayingView(container) {
   }
   viewCleanups.push(() => clearTimeout(idleTimer));
 
+  // Capture phase, and stop it there: Esc closes the stage only, without the
+  // app also leaving Now Playing.
   const onFsKey = (e) => {
     if (e.key === 'Escape' && fsUserOpen) {
       e.preventDefault();
+      e.stopImmediatePropagation();
       closeUserFullscreen();
     }
   };
-  window.addEventListener('keydown', onFsKey);
-  viewCleanups.push(() => window.removeEventListener('keydown', onFsKey));
+  window.addEventListener('keydown', onFsKey, true);
+  viewCleanups.push(() => window.removeEventListener('keydown', onFsKey, true));
 
   const onDocFsChange = () => {
     if (!viewDisposed) syncFullscreenMode();
@@ -1613,6 +1615,13 @@ function mountNowPlayingView(container) {
 
     if (!currentTrack) {
       lastTrackKey = '';
+      if (stageOnly) {
+        // Nothing to show: close once mounting has finished.
+        setTimeout(() => {
+          if (!viewDisposed) opts.onClose?.();
+        }, 0);
+        return;
+      }
       fsUserOpen = false;
       syncFullscreenMode();
       renderQueue();
@@ -1895,6 +1904,11 @@ function mountNowPlayingView(container) {
   setTab(activeTab);
   setFsView(fsView);
   syncTrack(LastWave?.player?.getCurrentTrack?.() || null);
+  if (stageOnly) {
+    requestAnimationFrame(() => {
+      if (!viewDisposed) fs.exitBtn.focus({ preventScroll: true });
+    });
+  }
 
   return () => {
     viewDisposed = true;
@@ -1905,106 +1919,109 @@ function mountNowPlayingView(container) {
   };
 }
 
-/* Now Playing source: Dusk's own stage, or LastWave's view (which plays
-   Spotify Canvas, motion art and music videos that themes cannot reach).
-   Both directions are always available: a button on each view and a
-   track-menu item that works even if the app's view changes shape. */
-const NP_SOURCE_KEY = 'npSource';
-const RETURN_BTN_CLS = 'dk-np-return';
-let npSource = store?.get?.(NP_SOURCE_KEY, 'dusk') === 'app' ? 'app' : 'dusk';
-let offDuskNp = null;
+/* Now Playing: LastWave's own view (Spotify Canvas, motion art, music video)
+   is the only Now Playing screen; Dusk styles it and adds one button that
+   opens Dusk's fullscreen stage (big cover, synced lyrics, visualiser). */
+const STAGE_BTN_CLS = 'dk-np-return';
+const STAGE_HOST_CLS = 'dk-stage-host';
 let appNpObserver = null;
 let appNpRaf = 0;
+let stageHost = null;
+let offStage = null;
+let stageBtnRo = null;
 
-function applyNpSource() {
-  document.documentElement.dataset.dkNpSource = npSource;
-  const canRegister = typeof LastWave?.ui?.registerNowPlayingView === 'function';
-  if (npSource === 'dusk' && !offDuskNp && canRegister) {
-    offDuskNp = LastWave.ui.registerNowPlayingView(
-      { id: 'dusk-now-playing', mount: mountNowPlayingView },
-      pluginId
-    );
-  } else if (npSource === 'app' && offDuskNp) {
-    try { offDuskNp(); } catch (_) { /* already gone */ }
-    offDuskNp = null;
-  }
-  watchAppNowPlaying();
+function closeDuskStage() {
+  if (!stageHost) return;
+  const off = offStage;
+  offStage = null;
+  try { off?.(); } catch (_) { /* already gone */ }
+  stageHost.remove();
+  stageHost = null;
+  document.querySelector(`.${STAGE_BTN_CLS}`)?.focus?.({ preventScroll: true });
 }
 
-function setNpSource(next) {
-  if (disposed || next === npSource) return;
-  npSource = next;
-  store?.set?.(NP_SOURCE_KEY, next);
-  // Leave the click handler before the current view is torn down.
-  requestAnimationFrame(() => {
-    if (disposed) return;
-    applyNpSource();
-    requestAnimationFrame(() => {
-      const target = next === 'app'
-        ? document.querySelector(`.${RETURN_BTN_CLS}`)
-        : document.querySelector('.dk-np-top .dk-np-icon-btn');
-      target?.focus?.({ preventScroll: true });
-    });
-  });
+function openDuskStage() {
+  if (disposed || stageHost || !LastWave?.player?.getCurrentTrack?.()) return;
+  const shell = document.querySelector(SHELL_SEL) || document.body;
+  stageHost = dkEl('div', { cls: STAGE_HOST_CLS });
+  shell.append(stageHost);
+  offStage = mountNowPlayingView(stageHost, { stageOnly: true, onClose: closeDuskStage });
 }
 
-function placeReturnButton() {
+function placeStageButton() {
   appNpRaf = 0;
   // Sit beside the app's top-right controls, not inside them: the app turns
   // that group's hit-testing off while the pointer is idle.
   const np = document.querySelector('[data-lw="now-playing"]');
   const controls = np?.querySelector('.lw-player-controls') || null;
   const host = controls?.parentElement || null;
-  if (!host || host.querySelector(`:scope > .${RETURN_BTN_CLS}`)) return;
+  if (!host || host.querySelector(`:scope > .${STAGE_BTN_CLS}`)) return;
   const btn = dkEl('button', {
-    cls: `dk-np-icon-btn ${RETURN_BTN_CLS}`,
+    cls: `dk-np-icon-btn ${STAGE_BTN_CLS}`,
     html: NP_ICONS.duskStage,
-    attrs: { type: 'button', 'aria-label': 'Switch to the Dusk stage', title: 'Dusk stage' },
+    attrs: { type: 'button', 'aria-label': 'Open Dusk fullscreen stage', title: 'Dusk fullscreen stage' },
   });
-  btn.addEventListener('click', () => setNpSource('dusk'));
+  btn.addEventListener('click', openDuskStage);
   controls.after(btn);
+  // The controls' place differs by window size and layout, so line the
+  // button up with them (to their left, same middle) rather than guessing.
+  const align = () => {
+    if (!btn.isConnected) return;
+    const base = btn.offsetParent;
+    // The controls row can be wider than its buttons, so measure the buttons.
+    let c = null;
+    for (const el of controls.querySelectorAll('button')) {
+      const r = el.getBoundingClientRect();
+      if (r.width && (!c || r.left < c.left)) c = r;
+    }
+    if (!base || !c) return;
+    const b = base.getBoundingClientRect();
+    btn.style.top = `${Math.round(c.top - b.top + (c.height - btn.offsetHeight) / 2)}px`;
+    btn.style.right = `${Math.round(b.right - c.left + 8)}px`;
+  };
+  // Re-measure after the view settles and whenever the pointer moves over it
+  // (the controls wake on pointer movement, so the button is right by the
+  // time it can be reached).
+  let alignRaf = 0;
+  const queueAlign = () => {
+    if (!alignRaf) alignRaf = requestAnimationFrame(() => { alignRaf = 0; align(); });
+  };
+  queueAlign();
+  setTimeout(queueAlign, 450);
+  np.addEventListener('pointermove', queueAlign, { passive: true });
+  stageBtnRo?.disconnect();
+  if (typeof ResizeObserver === 'function') {
+    stageBtnRo = new ResizeObserver(queueAlign);
+    stageBtnRo.observe(controls);
+    stageBtnRo.observe(host);
+  }
 }
 
-function watchAppNowPlaying() {
-  if (npSource !== 'app') {
-    appNpObserver?.disconnect();
-    appNpObserver = null;
-    for (const el of document.querySelectorAll(`.${RETURN_BTN_CLS}`)) el.remove();
-    return;
-  }
-  if (!appNpObserver) {
-    const shell = document.querySelector(SHELL_SEL) || document.body;
-    appNpObserver = new MutationObserver(() => {
-      if (!appNpRaf) appNpRaf = requestAnimationFrame(placeReturnButton);
-    });
-    appNpObserver.observe(shell, { childList: true, subtree: true });
-  }
-  placeReturnButton();
+if (typeof MutationObserver === 'function') {
+  appNpObserver = new MutationObserver(() => {
+    if (!appNpRaf) appNpRaf = requestAnimationFrame(placeStageButton);
+  });
+  appNpObserver.observe(document.querySelector(SHELL_SEL) || document.body, { childList: true, subtree: true });
 }
-
-applyNpSource();
+placeStageButton();
 
 if (typeof LastWave?.ui?.registerTrackMenuItem === 'function') {
   cleanups.push(
     LastWave.ui.registerTrackMenuItem(
-      {
-        id: 'dusk-np-source',
-        label: 'Dusk: switch Now Playing (Dusk stage / Canvas & video)',
-        onClick: () => setNpSource(npSource === 'dusk' ? 'app' : 'dusk'),
-      },
+      { id: 'dusk-stage', label: 'Dusk: open fullscreen stage', onClick: openDuskStage },
       pluginId
     )
   );
 }
 
 cleanups.push(() => {
-  try { offDuskNp?.(); } catch (_) { /* already gone */ }
-  offDuskNp = null;
+  closeDuskStage();
   appNpObserver?.disconnect();
   appNpObserver = null;
+  stageBtnRo?.disconnect();
+  stageBtnRo = null;
   cancelAnimationFrame(appNpRaf);
-  for (const el of document.querySelectorAll(`.${RETURN_BTN_CLS}`)) el.remove();
-  delete document.documentElement.dataset.dkNpSource;
+  for (const el of document.querySelectorAll(`.${STAGE_BTN_CLS}`)) el.remove();
 });
 
 return () => {

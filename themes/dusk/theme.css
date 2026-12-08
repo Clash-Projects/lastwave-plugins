@@ -2564,6 +2564,17 @@ body {
   pointer-events: none !important;
 }
 
+/* The stage opened from LastWave's own Now Playing: a zero-size fixed host,
+   so it never takes part in the app shell's layout; the stage itself is fixed. */
+.dk-stage-host {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: var(--dk-z-fullscreen);
+}
+
 .dk-np[data-fs-native-dock="true"] .dk-fs-dock {
   display: none;
 }

@@ -16,7 +16,7 @@ Calm twilight slate and smoked glass theme for **LastWave 3.0** (`apiVersion: 1`
 - **Slate & Horizon Atmosphere**: Deep twilight slate (`#0e1017`) with an understated apricot-to-periwinkle horizon wash across the top stage and Now Playing.
 - **Smoked Glass with a Lit Top Edge**: `18px` outer and `10px` inner radii with a subtle `1px` top highlight (`inset 0 1px 0`) and soft deep-slate elevation — never glass stacked inside glass.
 - **Sunset Accents**: an apricot dot beside the greeting and a single apricot → plum → periwinkle horizon line along the top of the "For you" card echo the Dusk wallpaper without adding weight.
-- **Balanced Now Playing**: controls and lyrics sit in two matching smoked-glass panels; the active lyric line grows with an accent bar while nearby lines stay readable and earlier ones fade.
+- **One Now Playing, plus a stage**: Now Playing is LastWave's own screen, so Spotify Canvas, motion art and music videos play there, in Dusk's colours. A Dusk button beside its top-right controls opens the fullscreen stage: a big turning cover, synced lyrics whose active line grows while earlier ones fade, a visualiser and Up next.
 - **Two Quiet Signals**: Periwinkle (`#a0b0f4`) marks active playback, focus, and primary pills; warm apricot (`#f4ba87`) marks queued next-up notes, #1 rankings, and highlighted activity.
 - **Calm Grotesk Type**: Medium-weight (`500`) display headings, sentence-case section labels without tracked capitals, and `tabular-nums` across track rows, clocks, and statistics.
 
@@ -24,7 +24,7 @@ Calm twilight slate and smoked glass theme for **LastWave 3.0** (`apiVersion: 1`
 
 - **Contrast checked in every variant**: body, secondary, and tertiary ink, accent pills, and signal colours all clear WCAG AA (4.5:1) on their surfaces.
 - **Follows system settings**: *Increase contrast* firms up strokes and inks, *Reduce transparency* swaps smoked glass for solid slate, Windows High Contrast (`forced-colors`) uses the system palette, and *Reduce motion* and LastWave's Performance Mode turn off animation, blur, and the live spectrum.
-- **Keyboard friendly Now Playing**: arrow keys move between the Lyrics / Up next and fullscreen layout tabs, and the seek bar responds to arrows, Shift+arrows, Home, and End. Opening the fullscreen stage moves focus into it, and Esc returns focus to where you were.
+- **Keyboard friendly stage**: arrow keys move between the stage's Stage / Visual / Up next tabs, and the seek bar responds to arrows, Shift+arrows, Home, and End. Opening the stage moves focus into it, and Esc closes it and returns focus to the Dusk button.
 - **Light on the CPU**: the Now Playing frame loop writes to the page only when a value changes, and the spectrum stops repainting once it settles after you pause.
 
 ## Variants
