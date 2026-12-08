@@ -423,6 +423,20 @@ body {
   color: var(--lw-text-tertiary) !important;
 }
 
+/* Title-bar search results: the title bar is its own stacking context
+   (z 30), so its popover could never rise above the floating nav (z 55).
+   Lift the whole bar while results are open. Its backdrop blur also can't
+   reach the page (it sits inside the bar's own blur), so lay the glass tint
+   over a solid canvas base instead of letting page text bleed through. */
+[data-lw="title-bar"]:has([role="search"] .lw-popover[data-open="true"]) {
+  z-index: 70 !important;
+}
+
+[data-lw="title-bar"] [role="search"] .lw-popover {
+  background: linear-gradient(var(--dk-glass-popover), var(--dk-glass-popover)),
+    var(--lw-bg) !important;
+}
+
 /* Search page: put the title and search pill on the same centred column as
    the shelf cards below them, instead of hugging the stage edge. */
 [data-lw="main-stage"] h1:has(+ form.page-search),
