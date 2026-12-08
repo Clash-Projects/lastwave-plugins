@@ -428,11 +428,11 @@ body {
    Lift the whole bar while results are open. Its backdrop blur also can't
    reach the page (it sits inside the bar's own blur), so lay the glass tint
    over a solid canvas base instead of letting page text bleed through. */
-[data-lw="title-bar"]:has([role="search"] .lw-popover[data-open="true"]) {
+[data-lw="title-bar"]:has(.lw-popover[data-open="true"]) {
   z-index: 70 !important;
 }
 
-[data-lw="title-bar"] [role="search"] .lw-popover {
+[data-lw="title-bar"] .lw-popover {
   background: linear-gradient(var(--dk-glass-popover), var(--dk-glass-popover)),
     var(--lw-bg) !important;
 }
@@ -560,9 +560,18 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   opacity: 1 !important;
+  /* The app nudges labels -4px while the rail is "collapsed" and animates
+     them on the hamburger toggle; Dusk's nav is always labelled. */
+  transform: none !important;
+  transition: color var(--lw-motion-fast, 150ms) ease !important;
   font-size: 13px !important;
   font-weight: 500 !important;
   letter-spacing: 0;
+}
+
+/* The rail is a fixed top strip here, so the collapse toggle has nothing to do. */
+[data-lw="title-bar"] button[aria-label="Toggle navigation"] {
+  display: none !important;
 }
 
 [data-lw="sidebar"] .rail-icon,
