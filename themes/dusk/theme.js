@@ -137,23 +137,95 @@ function unwrapSingleDivHost(home) {
   return host;
 }
 
+/* Home: only the "For you" spotlight is a glass hero card. Every other
+   section is an open shelf on the backdrop, tagged with a kind so Recaps,
+   videos, quick picks and artist shelves can each get their own shape. */
+const HERO_BACKDROP_CLS = 'dk-hero-backdrop';
+const SHELF_AVATAR_CLS = 'dk-shelf-avatar';
+const QUICK_SHELF_RE = /^(listen together|from your library|forgotten favou?rites|listen again|quick picks|jump back in|recently played)/i;
+
 function isHeroSection(child) {
   if (child.matches('[data-lw="hero-header"]')) return true;
-  if (child.querySelector('.hero-actions, .hero-art, [data-lw="hero-header"]')) return true;
-  return !child.querySelector(':scope > h2, :scope > div > h2') && Boolean(child.querySelector('h1, h2, h3'));
+  return Boolean(child.querySelector('[aria-labelledby="spotlight-title"], .hero-actions, .hero-art, [data-lw="hero-header"]'));
+}
+
+function setData(el, key, value) {
+  if (value == null) {
+    if (key in el.dataset) delete el.dataset[key];
+  } else if (el.dataset[key] !== value) {
+    el.dataset[key] = value;
+  }
+}
+
+function shelfKind(child, title) {
+  if (/recap/i.test(title)) return 'recaps';
+  if (QUICK_SHELF_RE.test(title)) return 'quick';
+  const subtitles = [...child.querySelectorAll('.shelf-track > button > div:last-child')]
+    .slice(0, 8)
+    .map((el) => el.textContent.trim());
+  if (/video/i.test(title) || /communit/i.test(title) || subtitles.filter((t) => /\bviews\b/i.test(t)).length >= 2) {
+    return 'videos';
+  }
+  // An artist's own shelf: most cards credit the shelf's title.
+  const name = title.toLowerCase();
+  if (name.length >= 3 && subtitles.length >= 3 &&
+      subtitles.filter((t) => t.toLowerCase().includes(name)).length >= Math.ceil(subtitles.length / 2)) {
+    return 'artist';
+  }
+  return 'default';
+}
+
+function syncHeroBackdrop(hero) {
+  const art = hero.querySelector('[data-lw="artwork"] img');
+  let layer = hero.querySelector(`:scope > .${HERO_BACKDROP_CLS}`);
+  if (!art?.src) {
+    layer?.remove();
+    return;
+  }
+  if (!layer) {
+    layer = dkEl('div', { cls: HERO_BACKDROP_CLS, attrs: { 'aria-hidden': 'true' } }, [
+      dkEl('img', { attrs: { alt: '', decoding: 'async' } }),
+    ]);
+    hero.prepend(layer);
+  }
+  const img = layer.firstElementChild;
+  if (img.getAttribute('src') !== art.src) img.setAttribute('src', art.src);
+}
+
+function syncShelfAvatar(child, kind) {
+  const titleHost = child.querySelector('h2')?.parentElement;
+  let avatar = titleHost?.querySelector(`:scope > .${SHELF_AVATAR_CLS}`) || null;
+  const src = kind === 'artist' ? child.querySelector('.shelf-track [data-lw="artwork"] img')?.src : '';
+  if (!src || !titleHost) {
+    avatar?.remove();
+    return;
+  }
+  if (!avatar) {
+    avatar = dkEl('span', { cls: SHELF_AVATAR_CLS, attrs: { 'aria-hidden': 'true' } }, [
+      dkEl('img', { attrs: { alt: '', decoding: 'async' } }),
+    ]);
+    titleHost.prepend(avatar);
+  }
+  const img = avatar.firstElementChild;
+  if (img.getAttribute('src') !== src) img.setAttribute('src', src);
 }
 
 function applyHomeCardAttrs(child) {
-  const isHero = isHeroSection(child);
-  const singleInnerDiv = child.children.length === 1 && child.firstElementChild?.tagName === 'DIV';
-  const cardTarget = isHero && singleInnerDiv ? child.firstElementChild : child;
-
-  if (cardTarget !== child) {
-    delete child.dataset.dkHomeCard;
-    delete child.dataset.dkHomeHero;
+  if (isHeroSection(child)) {
+    setData(child, 'dkHomeCard', 'true');
+    setData(child, 'dkHomeHero', 'true');
+    setData(child, 'dkHomeShelf', null);
+    setData(child, 'dkShelfKind', null);
+    syncHeroBackdrop(child);
+    return;
   }
-  if (cardTarget.dataset.dkHomeCard !== 'true') cardTarget.dataset.dkHomeCard = 'true';
-  if (isHero && cardTarget.dataset.dkHomeHero !== 'true') cardTarget.dataset.dkHomeHero = 'true';
+  const title = (child.querySelector('h2')?.textContent || '').trim();
+  const kind = shelfKind(child, title);
+  setData(child, 'dkHomeCard', null);
+  setData(child, 'dkHomeHero', null);
+  setData(child, 'dkHomeShelf', 'true');
+  setData(child, 'dkShelfKind', kind);
+  syncShelfAvatar(child, kind);
 }
 
 function tagHomeCards() {
@@ -164,6 +236,7 @@ function tagHomeCards() {
   const host = unwrapSingleDivHost(home);
   for (const child of host.children) {
     if (child.tagName === 'HEADER') continue;
+    if (child.classList.contains(HERO_BACKDROP_CLS)) continue;
     if (!child.querySelector('[data-lw="artwork"], h2, h3, button, img')) continue;
     applyHomeCardAttrs(child);
   }
@@ -1955,9 +2028,12 @@ return () => {
     }
   }
 
-  for (const el of document.querySelectorAll('[data-dk-home-card], [data-dk-home-hero]')) {
+  for (const el of document.querySelectorAll(`.${HERO_BACKDROP_CLS}, .${SHELF_AVATAR_CLS}`)) el.remove();
+  for (const el of document.querySelectorAll('[data-dk-home-card], [data-dk-home-hero], [data-dk-home-shelf]')) {
     delete el.dataset.dkHomeCard;
     delete el.dataset.dkHomeHero;
+    delete el.dataset.dkHomeShelf;
+    delete el.dataset.dkShelfKind;
   }
 
   fontLink?.remove();

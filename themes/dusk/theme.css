@@ -985,9 +985,222 @@ body {
 [data-lw="shelf"] :hover > [data-lw="artwork"],
 [data-lw="shelf"] [data-lw="artwork"]:hover,
 [data-lw="home-page"] [data-dk-home-card="true"] :hover > [data-lw="artwork"],
-[data-lw="home-page"] [data-dk-home-card="true"] [data-lw="artwork"]:hover {
+[data-lw="home-page"] [data-dk-home-card="true"] [data-lw="artwork"]:hover,
+[data-lw="home-page"] [data-dk-home-shelf="true"]:not([data-dk-shelf-kind="quick"]) .shelf-track > button:hover [data-lw="artwork"] {
   transform: translateY(-3px);
-  box-shadow: 0 0 0 1px var(--lw-outline), 0 18px 34px -12px rgba(2, 3, 9, 0.72) !important;
+  box-shadow: var(--dk-edge), var(--dk-shadow-art) !important;
+}
+
+/* ==========================================================================
+   Home — one cinematic hero, then open shelves with their own shapes
+   ========================================================================== */
+
+/* Home gets a wider column than the other pages, so rows show ~8 covers. */
+[data-lw="home-page"] {
+  --dk-stage-max-w: 1280px;
+  --dk-stage-gutter: max(clamp(20px, 3vw, 40px), calc((100% - 1280px) / 2));
+}
+
+/* Hero: the spotlight mix's own artwork, blurred, fills the card. */
+[data-lw="home-page"] [data-dk-home-hero="true"] {
+  padding: 26px 28px !important;
+  min-height: 248px;
+}
+
+[data-lw="home-page"] [data-dk-home-hero="true"] > section {
+  position: relative;
+  z-index: 1;
+}
+
+[data-lw="home-page"] [data-dk-home-hero="true"] > .dk-hero-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 1 !important;
+}
+
+.dk-hero-backdrop img {
+  position: absolute;
+  inset: -25%;
+  width: 150%;
+  height: 150%;
+  object-fit: cover;
+  filter: blur(56px) saturate(1.5);
+  opacity: 0.5;
+}
+
+.dk-hero-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, rgba(14, 16, 23, 0.5) 0%, rgba(14, 16, 23, 0.18) 52%, rgba(14, 16, 23, 0.62) 100%);
+}
+
+:root[data-lw-theme-variant="well"] .dk-hero-backdrop img {
+  opacity: 0.34;
+  filter: blur(56px) saturate(1.2);
+}
+
+:root[data-lw-theme-variant="well"] .dk-hero-backdrop::after {
+  background: linear-gradient(100deg, rgba(255, 253, 251, 0.62) 0%, rgba(255, 253, 251, 0.3) 52%, rgba(255, 253, 251, 0.7) 100%);
+}
+
+/* Shelves sit straight on the backdrop, divided by a fading hairline. */
+[data-lw="home-page"] [data-dk-home-shelf="true"] {
+  position: relative;
+  width: 100% !important;
+  max-width: var(--dk-stage-max-w) !important;
+  margin: 0 auto !important;
+  padding: 26px 2px 16px !important;
+}
+
+[data-lw="home-page"] [data-dk-home-shelf="true"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--lw-outline) 14%, var(--lw-outline) 86%, transparent);
+  pointer-events: none;
+}
+
+[data-lw="home-page"] [data-dk-home-hero="true"] + [data-dk-home-shelf="true"]::before {
+  display: none;
+}
+
+[data-lw="home-page"] [data-dk-home-shelf="true"] h2 {
+  text-shadow: 0 1px 14px rgba(2, 3, 9, 0.4);
+}
+
+:root[data-lw-theme-variant="well"] [data-lw="home-page"] [data-dk-home-shelf="true"] h2 {
+  text-shadow: none;
+}
+
+/* Recaps: big tiles on a dusk gradient. */
+[data-lw="home-page"] [data-dk-shelf-kind="recaps"] .shelf-viewport {
+  --shelf-card-width: clamp(220px, 21vw, 272px) !important;
+}
+
+[data-lw="home-page"] [data-dk-shelf-kind="recaps"] .shelf-track > button {
+  padding: 12px 12px 14px;
+  border-radius: 22px;
+  background: linear-gradient(155deg,
+    color-mix(in srgb, var(--lw-accent) 32%, transparent) 0%,
+    color-mix(in srgb, var(--dk-dusk-plum) 24%, transparent) 55%,
+    color-mix(in srgb, var(--dk-sig2) 22%, transparent) 100%);
+  box-shadow: var(--dk-glass-hi);
+}
+
+[data-lw="home-page"] [data-dk-shelf-kind="recaps"] .shelf-track > button > div:first-child,
+[data-lw="home-page"] [data-dk-shelf-kind="recaps"] .shelf-track [data-lw="artwork"] {
+  border-radius: 14px !important;
+}
+
+/* Videos: wide 16:9 thumbnails instead of squashed squares. */
+[data-lw="home-page"] [data-dk-shelf-kind="videos"] .shelf-viewport {
+  --shelf-card-width: clamp(236px, 20vw, 290px) !important;
+}
+
+[data-lw="home-page"] [data-dk-shelf-kind="videos"] .shelf-track > button > div:first-child {
+  aspect-ratio: 16 / 9 !important;
+}
+
+[data-lw="home-page"] [data-dk-shelf-kind="videos"] .shelf-track [data-lw="artwork"] img {
+  object-fit: cover !important;
+}
+
+/* Quick picks (Listen together, From your library…): a grid of compact tiles. */
+[data-lw="home-page"] [data-dk-shelf-kind="quick"] .shelf-viewport {
+  overflow: visible !important;
+}
+
+[data-lw="home-page"] [data-dk-shelf-kind="quick"] .shelf-track {
+  display: grid !important;
+  grid-auto-flow: row !important;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)) !important;
+  grid-auto-columns: auto !important;
+  width: auto !important;
+  gap: 10px !important;
+}
+
+[data-lw="home-page"] [data-dk-shelf-kind="quick"] .shelf-track > button {
+  display: grid !important;
+  grid-template-columns: 56px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-content: center;
+  column-gap: 12px;
+  padding: 8px 12px 8px 8px;
+  border-radius: 14px;
+  background: var(--dk-inner-fill);
+  box-shadow: inset 0 0 0 1px var(--lw-outline-soft);
+  transition: background-color var(--dk-dur-micro) var(--dk-ease-out);
+}
+
+[data-lw="home-page"] [data-dk-shelf-kind="quick"] .shelf-track > button:hover {
+  background: var(--lw-wash-pressed);
+}
+
+[data-lw="home-page"] [data-dk-shelf-kind="quick"] .shelf-track > button > div:first-child {
+  grid-row: 1 / span 2;
+  width: 56px;
+  height: 56px;
+  border-radius: 10px !important;
+}
+
+[data-lw="home-page"] [data-dk-shelf-kind="quick"] .shelf-track [data-lw="artwork"] {
+  border-radius: 10px !important;
+}
+
+[data-lw="home-page"] [data-dk-shelf-kind="quick"] .shelf-track > button > div:nth-child(2) {
+  margin-top: 0 !important;
+  align-self: end;
+}
+
+[data-lw="home-page"] [data-dk-shelf-kind="quick"] .shelf-track > button > div:nth-child(3) {
+  margin-top: 0 !important;
+  align-self: start;
+}
+
+/* The play overlay shrinks to fit the small tile. */
+[data-lw="home-page"] [data-dk-shelf-kind="quick"] .shelf-track > button > div:first-child > div:last-child > div {
+  width: 28px !important;
+  height: 28px !important;
+}
+
+[data-lw="home-page"] [data-dk-shelf-kind="quick"] .shelf-track > button > div:first-child > div:last-child svg {
+  width: 12px !important;
+  height: 12px !important;
+}
+
+[data-lw="home-page"] [data-dk-shelf-kind="quick"] .shelf-arrow {
+  display: none !important;
+}
+
+/* Artist shelves: a round portrait beside the title. */
+[data-lw="home-page"] [data-dk-shelf-kind="artist"] .min-w-0:has(> h2) {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+}
+
+.dk-shelf-avatar {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: var(--dk-edge);
+}
+
+.dk-shelf-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 /* Primary periwinkle pill & ghost pill controls */
@@ -3448,6 +3661,7 @@ input[type="range"],
   transform: none !important;
 }
 
+:root[data-performance="true"] .dk-hero-backdrop,
 :root[data-performance="true"] [data-lw="ambient-stage"],
 :root[data-performance="true"] .dk-bg-art,
 :root[data-performance="true"] .dk-np-cover-glow,
@@ -3466,7 +3680,8 @@ input[type="range"],
 :root[data-performance="true"] [data-lw="shelf"] :hover > [data-lw="artwork"],
 :root[data-performance="true"] [data-lw="shelf"] [data-lw="artwork"]:hover,
 :root[data-performance="true"] [data-lw="home-page"] [data-dk-home-card="true"] :hover > [data-lw="artwork"],
-:root[data-performance="true"] [data-lw="home-page"] [data-dk-home-card="true"] [data-lw="artwork"]:hover {
+:root[data-performance="true"] [data-lw="home-page"] [data-dk-home-card="true"] [data-lw="artwork"]:hover,
+:root[data-performance="true"] [data-lw="home-page"] [data-dk-home-shelf="true"] .shelf-track > button:hover [data-lw="artwork"] {
   transform: none !important;
 }
 
@@ -3492,6 +3707,7 @@ input[type="range"],
   [data-lw="shelf"] [data-lw="artwork"]:hover,
   [data-lw="home-page"] [data-dk-home-card="true"] :hover > [data-lw="artwork"],
   [data-lw="home-page"] [data-dk-home-card="true"] [data-lw="artwork"]:hover,
+  [data-lw="home-page"] [data-dk-home-shelf="true"] .shelf-track > button:hover [data-lw="artwork"],
   [data-lw="plugin-store-card"]:hover,
   [data-lw="title-bar"] .bar-btn:active,
   [data-lw="hero-header"] .hero-actions .lw-press:active,
