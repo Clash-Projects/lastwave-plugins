@@ -1583,6 +1583,34 @@ body {
   height: 18px;
 }
 
+/* "Dusk stage" button Dusk adds to LastWave's own Now Playing controls
+   (shown while the Canvas & video view is chosen). */
+[data-lw="now-playing"] .dk-np-return {
+  position: absolute;
+  top: 18px;
+  /* Left of the app's Fullscreen and More buttons (72px wide at right: 20px). */
+  right: 102px;
+  z-index: 31;
+  width: 32px;
+  height: 32px;
+  transition: opacity var(--dk-dur-short) var(--dk-ease-out),
+    background-color var(--dk-dur-micro) var(--dk-ease-out);
+  background: var(--dk-glass);
+  box-shadow: var(--dk-glass-hi);
+  color: var(--lw-text-primary);
+  backdrop-filter: blur(12px);
+}
+
+/* Fade with the app's controls, but stay clickable and come back on hover. */
+[data-lw="now-playing"] .lw-player-controls[data-idle="true"] ~ .dk-np-return:not(:hover, :focus-visible) {
+  opacity: 0;
+}
+
+[data-lw="now-playing"] .dk-np-return svg {
+  width: 16px;
+  height: 16px;
+}
+
 .dk-np-icon-btn:hover {
   background: var(--lw-wash-hover);
   color: var(--lw-text-primary);

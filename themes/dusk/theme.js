@@ -270,6 +270,8 @@ const NP_ICONS = {
   disc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/></svg>',
   expand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5H4.5V9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15"/></svg>',
   exitFs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 9H9V4.5M19.5 9H15V4.5M15 19.5V15h4.5M4.5 15H9v4.5"/></svg>',
+  canvas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="M10.2 9.4v5.2l4.4-2.6-4.4-2.6Z" fill="currentColor" stroke="none"/></svg>',
+  duskStage: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.4"/><path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5"/></svg>',
   spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v2.3M12 18.2v2.3M3.5 12h2.3M18.2 12h2.3M6 6l1.7 1.7M16.3 16.3 18 18M18 6l-1.7 1.7M7.7 16.3 6 18"/></svg>',
 };
 
@@ -860,9 +862,18 @@ function mountNowPlayingView(container) {
     attrs: { type: 'button', 'aria-label': 'Enter fullscreen stage', title: 'Fullscreen stage' },
   });
 
+  // Spotify Canvas and music videos only play in LastWave's own Now Playing,
+  // so offer a switch to it (Dusk keeps styling it) and remember the choice.
+  const canvasBtn = dkEl('button', {
+    cls: 'dk-np-icon-btn',
+    html: NP_ICONS.canvas,
+    attrs: { type: 'button', 'aria-label': 'Switch to LastWave Now Playing (Canvas and music video)', title: 'Canvas & video view' },
+  });
+  canvasBtn.addEventListener('click', () => setNpSource('app'));
+
   const topBar = dkEl('div', { cls: 'dk-np-top' }, [
     backBtn,
-    dkEl('div', { cls: 'dk-np-top-right' }, [specBadge, eqBtn, miniBtn, fsOpenBtn]),
+    dkEl('div', { cls: 'dk-np-top-right' }, [specBadge, canvasBtn, eqBtn, miniBtn, fsOpenBtn]),
   ]);
 
   const coverImg = dkEl('img', {
@@ -1821,14 +1832,107 @@ function mountNowPlayingView(container) {
   };
 }
 
-if (typeof LastWave?.ui?.registerNowPlayingView === 'function') {
-  cleanups.push(
-    LastWave.ui.registerNowPlayingView(
+/* Now Playing source: Dusk's own stage, or LastWave's view (which plays
+   Spotify Canvas, motion art and music videos that themes cannot reach).
+   Both directions are always available: a button on each view and a
+   track-menu item that works even if the app's view changes shape. */
+const NP_SOURCE_KEY = 'npSource';
+const RETURN_BTN_CLS = 'dk-np-return';
+let npSource = store?.get?.(NP_SOURCE_KEY, 'dusk') === 'app' ? 'app' : 'dusk';
+let offDuskNp = null;
+let appNpObserver = null;
+let appNpRaf = 0;
+
+function applyNpSource() {
+  document.documentElement.dataset.dkNpSource = npSource;
+  const canRegister = typeof LastWave?.ui?.registerNowPlayingView === 'function';
+  if (npSource === 'dusk' && !offDuskNp && canRegister) {
+    offDuskNp = LastWave.ui.registerNowPlayingView(
       { id: 'dusk-now-playing', mount: mountNowPlayingView },
+      pluginId
+    );
+  } else if (npSource === 'app' && offDuskNp) {
+    try { offDuskNp(); } catch (_) { /* already gone */ }
+    offDuskNp = null;
+  }
+  watchAppNowPlaying();
+}
+
+function setNpSource(next) {
+  if (disposed || next === npSource) return;
+  npSource = next;
+  store?.set?.(NP_SOURCE_KEY, next);
+  // Leave the click handler before the current view is torn down.
+  requestAnimationFrame(() => {
+    if (disposed) return;
+    applyNpSource();
+    requestAnimationFrame(() => {
+      const target = next === 'app'
+        ? document.querySelector(`.${RETURN_BTN_CLS}`)
+        : document.querySelector('.dk-np-top .dk-np-icon-btn');
+      target?.focus?.({ preventScroll: true });
+    });
+  });
+}
+
+function placeReturnButton() {
+  appNpRaf = 0;
+  // Sit beside the app's top-right controls, not inside them: the app turns
+  // that group's hit-testing off while the pointer is idle.
+  const np = document.querySelector('[data-lw="now-playing"]');
+  const controls = np?.querySelector('.lw-player-controls') || null;
+  const host = controls?.parentElement || null;
+  if (!host || host.querySelector(`:scope > .${RETURN_BTN_CLS}`)) return;
+  const btn = dkEl('button', {
+    cls: `dk-np-icon-btn ${RETURN_BTN_CLS}`,
+    html: NP_ICONS.duskStage,
+    attrs: { type: 'button', 'aria-label': 'Switch to the Dusk stage', title: 'Dusk stage' },
+  });
+  btn.addEventListener('click', () => setNpSource('dusk'));
+  controls.after(btn);
+}
+
+function watchAppNowPlaying() {
+  if (npSource !== 'app') {
+    appNpObserver?.disconnect();
+    appNpObserver = null;
+    for (const el of document.querySelectorAll(`.${RETURN_BTN_CLS}`)) el.remove();
+    return;
+  }
+  if (!appNpObserver) {
+    const shell = document.querySelector(SHELL_SEL) || document.body;
+    appNpObserver = new MutationObserver(() => {
+      if (!appNpRaf) appNpRaf = requestAnimationFrame(placeReturnButton);
+    });
+    appNpObserver.observe(shell, { childList: true, subtree: true });
+  }
+  placeReturnButton();
+}
+
+applyNpSource();
+
+if (typeof LastWave?.ui?.registerTrackMenuItem === 'function') {
+  cleanups.push(
+    LastWave.ui.registerTrackMenuItem(
+      {
+        id: 'dusk-np-source',
+        label: 'Dusk: switch Now Playing (Dusk stage / Canvas & video)',
+        onClick: () => setNpSource(npSource === 'dusk' ? 'app' : 'dusk'),
+      },
       pluginId
     )
   );
 }
+
+cleanups.push(() => {
+  try { offDuskNp?.(); } catch (_) { /* already gone */ }
+  offDuskNp = null;
+  appNpObserver?.disconnect();
+  appNpObserver = null;
+  cancelAnimationFrame(appNpRaf);
+  for (const el of document.querySelectorAll(`.${RETURN_BTN_CLS}`)) el.remove();
+  delete document.documentElement.dataset.dkNpSource;
+});
 
 return () => {
   disposed = true;
