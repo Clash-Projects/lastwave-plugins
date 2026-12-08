@@ -757,6 +757,11 @@ body {
   padding-inline: var(--dk-stage-gutter) !important;
 }
 
+/* Library's header and scroller add their own 32px sides inside the page. */
+[data-lw="main-stage"] .library-page > .px-6 {
+  padding-inline: 0 !important;
+}
+
 /* One page-title scale everywhere (matches Statistics). */
 [data-lw="main-stage"] .lw-route-enter > .space-y-6.px-6.pb-12 h1,
 [data-lw="main-stage"] .lw-route-enter > .space-y-5.px-4.pb-12 header h1,
