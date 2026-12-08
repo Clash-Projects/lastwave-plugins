@@ -437,12 +437,6 @@ body {
     var(--lw-bg) !important;
 }
 
-/* Search page: put the title and search pill on the same centred column as
-   the shelf cards below them, instead of hugging the stage edge. */
-[data-lw="main-stage"] h1:has(+ form.page-search),
-[data-lw="main-stage"] form.page-search {
-  margin-left: max(0px, calc((100% - var(--dk-stage-max-w)) / 2)) !important;
-}
 
 /* Single centered scrollable smoked-glass Top Navigation Bar */
 [data-lw="sidebar"],
@@ -748,6 +742,31 @@ body {
   max-width: none !important;
   margin-inline: 0 !important;
   padding-inline: var(--dk-stage-gutter) !important;
+}
+
+/* Pages that ship their own edge padding (Search, Podcasts, Store, Jam,
+   Playlists, Library) join the same centred stage column as Home and Stats,
+   so titles, toolbars and content line up across every route. */
+[data-lw="main-stage"] .lw-route-enter > .space-y-6.px-6.pb-12,
+[data-lw="main-stage"] .lw-route-enter > .space-y-5.px-4.pb-12,
+[data-lw="main-stage"] .lw-route-enter > .flex.h-full.flex-col.px-7,
+[data-lw="main-stage"] .playlists-page,
+[data-lw="main-stage"] .library-page {
+  max-width: none !important;
+  margin-inline: 0 !important;
+  padding-inline: var(--dk-stage-gutter) !important;
+}
+
+/* One page-title scale everywhere (matches Statistics). */
+[data-lw="main-stage"] .lw-route-enter > .space-y-6.px-6.pb-12 h1,
+[data-lw="main-stage"] .lw-route-enter > .space-y-5.px-4.pb-12 header h1,
+[data-lw="main-stage"] .lw-route-enter > .flex.h-full.flex-col.px-7 > div > h1,
+[data-lw="main-stage"] .playlists-heading h1,
+[data-lw="main-stage"] .library-page h1 {
+  font-size: clamp(28px, 2.8vw, 36px) !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.025em !important;
+  line-height: 1.1 !important;
 }
 
 [data-lw="plugin-store-header"],

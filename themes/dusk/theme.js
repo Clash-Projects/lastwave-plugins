@@ -401,7 +401,7 @@ function parseLyricsPayload(trackId, res) {
   };
 }
 
-function invokeTauriLyrics(track) {
+function invokeTauriLyrics(track, forceRefresh) {
   const internals = window.__TAURI_INTERNALS__;
   if (!internals || typeof internals.invoke !== 'function' || !track) {
     return Promise.resolve(null);
@@ -413,7 +413,7 @@ function invokeTauriLyrics(track) {
       artist: track.artist || '',
       album: track.album || '',
       durationSeconds: dur > 0 ? dur : null,
-      forceRefresh: false,
+      forceRefresh: Boolean(forceRefresh),
       wordByWord: false,
       videoId: track.videoId || null,
       preferredProviderId: 'auto',
@@ -795,6 +795,7 @@ function mountNowPlayingView(container) {
   let smoothEnergy = 0;
   let lastEnergyStr = '';
   let lastDrawMode = '';
+  let likeCheckFrames = 0;
   let idleTimer = 0;
 
   const isReducedMotion = () =>
@@ -1232,14 +1233,19 @@ function mountNowPlayingView(container) {
       fs.resyncBtn.hidden = false;
     }
   };
+  // Only real user input counts as manual scrolling. A plain 'scroll' listener
+  // also fired during long smooth auto-scrolls and showed "Resume sync" wrongly.
+  const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
   for (const scroller of [lyricsScroll, fs.lyricsScroll]) {
     scroller.addEventListener('wheel', markManualScroll, { passive: true });
     scroller.addEventListener('touchstart', markManualScroll, { passive: true });
-    scroller.addEventListener('scroll', () => {
-      if (performance.now() - lastAutoScrollAt > 550) {
-        markManualScroll();
-      }
+    scroller.addEventListener('pointerdown', (e) => {
+      // A press on the scrollbar itself, not on a lyric line.
+      if (e.target === scroller) markManualScroll();
     }, { passive: true });
+    scroller.addEventListener('keydown', (e) => {
+      if (e.target === scroller && SCROLL_KEYS.has(e.key)) markManualScroll();
+    });
   }
 
   function makeLyricList(targetButtons, extraCls) {
@@ -1382,7 +1388,7 @@ function mountNowPlayingView(container) {
     lyricState = { trackId: targetId, status: 'loading', synced: false, lines: [] };
     renderLyricsBody();
 
-    invokeTauriLyrics(track)
+    invokeTauriLyrics(track, force)
       .then((res) => {
         if (viewDisposed || !currentTrack || currentTrack.id !== targetId) return;
         lyricState = parseLyricsPayload(targetId, res);
@@ -1717,6 +1723,14 @@ function mountNowPlayingView(container) {
 
       if (!draggingSeek) syncActiveLyric(pos, false);
 
+      // Likes can change from the dock or a context menu, and there is no event
+      // for it, so re-check about once a second.
+      if (++likeCheckFrames >= 60) {
+        likeCheckFrames = 0;
+        const liked = Boolean(LastWave?.library?.isLiked?.(currentTrack.id));
+        if (String(liked) !== likeBtn.getAttribute('aria-pressed')) syncLikeState(currentTrack);
+      }
+
       // Energy only drives the fullscreen aurora; scope it there and quantise it
       // so the orbs are not restyled on every frame.
       if (isFs) {
@@ -1730,10 +1744,12 @@ function mountNowPlayingView(container) {
         }
       }
 
-      const mode = isFs ? 'radial' : 'bars';
-      const settled = !playing && mode === lastDrawMode && (isFs
+      // Performance Mode and Reduce Motion draw one static frame, not 60 a second.
+      const staticDraw = isPerfMode() || isReducedMotion();
+      const mode = `${isFs ? 'radial' : 'bars'}${staticDraw ? '-static' : ''}`;
+      const settled = mode === lastDrawMode && (staticDraw || (!playing && (isFs
         ? levelsSettled(radialLevels, 0.05)
-        : levelsSettled(specLevels, 0.06));
+        : levelsSettled(specLevels, 0.06))));
       if (!settled) {
         lastDrawMode = mode;
         if (isFs) drawRadialSpectrum(playing);
