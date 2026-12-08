@@ -2281,8 +2281,23 @@ body {
 .dk-np[data-fs-overlay="true"] .dk-fs {
   position: fixed;
   inset: 0;
+  /* The stage lives inside the main stage, which stacks under the title bar
+     and the floating nav; start below the bar so its window controls stay usable. */
+  top: var(--lw-titlebar-h, 40px);
+  /* An ancestor can be taller than the window, so size to the viewport
+     rather than trusting bottom: 0. */
+  bottom: auto;
+  height: calc(100vh - var(--lw-titlebar-h, 40px));
   z-index: var(--dk-z-fullscreen);
   background: var(--lw-bg);
+}
+
+/* The floating nav would sit on the stage's own tabs and Exit button, and the
+   app's player bar on the stage's own transport dock. */
+[data-lw="app-shell"]:has(.dk-np[data-fs-overlay="true"]) [data-lw="sidebar"],
+[data-lw="app-shell"]:has(.dk-np[data-fs-overlay="true"]) [data-lw="player-bar"] {
+  visibility: hidden !important;
+  pointer-events: none !important;
 }
 
 .dk-np[data-fs-native-dock="true"] .dk-fs-dock {
