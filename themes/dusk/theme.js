@@ -325,6 +325,8 @@ const store = typeof LastWave?.storage === 'function' ? LastWave.storage(pluginI
    Now Playing View (Frosted Smoked-Glass Stage + Lyrics + Queue + Spectrum)
    ========================================================================== */
 
+const SPINNER_HTML = '<span class="dk-np-spinner" role="status" aria-label="Loading"></span>';
+
 const NP_ICONS = {
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
   heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.3s-7.4-4.5-7.4-9.6A4.3 4.3 0 0 1 12 7.5a4.3 4.3 0 0 1 7.4 3.2c0 5.1-7.4 9.6-7.4 9.6Z"/></svg>',
@@ -1487,8 +1489,8 @@ function mountNowPlayingView(container, opts = {}) {
     updatePanelStatus();
 
     if (lyricState.status === 'loading') {
-      lyricsScroll.append(renderPaneState(NP_ICONS.lyrics, 'Finding synced lyrics…'));
-      fs.lyricsScroll.append(renderPaneState(NP_ICONS.lyrics, 'Finding synced lyrics…'));
+      lyricsScroll.append(renderPaneState(SPINNER_HTML, 'Finding synced lyrics…'));
+      fs.lyricsScroll.append(renderPaneState(SPINNER_HTML, 'Finding synced lyrics…'));
       return;
     }
 
@@ -2102,10 +2104,17 @@ function placeStageButton() {
     if (!btn.isConnected) return;
     const base = btn.offsetParent;
     // The controls row can be wider than its buttons, so measure the buttons.
-    let c = null;
-    for (const el of controls.querySelectorAll('button')) {
-      const r = el.getBoundingClientRect();
-      if (r.width && (!c || r.left < c.left)) c = r;
+    // In some layouts (fullscreen minimal) the row spans the whole width and
+    // also holds Back on the far left, so only take the cluster of buttons
+    // at the right end: walk leftward until a wide gap breaks the run.
+    const rects = [...controls.querySelectorAll('button')]
+      .map((el) => el.getBoundingClientRect())
+      .filter((r) => r.width)
+      .sort((a, b) => b.right - a.right);
+    let c = rects[0] || null;
+    for (const r of rects.slice(1)) {
+      if (c.left - r.right > 24) break;
+      c = r;
     }
     if (!base || !c) return;
     const b = base.getBoundingClientRect();

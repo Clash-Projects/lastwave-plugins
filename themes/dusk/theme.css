@@ -2663,6 +2663,20 @@ body {
   height: 20px;
 }
 
+/* Loading spinner: an accent arc on a soft track. */
+.dk-np-spinner {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2.5px solid var(--lw-outline-soft);
+  border-top-color: var(--lw-accent);
+  animation: dk-np-spin 0.9s linear infinite;
+}
+
+@keyframes dk-np-spin {
+  to { rotate: 360deg; }
+}
+
 /* Narrow / Tablet Responsive Layout */
 @media (max-width: 899px) {
   [data-lw="now-playing"] {
@@ -3078,7 +3092,8 @@ body {
   width: 82%;
   height: 82%;
   border-radius: 50%;
-  transform: translateX(30%);
+  /* `translate`, not `transform`, so the spin below turns the record in place. */
+  translate: 30% 0;
   background:
     conic-gradient(
       from 40deg,
@@ -3099,7 +3114,13 @@ body {
   box-shadow: var(--dk-shadow-disc), inset 0 0 0 1px rgba(255, 255, 255, 0.16);
   display: grid;
   place-items: center;
-  transition: transform 520ms var(--dk-ease-out);
+  transition: translate 520ms var(--dk-ease-out);
+  animation: dk-fs-spin 8s linear infinite;
+  animation-play-state: paused;
+}
+
+.dk-fs[data-playing="true"] .dk-fs-disc {
+  animation-play-state: running;
 }
 
 :root[data-lw-theme-variant="well"] .dk-fs-disc {
@@ -3126,7 +3147,8 @@ body {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  animation: dk-fs-spin 16s linear infinite;
+  /* Counter-turns against the record so the light sheen stays put. */
+  animation: dk-fs-spin 8s linear infinite reverse;
   animation-play-state: paused;
   background: conic-gradient(
     from 0deg,
@@ -3164,7 +3186,7 @@ body {
 }
 
 @keyframes dk-fs-spin {
-  to { transform: rotate(360deg); }
+  to { rotate: 360deg; }
 }
 
 .dk-fs-cover {
@@ -3801,6 +3823,11 @@ input[type="range"],
   animation: none !important;
 }
 
+/* Keep the loading spinner turning: it tells you something is happening. */
+:root[data-performance="true"] .dk-np-spinner {
+  animation: dk-np-spin 0.9s linear infinite !important;
+}
+
 :root[data-performance="true"] [data-lw="title-bar"] {
   background: var(--lw-bg) !important;
   box-shadow: none !important;
@@ -3876,6 +3903,12 @@ input[type="range"],
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /* A loading spinner is a status cue, not decoration: keep it turning, slower. */
+  .dk-np-spinner {
+    animation-duration: 1.6s !important;
+    animation-iteration-count: infinite !important;
   }
 
   /* The living cover holds a still, uncropped frame. */
