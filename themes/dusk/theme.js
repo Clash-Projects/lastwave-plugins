@@ -886,30 +886,36 @@ function mountNowPlayingView(container, opts = {}) {
   const radialLevels = new Float32Array(RADIAL_BARS);
   let liveBins = null;
   let liveRms = 0;
-  // Some playback paths (Hi-Res FLAC, for one) send no audio data, or only
-  // silent frames. Then the visualisers fall back to a gentle generated
-  // motion instead of lying flat.
-  let lastLiveFrameAt = 0;
+  // Some playback paths (Hi-Res FLAC, for one) send the loudness but fill
+  // every band with the same number, or send nothing at all. Then the
+  // visualisers draw a generated motion, scaled by the real loudness when
+  // there is one, instead of a flat circle.
+  let lastBinsAt = 0;
+  let lastRmsAt = 0;
+  let rmsFollow = 0;
   const SYNTH_BANDS = 48;
   const synthBins = new Array(SYNTH_BANDS).fill(0);
-  const hasLiveAudio = () => performance.now() - lastLiveFrameAt < 600;
+  const fresh = (at) => performance.now() - at < 600;
   function activeBins(playing) {
     if (!playing) return null;
-    if (hasLiveAudio()) return liveBins;
+    if (fresh(lastBinsAt)) return liveBins;
     const t = performance.now() / 1000;
+    const hasRms = fresh(lastRmsAt);
+    rmsFollow += ((hasRms ? liveRms : 0) - rmsFollow) * 0.25;
+    const gain = hasRms ? 0.45 + Math.min(1, rmsFollow * 9) * 0.85 : 0.8;
     for (let i = 0; i < SYNTH_BANDS; i++) {
       const tilt = 1.15 - (i / SYNTH_BANDS) * 0.55;
-      const v = 0.24
+      const v = 0.26
         + 0.15 * Math.sin(t * 1.3 + i * 0.42)
         + 0.09 * Math.sin(t * 2.7 - i * 0.9)
-        + 0.05 * Math.sin(t * 5.1 + i * 1.7);
-      synthBins[i] = Math.max(0, Math.min(1, v * tilt));
+        + 0.06 * Math.sin(t * 5.1 + i * 1.7);
+      synthBins[i] = Math.max(0, Math.min(1, v * tilt * gain));
     }
     return synthBins;
   }
   function activeRms(playing) {
     if (!playing) return 0;
-    if (hasLiveAudio()) return liveRms;
+    if (fresh(lastRmsAt)) return liveRms;
     return 0.16 + 0.05 * Math.sin(performance.now() / 700);
   }
   let smoothEnergy = 0;
@@ -1733,7 +1739,17 @@ function mountNowPlayingView(container, opts = {}) {
       LastWave.player.onSpectrum((frame) => {
         liveBins = frame && Array.isArray(frame.bins) ? frame.bins : null;
         liveRms = Number(frame?.rms) || 0;
-        if (liveRms > 0.002 || liveBins?.some((v) => v > 0.02)) lastLiveFrameAt = performance.now();
+        const now = performance.now();
+        if (liveRms > 0.002) lastRmsAt = now;
+        if (liveBins?.length) {
+          let lo = 1;
+          let hi = 0;
+          for (const v of liveBins) {
+            if (v < lo) lo = v;
+            if (v > hi) hi = v;
+          }
+          if (hi > 0.02 && hi - lo > 0.02) lastBinsAt = now;
+        }
       })
     );
   }
