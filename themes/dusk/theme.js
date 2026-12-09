@@ -886,6 +886,32 @@ function mountNowPlayingView(container, opts = {}) {
   const radialLevels = new Float32Array(RADIAL_BARS);
   let liveBins = null;
   let liveRms = 0;
+  // Some playback paths (Hi-Res FLAC, for one) send no audio data, or only
+  // silent frames. Then the visualisers fall back to a gentle generated
+  // motion instead of lying flat.
+  let lastLiveFrameAt = 0;
+  const SYNTH_BANDS = 48;
+  const synthBins = new Array(SYNTH_BANDS).fill(0);
+  const hasLiveAudio = () => performance.now() - lastLiveFrameAt < 600;
+  function activeBins(playing) {
+    if (!playing) return null;
+    if (hasLiveAudio()) return liveBins;
+    const t = performance.now() / 1000;
+    for (let i = 0; i < SYNTH_BANDS; i++) {
+      const tilt = 1.15 - (i / SYNTH_BANDS) * 0.55;
+      const v = 0.24
+        + 0.15 * Math.sin(t * 1.3 + i * 0.42)
+        + 0.09 * Math.sin(t * 2.7 - i * 0.9)
+        + 0.05 * Math.sin(t * 5.1 + i * 1.7);
+      synthBins[i] = Math.max(0, Math.min(1, v * tilt));
+    }
+    return synthBins;
+  }
+  function activeRms(playing) {
+    if (!playing) return 0;
+    if (hasLiveAudio()) return liveRms;
+    return 0.16 + 0.05 * Math.sin(performance.now() / 700);
+  }
   let smoothEnergy = 0;
   let lastEnergyStr = '';
   let lastDrawMode = '';
@@ -1707,6 +1733,7 @@ function mountNowPlayingView(container, opts = {}) {
       LastWave.player.onSpectrum((frame) => {
         liveBins = frame && Array.isArray(frame.bins) ? frame.bins : null;
         liveRms = Number(frame?.rms) || 0;
+        if (liveRms > 0.002 || liveBins?.some((v) => v > 0.02)) lastLiveFrameAt = performance.now();
       })
     );
   }
@@ -1739,8 +1766,9 @@ function mountNowPlayingView(container, opts = {}) {
     const gap = Math.max(2, w * 0.009);
     const barW = Math.max(2, (w - gap * (SPEC_BARS - 1)) / SPEC_BARS);
 
+    const bins = activeBins(playing);
     for (let i = 0; i < SPEC_BARS; i++) {
-      const target = sampleBandTarget(playing, liveBins, i, SPEC_BARS, 0.06);
+      const target = sampleBandTarget(playing, bins, i, SPEC_BARS, 0.06);
       specLevels[i] += (target - specLevels[i]) * (target > specLevels[i] ? 0.48 : 0.14);
       const bh = Math.max(2, specLevels[i] * h);
       ctx.globalAlpha = playing ? 0.35 + specLevels[i] * 0.65 : 0.22;
@@ -1771,8 +1799,9 @@ function mountNowPlayingView(container, opts = {}) {
     fsCtx.lineCap = 'round';
     fsCtx.lineWidth = Math.max(2, w * 0.0045);
 
+    const bins = activeBins(playing);
     for (let i = 0; i < RADIAL_BARS; i++) {
-      const target = sampleBandTarget(playing, liveBins, i, RADIAL_BARS, 0.05);
+      const target = sampleBandTarget(playing, bins, i, RADIAL_BARS, 0.05);
       radialLevels[i] += (target - radialLevels[i]) * (target > radialLevels[i] ? 0.45 : 0.12);
       const ang = (i / RADIAL_BARS) * Math.PI * 2 - Math.PI / 2;
       const r2 = baseR + radialLevels[i] * maxSpike;
@@ -1860,7 +1889,7 @@ function mountNowPlayingView(container, opts = {}) {
       // Energy drives the fullscreen aurora and the living cover's glow. Write it
       // only to the visible stage, quantised, so nothing restyles every frame.
       const calm = isPerfMode() || isReducedMotion();
-      const targetEnergy = playing && !calm ? Math.min(1, liveRms * 1.9) : 0;
+      const targetEnergy = playing && !calm ? Math.min(1, activeRms(playing) * 1.9) : 0;
       smoothEnergy += (targetEnergy - smoothEnergy) * 0.14;
       const energyStr = (Math.round(smoothEnergy * 50) / 50).toFixed(2);
       const energyKey = `${isFs ? 'fs' : 'np'}:${energyStr}`;
