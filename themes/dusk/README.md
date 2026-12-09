@@ -2,16 +2,16 @@
 
 Calm twilight slate and smoked glass theme for **LastWave 3.0** (`apiVersion: 1`), inspired by the Dusk visual system.
 
-![Dusk home: script greeting, smoked-glass "For you" card and shelves over the live backdrop](previews/home.png)
+![Dusk home: script greeting, smoked-glass "For you" card and open shelves over the live backdrop](previews/home.png)
 
-| Now Playing | Search |
-| --- | --- |
-| ![Now Playing: controls and Up next in matching smoked-glass panels](previews/now-playing.png) | ![Search: title, pill search field and result cards on one centred column](previews/search.png) |
+| Now Playing | Fullscreen stage | Search |
+| --- | --- | --- |
+| ![Now Playing: LastWave's own view with the music video and synced lyrics, in Dusk's colours](previews/now-playing.png) | ![Fullscreen stage: turning cover with a visualiser ring, synced lyrics and a glass transport dock](previews/stage.png) | ![Search: title, pill search field and result cards on one centred column](previews/search.png) |
 
 ## Visual Language
 
 - **Live Dusk & Now Playing Backdrop**: Renders a misty apricot-to-slate Dusk horizon wallpaper behind the shell and smoothly cross-fades to the current track's blurred thumbnail beneath all frosted glass containers.
-- **Frosted Translucent Home & Shelves**: Smoked-glass hero card and shelf panels (`20px–22px` radii, lit `1px` specular edges) float over the live backdrop.
+- **Open Home**: a smoked-glass "For you" card leads, and shelves sit straight on the backdrop without boxes, separated by fading hairlines. Shelves take their own shapes: Recaps as gradient tiles, videos at 16:9, quick picks as a grid of compact tiles, and artist shelves with the artist's avatar.
 - **Split Floating Top Nav & Player Dock**: Top navigation split into two smoked-glass floating capsules (primary browse on the left, utilities on the right, `18px` radius, lit top edge) paired with the floating bottom player dock.
 - **Slate & Horizon Atmosphere**: Deep twilight slate (`#0e1017`) with an understated apricot-to-periwinkle horizon wash across the top stage and Now Playing.
 - **Smoked Glass with a Lit Top Edge**: `18px` outer and `10px` inner radii with a subtle `1px` top highlight (`inset 0 1px 0`) and soft deep-slate elevation — never glass stacked inside glass.
@@ -25,7 +25,7 @@ Calm twilight slate and smoked glass theme for **LastWave 3.0** (`apiVersion: 1`
 - **Contrast checked in every variant**: body, secondary, and tertiary ink, accent pills, and signal colours all clear WCAG AA (4.5:1) on their surfaces.
 - **Follows system settings**: *Increase contrast* firms up strokes and inks, *Reduce transparency* swaps smoked glass for solid slate, Windows High Contrast (`forced-colors`) uses the system palette, and *Reduce motion* and LastWave's Performance Mode turn off animation, blur, and the live spectrum.
 - **Keyboard friendly stage**: arrow keys move between the stage's Stage / Visual / Up next tabs, and the seek bar responds to arrows, Shift+arrows, Home, and End. Opening the stage moves focus into it, and Esc closes it and returns focus to the Dusk button.
-- **Light on the CPU**: the Now Playing frame loop writes to the page only when a value changes, and the spectrum stops repainting once it settles after you pause.
+- **Light on the CPU**: the stage's frame loop writes to the page only when a value changes, and the spectrum stops repainting once it settles after you pause.
 
 ## Variants
 

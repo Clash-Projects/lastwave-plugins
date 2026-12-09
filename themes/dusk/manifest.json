@@ -9,7 +9,7 @@
     "name": "Arshpreet Singh",
     "github": "arshsaini04"
   },
-  "description": "Frosted translucent smoked-glass redesign with a live Now Playing thumbnail and Dusk sunset backdrop, floating top navigation and bottom player dock, periwinkle and apricot signals, and Slate, Sage, and Bone Well variants.",
+  "description": "Smoked-glass redesign with a Dusk sunset backdrop that takes on the playing track's artwork, floating top navigation and player dock, an open Home, LastWave's own Now Playing (Spotify Canvas and music video) plus a fullscreen Dusk stage with synced lyrics, and Slate, Sage, and Bone Well variants.",
   "tags": [
     "dark",
     "light",
@@ -26,6 +26,7 @@
   "previews": [
     "previews/home.png",
     "previews/now-playing.png",
+    "previews/stage.png",
     "previews/search.png"
   ],
   "swatch": [
@@ -63,7 +64,7 @@
       ]
     }
   ],
-  "updatedAt": "2026-12-08",
+  "updatedAt": "2026-12-09",
   "entry": "theme.css",
   "script": "theme.js"
 }
