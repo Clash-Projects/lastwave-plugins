@@ -3353,18 +3353,25 @@ body {
   text-shadow: none;
 }
 
-.dk-fs-lyric[data-active="true"]::after {
-  content: "";
-  position: absolute;
-  left: 18px;
-  bottom: 3px;
-  height: 2.5px;
-  width: calc(100% - 36px);
-  transform: scaleX(var(--dk-fs-line-p, 0));
-  transform-origin: left center;
-  border-radius: 99px;
-  background: linear-gradient(90deg, var(--lw-accent), var(--dk-sig2));
-  opacity: 0.85;
+/* Karaoke fill: the active line's words brighten left to right as it's
+   sung, row after row (the inline span's background is one strip across its
+   wrapped rows). Sung part in full ink, the rest dimmed, a soft edge between. */
+.dk-fs-lyric[data-active="true"] .dk-fs-lyric-text {
+  --dk-k: calc(var(--dk-fs-line-p, 0) * 100%);
+  background-image: linear-gradient(90deg,
+    var(--lw-text-primary) 0,
+    var(--lw-text-primary) calc(var(--dk-k) - 1.5%),
+    color-mix(in srgb, var(--lw-text-primary) 42%, transparent) calc(var(--dk-k) + 1.5%),
+    color-mix(in srgb, var(--lw-text-primary) 42%, transparent) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* Clipped text can't carry a text-shadow cleanly; the line keeps its lift. */
+.dk-fs-lyric[data-active="true"]:has(.dk-fs-lyric-text) {
+  text-shadow: none;
 }
 
 .dk-fs-lyric-plain {
@@ -4007,6 +4014,12 @@ input[type="range"],
 /* Windows High Contrast / forced colours: drop decorative layers and let the
    system palette draw edges and focus, which glass shadows cannot. */
 @media (forced-colors: active) {
+  .dk-fs-lyric[data-active="true"] .dk-fs-lyric-text {
+    background: none !important;
+    -webkit-text-fill-color: currentColor !important;
+    color: inherit !important;
+  }
+
   #dk-shell-bg,
   .dk-fs-aurora,
   .dk-np-cover-glow,

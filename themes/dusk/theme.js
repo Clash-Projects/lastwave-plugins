@@ -1439,9 +1439,12 @@ function mountNowPlayingView(container, opts = {}) {
     });
     for (const line of lyricState.lines) {
       if (lyricState.synced) {
+        // Stage lines wrap their words in an inline span: its background runs
+        // across the wrapped rows as one strip, so the karaoke fill moves
+        // through the first row, then the next.
         const btn = dkEl('button', {
           cls: extraCls ? 'dk-fs-lyric' : 'dk-np-lyric',
-          text: line.text,
+          text: extraCls ? undefined : line.text,
           attrs: {
             type: 'button',
             'data-active': 'false',
@@ -1449,7 +1452,7 @@ function mountNowPlayingView(container, opts = {}) {
             'data-near': 'false',
             title: `Jump to ${fmtSec(line.startMs / 1000)}`,
           },
-        });
+        }, extraCls ? [dkEl('span', { cls: 'dk-fs-lyric-text', text: line.text })] : null);
         btn.addEventListener('click', () => {
           manualScroll = false;
           resyncBtn.hidden = true;
