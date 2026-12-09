@@ -786,6 +786,23 @@ body {
   padding-inline: var(--dk-stage-gutter) !important;
 }
 
+/* Library scrolls inside its own list, not the page: run that list down
+   behind the floating dock like every other page, instead of cutting the
+   track table off with a hard edge above it. */
+[data-lw="main-stage"] > div:has(.library-page) {
+  padding-bottom: 0 !important;
+  scroll-padding-bottom: 0 !important;
+}
+
+[data-lw="main-stage"] .library-page > .lw-scroll {
+  padding-bottom: calc(var(--dk-bottom-clearance) + 12px) !important;
+  scroll-padding-bottom: calc(var(--dk-bottom-clearance) + 12px);
+}
+
+[data-lw="app-shell"]:not(:has([data-lw="player-bar"])) [data-lw="main-stage"] .library-page > .lw-scroll {
+  padding-bottom: 24px !important;
+}
+
 /* Library's header and scroller add their own 32px sides inside the page. */
 [data-lw="main-stage"] .library-page > .px-6 {
   padding-inline: 0 !important;

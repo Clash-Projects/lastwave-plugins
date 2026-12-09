@@ -1980,8 +1980,32 @@ function openDuskStage() {
   offStage = mountNowPlayingView(stageHost, { stageOnly: true, onClose: closeDuskStage });
 }
 
+// The title bar's Back (and the mouse Back button, Alt+Left) closes the stage
+// first, the way Esc does, rather than leaving the page under it.
+function isBackGesture(e) {
+  if (e.type === 'mouseup') return e.button === 3;
+  if (e.type === 'keydown') return e.altKey && e.key === 'ArrowLeft';
+  const btn = e.target?.closest?.('[data-lw="title-bar"] button');
+  const label = btn ? `${btn.getAttribute('aria-label') || ''} ${btn.getAttribute('title') || ''}` : '';
+  return /\bback\b/i.test(label);
+}
+
+function onStageBack(e) {
+  if (!stageHost || !isBackGesture(e)) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  closeDuskStage();
+}
+
+for (const type of ['click', 'mouseup', 'keydown']) {
+  window.addEventListener(type, onStageBack, true);
+  cleanups.push(() => window.removeEventListener(type, onStageBack, true));
+}
+
 function placeStageButton() {
   appNpRaf = 0;
+  // Leaving Now Playing any other way also closes the stage.
+  if (stageHost && !document.querySelector('[data-lw="now-playing"]')) closeDuskStage();
   // Sit beside the app's top-right controls, not inside them: the app turns
   // that group's hit-testing off while the pointer is idle.
   const np = document.querySelector('[data-lw="now-playing"]');
