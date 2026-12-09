@@ -3301,6 +3301,9 @@ body {
 
 .dk-fs-lyrics-list {
   padding-block: 18vh 22vh;
+  /* Room for the active line: it shifts 10px right and grows 4.5%, which
+     pushed its right edge (and rounded hover corners) past the panel. */
+  padding-inline-end: calc(12px + 5%);
   gap: 10px;
 }
 
