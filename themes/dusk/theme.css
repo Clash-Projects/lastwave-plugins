@@ -1281,6 +1281,13 @@ body {
   overflow: hidden;
 }
 
+/* Library lists songs inside its own scroller, which starts 16px above the
+   table and clips anything outside it: the deep card shadow was sliced off
+   flat along the top. A thin edge ring fits inside that room. */
+.library-page [data-lw="track-table"] {
+  box-shadow: var(--dk-glass-hi), var(--dk-edge) !important;
+}
+
 [data-lw="track-row"] {
   border-radius: 0 !important;
   border-bottom: 1px solid var(--dk-row-rule);
