@@ -1439,12 +1439,9 @@ function mountNowPlayingView(container, opts = {}) {
     });
     for (const line of lyricState.lines) {
       if (lyricState.synced) {
-        // Stage lines wrap their words in an inline span: its background runs
-        // across the wrapped rows as one strip, so the karaoke fill moves
-        // through the first row, then the next.
         const btn = dkEl('button', {
           cls: extraCls ? 'dk-fs-lyric' : 'dk-np-lyric',
-          text: extraCls ? undefined : line.text,
+          text: line.text,
           attrs: {
             type: 'button',
             'data-active': 'false',
@@ -1452,7 +1449,7 @@ function mountNowPlayingView(container, opts = {}) {
             'data-near': 'false',
             title: `Jump to ${fmtSec(line.startMs / 1000)}`,
           },
-        }, extraCls ? [dkEl('span', { cls: 'dk-fs-lyric-text', text: line.text })] : null);
+        });
         btn.addEventListener('click', () => {
           manualScroll = false;
           resyncBtn.hidden = true;
@@ -1528,15 +1525,6 @@ function mountNowPlayingView(container, opts = {}) {
       btn.dataset.active = String(active);
       btn.dataset.past = String(idx >= 0 && i < idx);
       btn.dataset.near = String(idx >= 0 && Math.abs(i - idx) === 1);
-      if (active) {
-        const curStart = lyricState.lines[i]?.startMs ?? 0;
-        const nextStart = lyricState.lines[i + 1]?.startMs ?? curStart + 4500;
-        const span = Math.max(800, nextStart - curStart);
-        const pct = Math.max(0, Math.min(100, ((posMs - curStart) / span) * 100));
-        btn.style.setProperty('--dk-fs-line-p', (pct / 100).toFixed(3));
-      } else {
-        btn.style.removeProperty('--dk-fs-line-p');
-      }
     }
   }
 
@@ -1544,14 +1532,6 @@ function mountNowPlayingView(container, opts = {}) {
     if (!lyricState.synced || !lyricButtons.length) return;
     const posMs = posSec * 1000;
     const nextIdx = findLyricIndex(lyricState.lines, posMs);
-
-    if (nextIdx >= 0 && fsLyricButtons[nextIdx]) {
-      const curStart = lyricState.lines[nextIdx].startMs;
-      const nextStart = lyricState.lines[nextIdx + 1]?.startMs ?? curStart + 4500;
-      const span = Math.max(800, nextStart - curStart);
-      const pct = Math.max(0, Math.min(100, ((posMs - curStart) / span) * 100));
-      fsLyricButtons[nextIdx].style.setProperty('--dk-fs-line-p', (pct / 100).toFixed(3));
-    }
 
     if (nextIdx === activeLyricIdx) return;
     activeLyricIdx = nextIdx;
