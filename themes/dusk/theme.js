@@ -2097,63 +2097,127 @@ for (const type of ['click', 'mouseup', 'keydown']) {
   cleanups.push(() => window.removeEventListener(type, onStageBack, true));
 }
 
+// The app swaps its Now Playing controls when the mode or fullscreen
+// changes, so every lookup and measurement here reads the current elements;
+// nothing is kept from an earlier layout.
+function currentNpControls() {
+  const np = document.querySelector('[data-lw="now-playing"]');
+  // Fullscreen has three control groups: Back at top left, the top-right
+  // buttons, and the dock. Take the top-right one: the group whose right
+  // edge reaches furthest (by class first, when it isn't laid out yet).
+  const groups = [...(np?.querySelectorAll('.lw-player-controls:not(.immersive-dock)') || [])];
+  let controls = groups.find((g) => g.classList.contains('right-[20px]')
+    || [...g.classList].some((c) => c.startsWith('right-'))) || null;
+  if (!controls) {
+    let best = -Infinity;
+    for (const g of groups) {
+      const r = g.getBoundingClientRect().right;
+      if (r > best) {
+        best = r;
+        controls = g;
+      }
+    }
+  }
+  return { np, controls, host: controls?.parentElement || null };
+}
+
+function alignStageButton() {
+  const { controls } = currentNpControls();
+  const btn = controls?.parentElement?.querySelector(`:scope > .${STAGE_BTN_CLS}`);
+  if (!btn?.isConnected) return;
+  const base = btn.offsetParent;
+  // The controls row can be wider than its buttons, and in some layouts
+  // (fullscreen minimal) it spans the width with Back on the far left, so
+  // take only the run of buttons at the right end: walk leftward until a
+  // wide gap breaks it.
+  const rects = [...controls.querySelectorAll('button')]
+    .map((el) => el.getBoundingClientRect())
+    .filter((r) => r.width)
+    .sort((a, b) => b.right - a.right);
+  let c = rects[0] || null;
+  for (const r of rects.slice(1)) {
+    if (c.left - r.right > 24) break;
+    c = r;
+  }
+  if (!base || !c) return;
+  const b = base.getBoundingClientRect();
+  const top = `${Math.round(c.top - b.top + (c.height - btn.offsetHeight) / 2)}px`;
+  const right = `${Math.round(b.right - c.left + 8)}px`;
+  if (btn.style.top !== top) btn.style.top = top;
+  if (btn.style.right !== right) btn.style.right = right;
+}
+
+let stageAlignRaf = 0;
+let stageAlignTimers = [];
+function queueStageAlign() {
+  if (!stageAlignRaf) {
+    stageAlignRaf = requestAnimationFrame(() => {
+      stageAlignRaf = 0;
+      alignStageButton();
+    });
+  }
+}
+// Layout changes often animate; measure again once they've settled.
+function queueStageAlignSettled() {
+  queueStageAlign();
+  for (const t of stageAlignTimers) clearTimeout(t);
+  stageAlignTimers = [160, 420, 800].map((ms) => setTimeout(queueStageAlign, ms));
+}
+
+let observedControls = null;
 function placeStageButton() {
   appNpRaf = 0;
   // Leaving Now Playing any other way also closes the stage.
   if (stageHost && !document.querySelector('[data-lw="now-playing"]')) closeDuskStage();
   // Sit beside the app's top-right controls, not inside them: the app turns
   // that group's hit-testing off while the pointer is idle.
-  const np = document.querySelector('[data-lw="now-playing"]');
-  const controls = np?.querySelector('.lw-player-controls') || null;
-  const host = controls?.parentElement || null;
-  if (!host || host.querySelector(`:scope > .${STAGE_BTN_CLS}`)) return;
-  const btn = dkEl('button', {
-    cls: `dk-np-icon-btn ${STAGE_BTN_CLS}`,
-    html: NP_ICONS.duskStage,
-    attrs: { type: 'button', 'aria-label': 'Open Dusk fullscreen stage', title: 'Dusk fullscreen stage' },
-  });
-  btn.addEventListener('click', openDuskStage);
-  controls.after(btn);
-  // The controls' place differs by window size and layout, so line the
-  // button up with them (to their left, same middle) rather than guessing.
-  const align = () => {
-    if (!btn.isConnected) return;
-    const base = btn.offsetParent;
-    // The controls row can be wider than its buttons, so measure the buttons.
-    // In some layouts (fullscreen minimal) the row spans the whole width and
-    // also holds Back on the far left, so only take the cluster of buttons
-    // at the right end: walk leftward until a wide gap breaks the run.
-    const rects = [...controls.querySelectorAll('button')]
-      .map((el) => el.getBoundingClientRect())
-      .filter((r) => r.width)
-      .sort((a, b) => b.right - a.right);
-    let c = rects[0] || null;
-    for (const r of rects.slice(1)) {
-      if (c.left - r.right > 24) break;
-      c = r;
-    }
-    if (!base || !c) return;
-    const b = base.getBoundingClientRect();
-    btn.style.top = `${Math.round(c.top - b.top + (c.height - btn.offsetHeight) / 2)}px`;
-    btn.style.right = `${Math.round(b.right - c.left + 8)}px`;
-  };
-  // Re-measure after the view settles and whenever the pointer moves over it
-  // (the controls wake on pointer movement, so the button is right by the
-  // time it can be reached).
-  let alignRaf = 0;
-  const queueAlign = () => {
-    if (!alignRaf) alignRaf = requestAnimationFrame(() => { alignRaf = 0; align(); });
-  };
-  queueAlign();
-  setTimeout(queueAlign, 450);
-  np.addEventListener('pointermove', queueAlign, { passive: true });
-  stageBtnRo?.disconnect();
-  if (typeof ResizeObserver === 'function') {
-    stageBtnRo = new ResizeObserver(queueAlign);
-    stageBtnRo.observe(controls);
-    stageBtnRo.observe(host);
+  const { controls, host } = currentNpControls();
+  if (!host) {
+    observedControls = null;
+    return;
   }
+  let btn = host.querySelector(`:scope > .${STAGE_BTN_CLS}`);
+  if (!btn) {
+    btn = dkEl('button', {
+      cls: `dk-np-icon-btn ${STAGE_BTN_CLS}`,
+      html: NP_ICONS.duskStage,
+      attrs: { type: 'button', 'aria-label': 'Open Dusk fullscreen stage', title: 'Dusk fullscreen stage' },
+    });
+    btn.addEventListener('click', openDuskStage);
+  }
+  if (btn.previousElementSibling !== controls) controls.after(btn);
+  if (observedControls !== controls) {
+    observedControls = controls;
+    stageBtnRo?.disconnect();
+    if (typeof ResizeObserver === 'function') {
+      stageBtnRo = new ResizeObserver(queueStageAlign);
+      stageBtnRo.observe(controls);
+      stageBtnRo.observe(host);
+    }
+  }
+  queueStageAlignSettled();
 }
+
+// The controls wake on pointer movement, so re-measure then too: the button
+// is right by the time it can be reached.
+const onStagePointer = () => {
+  if (document.querySelector(`.${STAGE_BTN_CLS}`)) queueStageAlign();
+};
+const onStageLayout = () => {
+  if (document.querySelector(`.${STAGE_BTN_CLS}`)) queueStageAlignSettled();
+};
+document.addEventListener('pointermove', onStagePointer, { passive: true });
+document.addEventListener('transitionend', onStageLayout, true);
+document.addEventListener('fullscreenchange', onStageLayout);
+window.addEventListener('resize', onStageLayout);
+cleanups.push(() => {
+  document.removeEventListener('pointermove', onStagePointer);
+  document.removeEventListener('transitionend', onStageLayout, true);
+  document.removeEventListener('fullscreenchange', onStageLayout);
+  window.removeEventListener('resize', onStageLayout);
+  cancelAnimationFrame(stageAlignRaf);
+  for (const t of stageAlignTimers) clearTimeout(t);
+});
 
 if (typeof MutationObserver === 'function') {
   appNpObserver = new MutationObserver(() => {
