@@ -1905,16 +1905,38 @@ function mountNowPlayingView(container, opts = {}) {
     return true;
   };
 
+  // The player reports its position in coarse steps, so a bar drawn straight
+  // from it stutters. Run our own clock between reports and ease it toward
+  // the reported time; jump only on a real seek or a stall.
+  let clockPos = 0;
+  let clockAt = 0;
+  let clockPlaying = false;
+  function smoothPosition(reported, playing) {
+    const now = performance.now();
+    if (!playing || !clockPlaying || !clockAt) {
+      clockPos = reported;
+    } else {
+      const predicted = clockPos + (now - clockAt) / 1000;
+      const drift = reported - predicted;
+      clockPos = Math.abs(drift) > 0.6 ? reported : predicted + drift * 0.04;
+    }
+    clockAt = now;
+    clockPlaying = playing;
+    return Math.max(0, clockPos);
+  }
+
   function tick() {
     if (viewDisposed) return;
     if (currentTrack) {
       const dur = getEffectiveDuration();
+      const playing = Boolean(LastWave?.player?.isPlaying?.());
+      const reported = Math.max(0, Number(LastWave?.player?.getPosition?.()) || 0);
+      const smooth = smoothPosition(reported, playing);
       const pos = draggingSeek
         ? dragRatio * dur
-        : Math.max(0, Number(LastWave?.player?.getPosition?.()) || 0);
+        : (dur > 0 ? Math.min(dur, smooth) : smooth);
       const ratio = dur > 0 ? Math.max(0, Math.min(1, pos / dur)) : 0;
       const pct = `${(ratio * 100).toFixed(3)}%`;
-      const playing = Boolean(LastWave?.player?.isPlaying?.());
       const isFs = rootEl.dataset.fullscreen === 'true';
 
       applySliderValues(stdSeek, pos, dur, pct);
