@@ -2,20 +2,25 @@
 
 Calm twilight slate and smoked glass theme for **LastWave 3.0** (`apiVersion: 1`), inspired by the Dusk visual system.
 
-![Dusk home: script greeting, smoked-glass "For you" card and open shelves over the live backdrop](previews/home.png)
+![Dusk home: script greeting, the artwork-lit "For you" card and open shelves over the live backdrop](previews/home.png)
 
-| Now Playing | Fullscreen stage | Search |
-| --- | --- | --- |
-| ![Now Playing: LastWave's own view with the music video and synced lyrics, in Dusk's colours](previews/now-playing.png) | ![Fullscreen stage: turning cover with a visualiser ring, synced lyrics and a glass transport dock](previews/stage.png) | ![Search: title, pill search field and result cards on one centred column](previews/search.png) |
+| Now Playing | Fullscreen stage |
+| --- | --- |
+| ![Now Playing: LastWave's own view with the music video and synced lyrics, in Dusk's colours](previews/now-playing.png) | ![Fullscreen stage: turning cover with a visualiser ring, synced lyrics and a glass transport dock](previews/stage.png) |
+
+| Library | Search |
+| --- | --- |
+| ![Library: the redesigned track table with numbers, covers, albums, likes and durations in aligned columns](previews/library.png) | ![Search: title, pill search field and result cards on one centred column](previews/search.png) |
 
 ## Visual Language
 
 - **Live Dusk & Now Playing Backdrop**: Renders a misty apricot-to-slate Dusk horizon wallpaper behind the shell and smoothly cross-fades to the current track's blurred thumbnail beneath all frosted glass containers.
-- **Open Home**: a smoked-glass "For you" card leads, and shelves sit straight on the backdrop without boxes, separated by fading hairlines. Shelves take their own shapes: Recaps as gradient tiles, videos at 16:9, quick picks as a grid of compact tiles, and artist shelves with the artist's avatar.
+- **Open Home**: the "For you" card leads, lit from behind by its own blurred artwork, with the cover filling its square, an accent chip, a two-line title and "More for you" in an inset panel; and shelves sit straight on the backdrop without boxes, separated by fading hairlines. Shelves take their own shapes: Recaps as gradient tiles, videos at 16:9, quick picks as a grid of compact tiles, and artist shelves with the artist's avatar.
 - **Split Floating Top Nav & Player Dock**: Top navigation split into two smoked-glass floating capsules (primary browse on the left, utilities on the right, `18px` radius, lit top edge) paired with the floating bottom player dock.
 - **Slate & Horizon Atmosphere**: Deep twilight slate (`#0e1017`) with an understated apricot-to-periwinkle horizon wash across the top stage and Now Playing.
 - **Smoked Glass with a Lit Top Edge**: `18px` outer and `10px` inner radii with a subtle `1px` top highlight (`inset 0 1px 0`) and soft deep-slate elevation — never glass stacked inside glass.
 - **Sunset Accents**: an apricot dot beside the greeting and a single apricot → plum → periwinkle horizon line along the top of the "For you" card echo the Dusk wallpaper without adding weight.
+- **Clean track tables**: Library and playlist tables get roomy rows, a quiet sentence-case header, right-aligned durations, rounded hover rows and an accent bar on the playing track, and the list runs behind the player dock.
 - **One Now Playing, plus a stage**: Now Playing is LastWave's own screen, so Spotify Canvas, motion art and music videos play there, in Dusk's colours. A Dusk button beside its top-right controls opens the fullscreen stage: a big turning cover, synced lyrics whose active line grows while earlier ones fade, a visualiser and Up next.
 - **Two Quiet Signals**: Periwinkle (`#a0b0f4`) marks active playback, focus, and primary pills; warm apricot (`#f4ba87`) marks queued next-up notes, #1 rankings, and highlighted activity.
 - **Calm Grotesk Type**: Medium-weight (`500`) display headings, sentence-case section labels without tracked capitals, and `tabular-nums` across track rows, clocks, and statistics.
