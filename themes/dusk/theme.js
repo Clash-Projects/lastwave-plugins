@@ -2165,6 +2165,19 @@ function queueStageAlignSettled() {
 }
 
 let observedControls = null;
+// Other changes might still move the controls (a mode switch can restyle
+// them in place), so check those too, but at most four times a second.
+let stageThrottleAt = 0;
+let stageThrottleTimer = 0;
+function queueStageAlignThrottled() {
+  if (stageThrottleTimer) return;
+  const wait = Math.max(0, 250 - (performance.now() - stageThrottleAt));
+  stageThrottleTimer = setTimeout(() => {
+    stageThrottleTimer = 0;
+    stageThrottleAt = performance.now();
+    queueStageAlign();
+  }, wait);
+}
 function placeStageButton() {
   appNpRaf = 0;
   // Leaving Now Playing any other way also closes the stage.
@@ -2176,8 +2189,12 @@ function placeStageButton() {
     observedControls = null;
     return;
   }
+  // This runs after any change in the app (lyrics alone change it every
+  // frame), so measure only when the button or its controls actually moved.
+  let changed = false;
   let btn = host.querySelector(`:scope > .${STAGE_BTN_CLS}`);
   if (!btn) {
+    changed = true;
     btn = dkEl('button', {
       cls: `dk-np-icon-btn ${STAGE_BTN_CLS}`,
       html: NP_ICONS.duskStage,
@@ -2185,8 +2202,12 @@ function placeStageButton() {
     });
     btn.addEventListener('click', openDuskStage);
   }
-  if (btn.previousElementSibling !== controls) controls.after(btn);
+  if (btn.previousElementSibling !== controls) {
+    controls.after(btn);
+    changed = true;
+  }
   if (observedControls !== controls) {
+    changed = true;
     observedControls = controls;
     stageBtnRo?.disconnect();
     if (typeof ResizeObserver === 'function') {
@@ -2195,24 +2216,41 @@ function placeStageButton() {
       stageBtnRo.observe(host);
     }
   }
-  queueStageAlignSettled();
+  if (changed) queueStageAlignSettled();
+  else queueStageAlignThrottled();
 }
 
 // The controls wake on pointer movement, so re-measure then too: the button
 // is right by the time it can be reached.
+// At most about 8 times a second, with a final pass once the pointer rests.
+let stagePointerTimer = 0;
 const onStagePointer = () => {
-  if (document.querySelector(`.${STAGE_BTN_CLS}`)) queueStageAlign();
+  if (stagePointerTimer || !observedControls?.isConnected) return;
+  stagePointerTimer = setTimeout(() => {
+    stagePointerTimer = 0;
+    queueStageAlign();
+  }, 120);
+};
+// Only transitions that can move the controls: on them or a container of
+// them, not the lyric and hover animations elsewhere on the page.
+const onStageTransition = (e) => {
+  const target = e.target;
+  if (observedControls?.isConnected && target instanceof Element && target.contains(observedControls)) {
+    queueStageAlignSettled();
+  }
 };
 const onStageLayout = () => {
-  if (document.querySelector(`.${STAGE_BTN_CLS}`)) queueStageAlignSettled();
+  if (observedControls?.isConnected) queueStageAlignSettled();
 };
 document.addEventListener('pointermove', onStagePointer, { passive: true });
-document.addEventListener('transitionend', onStageLayout, true);
+document.addEventListener('transitionend', onStageTransition, true);
 document.addEventListener('fullscreenchange', onStageLayout);
 window.addEventListener('resize', onStageLayout);
 cleanups.push(() => {
   document.removeEventListener('pointermove', onStagePointer);
-  document.removeEventListener('transitionend', onStageLayout, true);
+  document.removeEventListener('transitionend', onStageTransition, true);
+  clearTimeout(stagePointerTimer);
+  clearTimeout(stageThrottleTimer);
   document.removeEventListener('fullscreenchange', onStageLayout);
   window.removeEventListener('resize', onStageLayout);
   cancelAnimationFrame(stageAlignRaf);
