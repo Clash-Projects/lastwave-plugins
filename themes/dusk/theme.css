@@ -3299,9 +3299,9 @@ body {
   transform-origin: left center;
   transform: translateX(0) scale(0.985);
   cursor: pointer;
-  transition: opacity 340ms var(--dk-ease-out),
-    transform 380ms var(--dk-ease-out),
-    color 280ms var(--dk-ease-out),
+  transition: opacity 480ms var(--dk-ease-out),
+    transform 560ms var(--dk-ease-out),
+    color 420ms var(--dk-ease-out),
     background-color 280ms var(--dk-ease-out);
 }
 
@@ -3318,11 +3318,12 @@ body {
   background: var(--lw-wash-hover);
 }
 
+/* The active line keeps the same weight (bolder text is wider, re-wraps and
+   shifts the list mid-scroll); it grows by scale alone. */
 .dk-fs-lyric[data-active="true"] {
   opacity: 1;
   color: var(--lw-text-primary);
-  font-weight: 600;
-  transform: translateX(10px) scale(1.03);
+  transform: translateX(10px) scale(1.045);
   text-shadow: 0 8px 28px rgba(2, 3, 9, 0.42);
 }
 
@@ -3336,8 +3337,9 @@ body {
   left: 18px;
   bottom: 3px;
   height: 2.5px;
-  width: calc((100% - 36px) * (var(--dk-fs-line-pct, 0) / 100));
-  max-width: calc(100% - 36px);
+  width: calc(100% - 36px);
+  transform: scaleX(var(--dk-fs-line-p, 0));
+  transform-origin: left center;
   border-radius: 99px;
   background: linear-gradient(90deg, var(--lw-accent), var(--dk-sig2));
   opacity: 0.85;

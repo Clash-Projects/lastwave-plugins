@@ -1370,13 +1370,45 @@ function mountNowPlayingView(container, opts = {}) {
     const btn = targetList[activeLyricIdx];
     if (!btn) return;
     lastAutoScrollAt = performance.now();
-    btn.scrollIntoView({
-      block: 'center',
-      behavior: isReducedMotion() || isPerfMode() || !forceSmooth ? 'auto' : 'smooth',
-    });
+    animateLyricScroll(isFs ? fs.lyricsScroll : lyricsScroll, btn,
+      forceSmooth && !isReducedMotion() && !isPerfMode());
   }
 
+  // Our own eased scroll: the browser's smooth scrollIntoView has a fixed
+  // pace and restarts with a jolt when a new line arrives mid-glide. This one
+  // glides from wherever it is to the new target.
+  let lyricScrollRaf = 0;
+  function stopLyricScroll() {
+    cancelAnimationFrame(lyricScrollRaf);
+    lyricScrollRaf = 0;
+  }
+  function animateLyricScroll(scroller, btn, smooth) {
+    stopLyricScroll();
+    const sRect = scroller.getBoundingClientRect();
+    const bRect = btn.getBoundingClientRect();
+    const max = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+    const target = Math.max(0, Math.min(max,
+      scroller.scrollTop + (bRect.top - sRect.top) - (sRect.height - bRect.height) / 2));
+    const from = scroller.scrollTop;
+    const dist = target - from;
+    if (!smooth || Math.abs(dist) < 1) {
+      scroller.scrollTop = target;
+      return;
+    }
+    const dur = Math.min(900, 480 + Math.abs(dist) * 0.5);
+    const start = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / dur);
+      const eased = 1 - (1 - t) ** 4;
+      scroller.scrollTop = from + dist * eased;
+      lyricScrollRaf = t < 1 && !viewDisposed ? requestAnimationFrame(step) : 0;
+    };
+    lyricScrollRaf = requestAnimationFrame(step);
+  }
+  viewCleanups.push(stopLyricScroll);
+
   const markManualScroll = () => {
+    stopLyricScroll();
     if (lyricState.synced && lyricState.lines.length > 0) {
       manualScroll = true;
       resyncBtn.hidden = false;
@@ -1496,9 +1528,9 @@ function mountNowPlayingView(container, opts = {}) {
         const nextStart = lyricState.lines[i + 1]?.startMs ?? curStart + 4500;
         const span = Math.max(800, nextStart - curStart);
         const pct = Math.max(0, Math.min(100, ((posMs - curStart) / span) * 100));
-        btn.style.setProperty('--dk-fs-line-pct', `${pct.toFixed(1)}%`);
+        btn.style.setProperty('--dk-fs-line-p', (pct / 100).toFixed(3));
       } else {
-        btn.style.removeProperty('--dk-fs-line-pct');
+        btn.style.removeProperty('--dk-fs-line-p');
       }
     }
   }
@@ -1513,7 +1545,7 @@ function mountNowPlayingView(container, opts = {}) {
       const nextStart = lyricState.lines[nextIdx + 1]?.startMs ?? curStart + 4500;
       const span = Math.max(800, nextStart - curStart);
       const pct = Math.max(0, Math.min(100, ((posMs - curStart) / span) * 100));
-      fsLyricButtons[nextIdx].style.setProperty('--dk-fs-line-pct', `${pct.toFixed(1)}%`);
+      fsLyricButtons[nextIdx].style.setProperty('--dk-fs-line-p', (pct / 100).toFixed(3));
     }
 
     if (nextIdx === activeLyricIdx) return;
