@@ -897,6 +897,8 @@ function mountNowPlayingView(container, opts = {}) {
   let rmsFollow = 0;
   const SYNTH_BANDS = 48;
   const synthBins = new Array(SYNTH_BANDS).fill(0);
+  // The last real spectrum, so a dropout keeps the song's shape.
+  let lastGoodBins = null;
   const fresh = (at) => performance.now() - at < 600;
   function activeBins(playing) {
     if (!playing) return null;
@@ -904,14 +906,19 @@ function mountNowPlayingView(container, opts = {}) {
     const t = performance.now() / 1000;
     const hasRms = fresh(lastRmsAt);
     rmsFollow += ((hasRms ? liveRms : 0) - rmsFollow) * 0.25;
-    const gain = hasRms ? 0.45 + Math.min(1, rmsFollow * 9) * 0.85 : 0.8;
+    // Live data reaches about 0.4-0.9, so the stand-in moves in that range
+    // too; otherwise a dropout reads as the ring failing.
+    const gain = hasRms ? 0.7 + Math.min(1, rmsFollow * 6) * 0.45 : 1;
     for (let i = 0; i < SYNTH_BANDS; i++) {
-      const tilt = 1.15 - (i / SYNTH_BANDS) * 0.55;
-      const v = 0.26
-        + 0.15 * Math.sin(t * 1.3 + i * 0.42)
-        + 0.09 * Math.sin(t * 2.7 - i * 0.9)
-        + 0.06 * Math.sin(t * 5.1 + i * 1.7);
-      synthBins[i] = Math.max(0, Math.min(1, v * tilt * gain));
+      const tilt = 1.12 - (i / SYNTH_BANDS) * 0.5;
+      const shape = lastGoodBins
+        ? 0.25 + 0.75 * (lastGoodBins[Math.floor((i * lastGoodBins.length) / SYNTH_BANDS)] || 0)
+        : 0.62 * tilt;
+      const wave = 0.72
+        + 0.18 * Math.sin(t * 1.7 + i * 0.42)
+        + 0.12 * Math.sin(t * 3.1 - i * 0.9)
+        + 0.08 * Math.sin(t * 5.3 + i * 1.7);
+      synthBins[i] = Math.max(0, Math.min(1, shape * wave * gain));
     }
     return synthBins;
   }
@@ -1765,7 +1772,10 @@ function mountNowPlayingView(container, opts = {}) {
             if (v < lo) lo = v;
             if (v > hi) hi = v;
           }
-          if (hi > 0.02 && hi - lo > 0.02) lastBinsAt = now;
+          if (hi > 0.02 && hi - lo > 0.02) {
+            lastBinsAt = now;
+            lastGoodBins = liveBins.slice();
+          }
         }
       })
     );
@@ -1979,6 +1989,7 @@ function mountNowPlayingView(container, opts = {}) {
   if (typeof LastWave?.events?.on === 'function') {
     viewCleanups.push(
       LastWave.events.on('trackChange', (t) => {
+        lastGoodBins = null;
         if (!viewDisposed) syncTrack(t || LastWave?.player?.getCurrentTrack?.());
       }),
       LastWave.events.on('playState', () => {
