@@ -137,23 +137,95 @@ function unwrapSingleDivHost(home) {
   return host;
 }
 
+/* Home: only the "For you" spotlight is a glass hero card. Every other
+   section is an open shelf on the backdrop, tagged with a kind so Recaps,
+   videos, quick picks and artist shelves can each get their own shape. */
+const HERO_BACKDROP_CLS = 'dk-hero-backdrop';
+const SHELF_AVATAR_CLS = 'dk-shelf-avatar';
+const QUICK_SHELF_RE = /^(listen together|from your library|forgotten favou?rites|listen again|quick picks|jump back in|recently played)/i;
+
 function isHeroSection(child) {
   if (child.matches('[data-lw="hero-header"]')) return true;
-  if (child.querySelector('.hero-actions, .hero-art, [data-lw="hero-header"]')) return true;
-  return !child.querySelector(':scope > h2, :scope > div > h2') && Boolean(child.querySelector('h1, h2, h3'));
+  return Boolean(child.querySelector('[aria-labelledby="spotlight-title"], .hero-actions, .hero-art, [data-lw="hero-header"]'));
+}
+
+function setData(el, key, value) {
+  if (value == null) {
+    if (key in el.dataset) delete el.dataset[key];
+  } else if (el.dataset[key] !== value) {
+    el.dataset[key] = value;
+  }
+}
+
+function shelfKind(child, title) {
+  if (/recap/i.test(title)) return 'recaps';
+  if (QUICK_SHELF_RE.test(title)) return 'quick';
+  const subtitles = [...child.querySelectorAll('.shelf-track > button > div:last-child')]
+    .slice(0, 8)
+    .map((el) => el.textContent.trim());
+  if (/video/i.test(title) || /communit/i.test(title) || subtitles.filter((t) => /\bviews\b/i.test(t)).length >= 2) {
+    return 'videos';
+  }
+  // An artist's own shelf: most cards credit the shelf's title.
+  const name = title.toLowerCase();
+  if (name.length >= 3 && subtitles.length >= 3 &&
+      subtitles.filter((t) => t.toLowerCase().includes(name)).length >= Math.ceil(subtitles.length / 2)) {
+    return 'artist';
+  }
+  return 'default';
+}
+
+function syncHeroBackdrop(hero) {
+  const art = hero.querySelector('[data-lw="artwork"] img');
+  let layer = hero.querySelector(`:scope > .${HERO_BACKDROP_CLS}`);
+  if (!art?.src) {
+    layer?.remove();
+    return;
+  }
+  if (!layer) {
+    layer = dkEl('div', { cls: HERO_BACKDROP_CLS, attrs: { 'aria-hidden': 'true' } }, [
+      dkEl('img', { attrs: { alt: '', decoding: 'async' } }),
+    ]);
+    hero.prepend(layer);
+  }
+  const img = layer.firstElementChild;
+  if (img.getAttribute('src') !== art.src) img.setAttribute('src', art.src);
+}
+
+function syncShelfAvatar(child, kind) {
+  const titleHost = child.querySelector('h2')?.parentElement;
+  let avatar = titleHost?.querySelector(`:scope > .${SHELF_AVATAR_CLS}`) || null;
+  const src = kind === 'artist' ? child.querySelector('.shelf-track [data-lw="artwork"] img')?.src : '';
+  if (!src || !titleHost) {
+    avatar?.remove();
+    return;
+  }
+  if (!avatar) {
+    avatar = dkEl('span', { cls: SHELF_AVATAR_CLS, attrs: { 'aria-hidden': 'true' } }, [
+      dkEl('img', { attrs: { alt: '', decoding: 'async' } }),
+    ]);
+    titleHost.prepend(avatar);
+  }
+  const img = avatar.firstElementChild;
+  if (img.getAttribute('src') !== src) img.setAttribute('src', src);
 }
 
 function applyHomeCardAttrs(child) {
-  const isHero = isHeroSection(child);
-  const singleInnerDiv = child.children.length === 1 && child.firstElementChild?.tagName === 'DIV';
-  const cardTarget = isHero && singleInnerDiv ? child.firstElementChild : child;
-
-  if (cardTarget !== child) {
-    delete child.dataset.dkHomeCard;
-    delete child.dataset.dkHomeHero;
+  if (isHeroSection(child)) {
+    setData(child, 'dkHomeCard', 'true');
+    setData(child, 'dkHomeHero', 'true');
+    setData(child, 'dkHomeShelf', null);
+    setData(child, 'dkShelfKind', null);
+    syncHeroBackdrop(child);
+    return;
   }
-  if (cardTarget.dataset.dkHomeCard !== 'true') cardTarget.dataset.dkHomeCard = 'true';
-  if (isHero && cardTarget.dataset.dkHomeHero !== 'true') cardTarget.dataset.dkHomeHero = 'true';
+  const title = (child.querySelector('h2')?.textContent || '').trim();
+  const kind = shelfKind(child, title);
+  setData(child, 'dkHomeCard', null);
+  setData(child, 'dkHomeHero', null);
+  setData(child, 'dkHomeShelf', 'true');
+  setData(child, 'dkShelfKind', kind);
+  syncShelfAvatar(child, kind);
 }
 
 function tagHomeCards() {
@@ -164,6 +236,7 @@ function tagHomeCards() {
   const host = unwrapSingleDivHost(home);
   for (const child of host.children) {
     if (child.tagName === 'HEADER') continue;
+    if (child.classList.contains(HERO_BACKDROP_CLS)) continue;
     if (!child.querySelector('[data-lw="artwork"], h2, h3, button, img')) continue;
     applyHomeCardAttrs(child);
   }
@@ -252,6 +325,8 @@ const store = typeof LastWave?.storage === 'function' ? LastWave.storage(pluginI
    Now Playing View (Frosted Smoked-Glass Stage + Lyrics + Queue + Spectrum)
    ========================================================================== */
 
+const SPINNER_HTML = '<span class="dk-np-spinner" role="status" aria-label="Loading"></span>';
+
 const NP_ICONS = {
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
   heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.3s-7.4-4.5-7.4-9.6A4.3 4.3 0 0 1 12 7.5a4.3 4.3 0 0 1 7.4 3.2c0 5.1-7.4 9.6-7.4 9.6Z"/></svg>',
@@ -270,6 +345,8 @@ const NP_ICONS = {
   disc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/></svg>',
   expand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5H4.5V9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15"/></svg>',
   exitFs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 9H9V4.5M19.5 9H15V4.5M15 19.5V15h4.5M4.5 15H9v4.5"/></svg>',
+  canvas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="M10.2 9.4v5.2l4.4-2.6-4.4-2.6Z" fill="currentColor" stroke="none"/></svg>',
+  duskStage: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.4"/><path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5"/></svg>',
   spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v2.3M12 18.2v2.3M3.5 12h2.3M18.2 12h2.3M6 6l1.7 1.7M16.3 16.3 18 18M18 6l-1.7 1.7M7.7 16.3 6 18"/></svg>',
 };
 
@@ -371,6 +448,19 @@ function findLyricIndex(lines, posMs) {
   return match;
 }
 
+// Plain lyrics scraped from the web can carry HTML entities (&#x27;).
+// A textarea decodes them as text only; nothing in it is ever run.
+function decodeLyricText(text) {
+  if (!/&(#x?[0-9a-f]+|[a-z]+);/i.test(text)) return text;
+  const ta = document.createElement('textarea');
+  ta.innerHTML = text;
+  return ta.value;
+}
+
+// Page furniture that web lyric scrapes leave on the first line,
+// e.g. "4 ContributorsTranslationsRomanization".
+const LYRIC_JUNK_RE = /^\d+\s*Contributors?/i;
+
 function parseLyricsPayload(trackId, res) {
   if (!res) {
     return { trackId, status: 'empty', synced: false, lines: [] };
@@ -382,16 +472,16 @@ function parseLyricsPayload(trackId, res) {
   let lines = raw
     .map((l) => ({
       startMs: Math.max(0, Number(l.timeMs) || 0),
-      text: String(l.text || '').trim(),
+      text: decodeLyricText(String(l.text || '').trim()),
     }))
-    .filter((l) => l.text);
+    .filter((l) => l.text && !LYRIC_JUNK_RE.test(l.text));
 
   const synced = Boolean(res.isSynced && lines.length > 0);
   if (!lines.length && res.plainLyrics && String(res.plainLyrics).trim()) {
     lines = String(res.plainLyrics)
       .split(/\r?\n/)
-      .map((line) => ({ startMs: 0, text: line.trim() }))
-      .filter((l) => l.text);
+      .map((line) => ({ startMs: 0, text: decodeLyricText(line.trim()) }))
+      .filter((l) => l.text && !LYRIC_JUNK_RE.test(l.text));
   }
   return {
     trackId,
@@ -414,7 +504,10 @@ function invokeTauriLyrics(track, forceRefresh) {
       album: track.album || '',
       durationSeconds: dur > 0 ? dur : null,
       forceRefresh: Boolean(forceRefresh),
-      wordByWord: false,
+      // Without word timing the app falls back to plain web lyrics; with it,
+      // it returns the same synced lyrics its own view shows. Only line
+      // times are used here.
+      wordByWord: true,
       videoId: track.videoId || null,
       preferredProviderId: 'auto',
       excludeProviderIds: [],
@@ -760,7 +853,10 @@ function createFullscreenStage(handlers) {
   };
 }
 
-function mountNowPlayingView(container) {
+// stageOnly: render just the fullscreen stage (opened from LastWave's own
+// Now Playing); closing it calls onClose instead of returning to a Dusk screen.
+function mountNowPlayingView(container, opts = {}) {
+  const stageOnly = Boolean(opts.stageOnly);
   const viewCleanups = [];
   let viewDisposed = false;
   let rafId = 0;
@@ -768,7 +864,7 @@ function mountNowPlayingView(container) {
   let activeTab = store?.get('npTab', 'lyrics') === 'queue' ? 'queue' : 'lyrics';
   let fsView = store?.get('fsView', 'lyrics');
   if (fsView !== 'visual' && fsView !== 'queue') fsView = 'lyrics';
-  let fsUserOpen = false;
+  let fsUserOpen = stageOnly;
   let currentTrack = null;
   let lastTrackKey = '';
   let lastQueueSig = '';
@@ -792,6 +888,45 @@ function mountNowPlayingView(container) {
   const radialLevels = new Float32Array(RADIAL_BARS);
   let liveBins = null;
   let liveRms = 0;
+  // Some playback paths (Hi-Res FLAC, for one) send the loudness but fill
+  // every band with the same number, or send nothing at all. Then the
+  // visualisers draw a generated motion, scaled by the real loudness when
+  // there is one, instead of a flat circle.
+  let lastBinsAt = 0;
+  let lastRmsAt = 0;
+  let rmsFollow = 0;
+  const SYNTH_BANDS = 48;
+  const synthBins = new Array(SYNTH_BANDS).fill(0);
+  // The last real spectrum, so a dropout keeps the song's shape.
+  let lastGoodBins = null;
+  const fresh = (at) => performance.now() - at < 600;
+  function activeBins(playing) {
+    if (!playing) return null;
+    if (fresh(lastBinsAt)) return liveBins;
+    const t = performance.now() / 1000;
+    const hasRms = fresh(lastRmsAt);
+    rmsFollow += ((hasRms ? liveRms : 0) - rmsFollow) * 0.25;
+    // Live data reaches about 0.4-0.9, so the stand-in moves in that range
+    // too; otherwise a dropout reads as the ring failing.
+    const gain = hasRms ? 0.7 + Math.min(1, rmsFollow * 6) * 0.45 : 1;
+    for (let i = 0; i < SYNTH_BANDS; i++) {
+      const tilt = 1.12 - (i / SYNTH_BANDS) * 0.5;
+      const shape = lastGoodBins
+        ? 0.25 + 0.75 * (lastGoodBins[Math.floor((i * lastGoodBins.length) / SYNTH_BANDS)] || 0)
+        : 0.62 * tilt;
+      const wave = 0.72
+        + 0.18 * Math.sin(t * 1.7 + i * 0.42)
+        + 0.12 * Math.sin(t * 3.1 - i * 0.9)
+        + 0.08 * Math.sin(t * 5.3 + i * 1.7);
+      synthBins[i] = Math.max(0, Math.min(1, shape * wave * gain));
+    }
+    return synthBins;
+  }
+  function activeRms(playing) {
+    if (!playing) return 0;
+    if (fresh(lastRmsAt)) return liveRms;
+    return 0.16 + 0.05 * Math.sin(performance.now() / 700);
+  }
   let smoothEnergy = 0;
   let lastEnergyStr = '';
   let lastDrawMode = '';
@@ -810,6 +945,7 @@ function mountNowPlayingView(container) {
     cls: 'dk-np',
     attrs: { 'data-empty': 'true', 'data-fullscreen': 'false', 'data-fs-overlay': 'false' },
   });
+  if (stageOnly) rootEl.dataset.stageOnly = 'true';
 
   // Empty state
   const emptyCard = dkEl('div', { cls: 'dk-np-empty' }, [
@@ -1108,7 +1244,17 @@ function mountNowPlayingView(container) {
     }
   }
 
+  // Start the stage below the title bar only when one is on screen; in the
+  // app's fullscreen there is none, and a fixed offset left a strip of the
+  // page showing above the stage.
+  function syncStageTop() {
+    const bar = document.querySelector('[data-lw="title-bar"]');
+    const top = bar ? Math.max(0, Math.round(bar.getBoundingClientRect().bottom)) : 0;
+    fs.root.style.setProperty('--dk-fs-top', `${top}px`);
+  }
+
   function syncFullscreenMode() {
+    syncStageTop();
     const nativeImmersive = isNativeImmersiveShell();
     const active = Boolean(currentTrack && (fsUserOpen || nativeImmersive));
     rootEl.dataset.fullscreen = String(active);
@@ -1143,6 +1289,10 @@ function mountNowPlayingView(container) {
   });
 
   const closeUserFullscreen = () => {
+    if (stageOnly) {
+      opts.onClose?.();
+      return;
+    }
     fsUserOpen = false;
     syncFullscreenMode();
     if (fsOpenBtn.isConnected) fsOpenBtn.focus({ preventScroll: true });
@@ -1153,14 +1303,23 @@ function mountNowPlayingView(container) {
   }
   viewCleanups.push(() => clearTimeout(idleTimer));
 
+  // Capture phase, and stop it there: Esc closes the stage only, without the
+  // app also leaving Now Playing.
   const onFsKey = (e) => {
     if (e.key === 'Escape' && fsUserOpen) {
       e.preventDefault();
+      e.stopImmediatePropagation();
       closeUserFullscreen();
     }
   };
-  window.addEventListener('keydown', onFsKey);
-  viewCleanups.push(() => window.removeEventListener('keydown', onFsKey));
+  window.addEventListener('keydown', onFsKey, true);
+  viewCleanups.push(() => window.removeEventListener('keydown', onFsKey, true));
+
+  const onStageResize = () => {
+    if (!viewDisposed && rootEl.dataset.fsOverlay === 'true') syncStageTop();
+  };
+  window.addEventListener('resize', onStageResize, { passive: true });
+  viewCleanups.push(() => window.removeEventListener('resize', onStageResize));
 
   const onDocFsChange = () => {
     if (!viewDisposed) syncFullscreenMode();
@@ -1220,13 +1379,45 @@ function mountNowPlayingView(container) {
     const btn = targetList[activeLyricIdx];
     if (!btn) return;
     lastAutoScrollAt = performance.now();
-    btn.scrollIntoView({
-      block: 'center',
-      behavior: isReducedMotion() || isPerfMode() || !forceSmooth ? 'auto' : 'smooth',
-    });
+    animateLyricScroll(isFs ? fs.lyricsScroll : lyricsScroll, btn,
+      forceSmooth && !isReducedMotion() && !isPerfMode());
   }
 
+  // Our own eased scroll: the browser's smooth scrollIntoView has a fixed
+  // pace and restarts with a jolt when a new line arrives mid-glide. This one
+  // glides from wherever it is to the new target.
+  let lyricScrollRaf = 0;
+  function stopLyricScroll() {
+    cancelAnimationFrame(lyricScrollRaf);
+    lyricScrollRaf = 0;
+  }
+  function animateLyricScroll(scroller, btn, smooth) {
+    stopLyricScroll();
+    const sRect = scroller.getBoundingClientRect();
+    const bRect = btn.getBoundingClientRect();
+    const max = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+    const target = Math.max(0, Math.min(max,
+      scroller.scrollTop + (bRect.top - sRect.top) - (sRect.height - bRect.height) / 2));
+    const from = scroller.scrollTop;
+    const dist = target - from;
+    if (!smooth || Math.abs(dist) < 1) {
+      scroller.scrollTop = target;
+      return;
+    }
+    const dur = Math.min(900, 480 + Math.abs(dist) * 0.5);
+    const start = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / dur);
+      const eased = 1 - (1 - t) ** 4;
+      scroller.scrollTop = from + dist * eased;
+      lyricScrollRaf = t < 1 && !viewDisposed ? requestAnimationFrame(step) : 0;
+    };
+    lyricScrollRaf = requestAnimationFrame(step);
+  }
+  viewCleanups.push(stopLyricScroll);
+
   const markManualScroll = () => {
+    stopLyricScroll();
     if (lyricState.synced && lyricState.lines.length > 0) {
       manualScroll = true;
       resyncBtn.hidden = false;
@@ -1305,8 +1496,8 @@ function mountNowPlayingView(container) {
     updatePanelStatus();
 
     if (lyricState.status === 'loading') {
-      lyricsScroll.append(renderPaneState(NP_ICONS.lyrics, 'Finding synced lyrics…'));
-      fs.lyricsScroll.append(renderPaneState(NP_ICONS.lyrics, 'Finding synced lyrics…'));
+      lyricsScroll.append(renderPaneState(SPINNER_HTML, 'Finding synced lyrics…'));
+      fs.lyricsScroll.append(renderPaneState(SPINNER_HTML, 'Finding synced lyrics…'));
       return;
     }
 
@@ -1341,15 +1532,6 @@ function mountNowPlayingView(container) {
       btn.dataset.active = String(active);
       btn.dataset.past = String(idx >= 0 && i < idx);
       btn.dataset.near = String(idx >= 0 && Math.abs(i - idx) === 1);
-      if (active) {
-        const curStart = lyricState.lines[i]?.startMs ?? 0;
-        const nextStart = lyricState.lines[i + 1]?.startMs ?? curStart + 4500;
-        const span = Math.max(800, nextStart - curStart);
-        const pct = Math.max(0, Math.min(100, ((posMs - curStart) / span) * 100));
-        btn.style.setProperty('--dk-fs-line-pct', `${pct.toFixed(1)}%`);
-      } else {
-        btn.style.removeProperty('--dk-fs-line-pct');
-      }
     }
   }
 
@@ -1357,14 +1539,6 @@ function mountNowPlayingView(container) {
     if (!lyricState.synced || !lyricButtons.length) return;
     const posMs = posSec * 1000;
     const nextIdx = findLyricIndex(lyricState.lines, posMs);
-
-    if (nextIdx >= 0 && fsLyricButtons[nextIdx]) {
-      const curStart = lyricState.lines[nextIdx].startMs;
-      const nextStart = lyricState.lines[nextIdx + 1]?.startMs ?? curStart + 4500;
-      const span = Math.max(800, nextStart - curStart);
-      const pct = Math.max(0, Math.min(100, ((posMs - curStart) / span) * 100));
-      fsLyricButtons[nextIdx].style.setProperty('--dk-fs-line-pct', `${pct.toFixed(1)}%`);
-    }
 
     if (nextIdx === activeLyricIdx) return;
     activeLyricIdx = nextIdx;
@@ -1473,6 +1647,7 @@ function mountNowPlayingView(container) {
     const repeat = LastWave?.player?.getRepeat?.() || 'off';
 
     fs.root.dataset.playing = String(playing);
+    rootEl.dataset.playing = String(playing);
     for (const btn of [playBtn, fs.playBtn]) {
       btn.innerHTML = playing ? NP_ICONS.pause : NP_ICONS.play;
       btn.setAttribute('aria-label', playing ? 'Pause' : 'Play');
@@ -1528,6 +1703,13 @@ function mountNowPlayingView(container) {
 
     if (!currentTrack) {
       lastTrackKey = '';
+      if (stageOnly) {
+        // Nothing to show: close once mounting has finished.
+        setTimeout(() => {
+          if (!viewDisposed) opts.onClose?.();
+        }, 0);
+        return;
+      }
       fsUserOpen = false;
       syncFullscreenMode();
       renderQueue();
@@ -1581,6 +1763,20 @@ function mountNowPlayingView(container) {
       LastWave.player.onSpectrum((frame) => {
         liveBins = frame && Array.isArray(frame.bins) ? frame.bins : null;
         liveRms = Number(frame?.rms) || 0;
+        const now = performance.now();
+        if (liveRms > 0.002) lastRmsAt = now;
+        if (liveBins?.length) {
+          let lo = 1;
+          let hi = 0;
+          for (const v of liveBins) {
+            if (v < lo) lo = v;
+            if (v > hi) hi = v;
+          }
+          if (hi > 0.02 && hi - lo > 0.02) {
+            lastBinsAt = now;
+            lastGoodBins = liveBins.slice();
+          }
+        }
       })
     );
   }
@@ -1613,8 +1809,9 @@ function mountNowPlayingView(container) {
     const gap = Math.max(2, w * 0.009);
     const barW = Math.max(2, (w - gap * (SPEC_BARS - 1)) / SPEC_BARS);
 
+    const bins = activeBins(playing);
     for (let i = 0; i < SPEC_BARS; i++) {
-      const target = sampleBandTarget(playing, liveBins, i, SPEC_BARS, 0.06);
+      const target = sampleBandTarget(playing, bins, i, SPEC_BARS, 0.06);
       specLevels[i] += (target - specLevels[i]) * (target > specLevels[i] ? 0.48 : 0.14);
       const bh = Math.max(2, specLevels[i] * h);
       ctx.globalAlpha = playing ? 0.35 + specLevels[i] * 0.65 : 0.22;
@@ -1645,8 +1842,9 @@ function mountNowPlayingView(container) {
     fsCtx.lineCap = 'round';
     fsCtx.lineWidth = Math.max(2, w * 0.0045);
 
+    const bins = activeBins(playing);
     for (let i = 0; i < RADIAL_BARS; i++) {
-      const target = sampleBandTarget(playing, liveBins, i, RADIAL_BARS, 0.05);
+      const target = sampleBandTarget(playing, bins, i, RADIAL_BARS, 0.05);
       radialLevels[i] += (target - radialLevels[i]) * (target > radialLevels[i] ? 0.45 : 0.12);
       const ang = (i / RADIAL_BARS) * Math.PI * 2 - Math.PI / 2;
       const r2 = baseR + radialLevels[i] * maxSpike;
@@ -1700,16 +1898,38 @@ function mountNowPlayingView(container) {
     return true;
   };
 
+  // The player reports its position in coarse steps, so a bar drawn straight
+  // from it stutters. Run our own clock between reports and ease it toward
+  // the reported time; jump only on a real seek or a stall.
+  let clockPos = 0;
+  let clockAt = 0;
+  let clockPlaying = false;
+  function smoothPosition(reported, playing) {
+    const now = performance.now();
+    if (!playing || !clockPlaying || !clockAt) {
+      clockPos = reported;
+    } else {
+      const predicted = clockPos + (now - clockAt) / 1000;
+      const drift = reported - predicted;
+      clockPos = Math.abs(drift) > 0.6 ? reported : predicted + drift * 0.04;
+    }
+    clockAt = now;
+    clockPlaying = playing;
+    return Math.max(0, clockPos);
+  }
+
   function tick() {
     if (viewDisposed) return;
     if (currentTrack) {
       const dur = getEffectiveDuration();
+      const playing = Boolean(LastWave?.player?.isPlaying?.());
+      const reported = Math.max(0, Number(LastWave?.player?.getPosition?.()) || 0);
+      const smooth = smoothPosition(reported, playing);
       const pos = draggingSeek
         ? dragRatio * dur
-        : Math.max(0, Number(LastWave?.player?.getPosition?.()) || 0);
+        : (dur > 0 ? Math.min(dur, smooth) : smooth);
       const ratio = dur > 0 ? Math.max(0, Math.min(1, pos / dur)) : 0;
       const pct = `${(ratio * 100).toFixed(3)}%`;
-      const playing = Boolean(LastWave?.player?.isPlaying?.());
       const isFs = rootEl.dataset.fullscreen === 'true';
 
       applySliderValues(stdSeek, pos, dur, pct);
@@ -1731,16 +1951,20 @@ function mountNowPlayingView(container) {
         if (String(liked) !== likeBtn.getAttribute('aria-pressed')) syncLikeState(currentTrack);
       }
 
-      // Energy only drives the fullscreen aurora; scope it there and quantise it
-      // so the orbs are not restyled on every frame.
-      if (isFs) {
-        const targetEnergy = playing ? Math.min(1, liveRms * 1.9) : 0;
-        smoothEnergy += (targetEnergy - smoothEnergy) * 0.14;
-        const energyStr = (Math.round(smoothEnergy * 50) / 50).toFixed(2);
-        if (energyStr !== lastEnergyStr) {
-          lastEnergyStr = energyStr;
+      // Energy drives the fullscreen aurora and the living cover's glow. Write it
+      // only to the visible stage, quantised, so nothing restyles every frame.
+      const calm = isPerfMode() || isReducedMotion();
+      const targetEnergy = playing && !calm ? Math.min(1, activeRms(playing) * 1.9) : 0;
+      smoothEnergy += (targetEnergy - smoothEnergy) * 0.14;
+      const energyStr = (Math.round(smoothEnergy * 50) / 50).toFixed(2);
+      const energyKey = `${isFs ? 'fs' : 'np'}:${energyStr}`;
+      if (energyKey !== lastEnergyStr) {
+        lastEnergyStr = energyKey;
+        if (isFs) {
           fs.aurora.style.setProperty('--dk-fs-energy', energyStr);
           fs.coverBox.style.setProperty('--dk-fs-energy', energyStr);
+        } else {
+          coverStage.style.setProperty('--dk-energy', energyStr);
         }
       }
 
@@ -1765,6 +1989,7 @@ function mountNowPlayingView(container) {
   if (typeof LastWave?.events?.on === 'function') {
     viewCleanups.push(
       LastWave.events.on('trackChange', (t) => {
+        lastGoodBins = null;
         if (!viewDisposed) syncTrack(t || LastWave?.player?.getCurrentTrack?.());
       }),
       LastWave.events.on('playState', () => {
@@ -1806,6 +2031,11 @@ function mountNowPlayingView(container) {
   setTab(activeTab);
   setFsView(fsView);
   syncTrack(LastWave?.player?.getCurrentTrack?.() || null);
+  if (stageOnly) {
+    requestAnimationFrame(() => {
+      if (!viewDisposed) fs.exitBtn.focus({ preventScroll: true });
+    });
+  }
 
   return () => {
     viewDisposed = true;
@@ -1816,14 +2046,243 @@ function mountNowPlayingView(container) {
   };
 }
 
-if (typeof LastWave?.ui?.registerNowPlayingView === 'function') {
+/* Now Playing: LastWave's own view (Spotify Canvas, motion art, music video)
+   is the only Now Playing screen; Dusk styles it and adds one button that
+   opens Dusk's fullscreen stage (big cover, synced lyrics, visualiser). */
+const STAGE_BTN_CLS = 'dk-np-return';
+const STAGE_HOST_CLS = 'dk-stage-host';
+let appNpObserver = null;
+let appNpRaf = 0;
+let stageHost = null;
+let offStage = null;
+let stageBtnRo = null;
+
+function closeDuskStage() {
+  if (!stageHost) return;
+  const off = offStage;
+  offStage = null;
+  try { off?.(); } catch (_) { /* already gone */ }
+  stageHost.remove();
+  stageHost = null;
+  document.querySelector(`.${STAGE_BTN_CLS}`)?.focus?.({ preventScroll: true });
+}
+
+function openDuskStage() {
+  if (disposed || stageHost || !LastWave?.player?.getCurrentTrack?.()) return;
+  const shell = document.querySelector(SHELL_SEL) || document.body;
+  stageHost = dkEl('div', { cls: STAGE_HOST_CLS });
+  shell.append(stageHost);
+  offStage = mountNowPlayingView(stageHost, { stageOnly: true, onClose: closeDuskStage });
+}
+
+// The title bar's Back (and the mouse Back button, Alt+Left) closes the stage
+// first, the way Esc does, rather than leaving the page under it.
+function isBackGesture(e) {
+  if (e.type === 'mouseup') return e.button === 3;
+  if (e.type === 'keydown') return e.altKey && e.key === 'ArrowLeft';
+  const btn = e.target?.closest?.('[data-lw="title-bar"] button');
+  const label = btn ? `${btn.getAttribute('aria-label') || ''} ${btn.getAttribute('title') || ''}` : '';
+  return /\bback\b/i.test(label);
+}
+
+function onStageBack(e) {
+  if (!stageHost || !isBackGesture(e)) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  closeDuskStage();
+}
+
+for (const type of ['click', 'mouseup', 'keydown']) {
+  window.addEventListener(type, onStageBack, true);
+  cleanups.push(() => window.removeEventListener(type, onStageBack, true));
+}
+
+// The app swaps its Now Playing controls when the mode or fullscreen
+// changes, so every lookup and measurement here reads the current elements;
+// nothing is kept from an earlier layout.
+function currentNpControls() {
+  const np = document.querySelector('[data-lw="now-playing"]');
+  // Fullscreen has three control groups: Back at top left, the top-right
+  // buttons, and the dock. Take the top-right one: the group whose right
+  // edge reaches furthest (by class first, when it isn't laid out yet).
+  const groups = [...(np?.querySelectorAll('.lw-player-controls:not(.immersive-dock)') || [])];
+  let controls = groups.find((g) => g.classList.contains('right-[20px]')
+    || [...g.classList].some((c) => c.startsWith('right-'))) || null;
+  if (!controls) {
+    let best = -Infinity;
+    for (const g of groups) {
+      const r = g.getBoundingClientRect().right;
+      if (r > best) {
+        best = r;
+        controls = g;
+      }
+    }
+  }
+  return { np, controls, host: controls?.parentElement || null };
+}
+
+function alignStageButton() {
+  const { controls } = currentNpControls();
+  const btn = controls?.parentElement?.querySelector(`:scope > .${STAGE_BTN_CLS}`);
+  if (!btn?.isConnected) return;
+  const base = btn.offsetParent;
+  // The controls row can be wider than its buttons, and in some layouts
+  // (fullscreen minimal) it spans the width with Back on the far left, so
+  // take only the run of buttons at the right end: walk leftward until a
+  // wide gap breaks it.
+  const rects = [...controls.querySelectorAll('button')]
+    .map((el) => el.getBoundingClientRect())
+    .filter((r) => r.width)
+    .sort((a, b) => b.right - a.right);
+  let c = rects[0] || null;
+  for (const r of rects.slice(1)) {
+    if (c.left - r.right > 24) break;
+    c = r;
+  }
+  if (!base || !c) return;
+  const b = base.getBoundingClientRect();
+  const top = `${Math.round(c.top - b.top + (c.height - btn.offsetHeight) / 2)}px`;
+  const right = `${Math.round(b.right - c.left + 8)}px`;
+  if (btn.style.top !== top) btn.style.top = top;
+  if (btn.style.right !== right) btn.style.right = right;
+}
+
+let stageAlignRaf = 0;
+let stageAlignTimers = [];
+function queueStageAlign() {
+  if (!stageAlignRaf) {
+    stageAlignRaf = requestAnimationFrame(() => {
+      stageAlignRaf = 0;
+      alignStageButton();
+    });
+  }
+}
+// Layout changes often animate; measure again once they've settled.
+function queueStageAlignSettled() {
+  queueStageAlign();
+  for (const t of stageAlignTimers) clearTimeout(t);
+  stageAlignTimers = [160, 420, 800].map((ms) => setTimeout(queueStageAlign, ms));
+}
+
+let observedControls = null;
+// Other changes might still move the controls (a mode switch can restyle
+// them in place), so check those too, but at most four times a second.
+let stageThrottleAt = 0;
+let stageThrottleTimer = 0;
+function queueStageAlignThrottled() {
+  if (stageThrottleTimer) return;
+  const wait = Math.max(0, 250 - (performance.now() - stageThrottleAt));
+  stageThrottleTimer = setTimeout(() => {
+    stageThrottleTimer = 0;
+    stageThrottleAt = performance.now();
+    queueStageAlign();
+  }, wait);
+}
+function placeStageButton() {
+  appNpRaf = 0;
+  // Leaving Now Playing any other way also closes the stage.
+  if (stageHost && !document.querySelector('[data-lw="now-playing"]')) closeDuskStage();
+  // Sit beside the app's top-right controls, not inside them: the app turns
+  // that group's hit-testing off while the pointer is idle.
+  const { controls, host } = currentNpControls();
+  if (!host) {
+    observedControls = null;
+    return;
+  }
+  // This runs after any change in the app (lyrics alone change it every
+  // frame), so measure only when the button or its controls actually moved.
+  let changed = false;
+  let btn = host.querySelector(`:scope > .${STAGE_BTN_CLS}`);
+  if (!btn) {
+    changed = true;
+    btn = dkEl('button', {
+      cls: `dk-np-icon-btn ${STAGE_BTN_CLS}`,
+      html: NP_ICONS.duskStage,
+      attrs: { type: 'button', 'aria-label': 'Open Dusk fullscreen stage', title: 'Dusk fullscreen stage' },
+    });
+    btn.addEventListener('click', openDuskStage);
+  }
+  if (btn.previousElementSibling !== controls) {
+    controls.after(btn);
+    changed = true;
+  }
+  if (observedControls !== controls) {
+    changed = true;
+    observedControls = controls;
+    stageBtnRo?.disconnect();
+    if (typeof ResizeObserver === 'function') {
+      stageBtnRo = new ResizeObserver(queueStageAlign);
+      stageBtnRo.observe(controls);
+      stageBtnRo.observe(host);
+    }
+  }
+  if (changed) queueStageAlignSettled();
+  else queueStageAlignThrottled();
+}
+
+// The controls wake on pointer movement, so re-measure then too: the button
+// is right by the time it can be reached.
+// At most about 8 times a second, with a final pass once the pointer rests.
+let stagePointerTimer = 0;
+const onStagePointer = () => {
+  if (stagePointerTimer || !observedControls?.isConnected) return;
+  stagePointerTimer = setTimeout(() => {
+    stagePointerTimer = 0;
+    queueStageAlign();
+  }, 120);
+};
+// Only transitions that can move the controls: on them or a container of
+// them, not the lyric and hover animations elsewhere on the page.
+const onStageTransition = (e) => {
+  const target = e.target;
+  if (observedControls?.isConnected && target instanceof Element && target.contains(observedControls)) {
+    queueStageAlignSettled();
+  }
+};
+const onStageLayout = () => {
+  if (observedControls?.isConnected) queueStageAlignSettled();
+};
+document.addEventListener('pointermove', onStagePointer, { passive: true });
+document.addEventListener('transitionend', onStageTransition, true);
+document.addEventListener('fullscreenchange', onStageLayout);
+window.addEventListener('resize', onStageLayout);
+cleanups.push(() => {
+  document.removeEventListener('pointermove', onStagePointer);
+  document.removeEventListener('transitionend', onStageTransition, true);
+  clearTimeout(stagePointerTimer);
+  clearTimeout(stageThrottleTimer);
+  document.removeEventListener('fullscreenchange', onStageLayout);
+  window.removeEventListener('resize', onStageLayout);
+  cancelAnimationFrame(stageAlignRaf);
+  for (const t of stageAlignTimers) clearTimeout(t);
+});
+
+if (typeof MutationObserver === 'function') {
+  appNpObserver = new MutationObserver(() => {
+    if (!appNpRaf) appNpRaf = requestAnimationFrame(placeStageButton);
+  });
+  appNpObserver.observe(document.querySelector(SHELL_SEL) || document.body, { childList: true, subtree: true });
+}
+placeStageButton();
+
+if (typeof LastWave?.ui?.registerTrackMenuItem === 'function') {
   cleanups.push(
-    LastWave.ui.registerNowPlayingView(
-      { id: 'dusk-now-playing', mount: mountNowPlayingView },
+    LastWave.ui.registerTrackMenuItem(
+      { id: 'dusk-stage', label: 'Dusk: open fullscreen stage', onClick: openDuskStage },
       pluginId
     )
   );
 }
+
+cleanups.push(() => {
+  closeDuskStage();
+  appNpObserver?.disconnect();
+  appNpObserver = null;
+  stageBtnRo?.disconnect();
+  stageBtnRo = null;
+  cancelAnimationFrame(appNpRaf);
+  for (const el of document.querySelectorAll(`.${STAGE_BTN_CLS}`)) el.remove();
+});
 
 return () => {
   disposed = true;
@@ -1846,9 +2305,12 @@ return () => {
     }
   }
 
-  for (const el of document.querySelectorAll('[data-dk-home-card], [data-dk-home-hero]')) {
+  for (const el of document.querySelectorAll(`.${HERO_BACKDROP_CLS}, .${SHELF_AVATAR_CLS}`)) el.remove();
+  for (const el of document.querySelectorAll('[data-dk-home-card], [data-dk-home-hero], [data-dk-home-shelf]')) {
     delete el.dataset.dkHomeCard;
     delete el.dataset.dkHomeHero;
+    delete el.dataset.dkHomeShelf;
+    delete el.dataset.dkShelfKind;
   }
 
   fontLink?.remove();

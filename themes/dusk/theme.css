@@ -22,6 +22,7 @@
   --dk-ink-400: #999fa9;
 
   /* Bone Well (Light Archival Desk Surfaces) */
+  --dk-card-white: #ffffff;
   --dk-card-0: #fffdfb;
   --dk-well-100: #f3efea;
   --dk-well-200: #e9e4dd;
@@ -111,6 +112,13 @@
   --dk-glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
   --dk-glass-hi-strong: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
   --dk-shadow-card: 0 28px 56px -24px rgba(2, 3, 9, 0.72);
+  /* Artwork depth scale: art tile < cover < fullscreen stage. */
+  --dk-shadow-art: 0 20px 42px -14px rgba(2, 3, 9, 0.72);
+  --dk-shadow-cover: 0 28px 60px -18px rgba(2, 3, 9, 0.68);
+  --dk-shadow-stage: 0 32px 72px -18px rgba(2, 3, 9, 0.78);
+  --dk-shadow-disc: 0 24px 54px rgba(2, 3, 9, 0.65);
+  --dk-edge: 0 0 0 1px rgba(255, 255, 255, 0.13);
+  --dk-edge-hi: inset 0 1px 0 rgba(255, 255, 255, 0.24);
   --dk-bg-scrim: linear-gradient(180deg, rgba(14, 16, 23, 0.22) 0%, rgba(14, 16, 23, 0.44) 55%, rgba(14, 16, 23, 0.88) 100%);
   --dk-art-opacity: 0.82;
   --dk-art-filter: blur(18px) saturate(1.38) brightness(0.74);
@@ -212,9 +220,15 @@
   --dk-glass-hero: linear-gradient(155deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 253, 251, 0.64) 60%, rgba(243, 239, 234, 0.72) 100%);
   --dk-glass-solid: var(--dk-card-0);
   --dk-glass-popover: rgba(255, 253, 251, 0.96);
-  --dk-glass-hi: inset 0 1px 0 #ffffff, inset 0 0 0 1px rgba(2, 3, 9, 0.07);
-  --dk-glass-hi-strong: inset 0 1px 0 #ffffff, inset 0 0 0 1px rgba(2, 3, 9, 0.09);
+  --dk-glass-hi: inset 0 1px 0 var(--dk-card-white), inset 0 0 0 1px rgba(2, 3, 9, 0.07);
+  --dk-glass-hi-strong: inset 0 1px 0 var(--dk-card-white), inset 0 0 0 1px rgba(2, 3, 9, 0.09);
   --dk-shadow-card: 0 22px 44px -22px rgba(2, 3, 9, 0.14);
+  --dk-shadow-art: 0 18px 36px -16px rgba(2, 3, 9, 0.2);
+  --dk-shadow-cover: 0 22px 44px -16px rgba(2, 3, 9, 0.22);
+  --dk-shadow-stage: 0 26px 56px -18px rgba(2, 3, 9, 0.24);
+  --dk-shadow-disc: 0 22px 46px rgba(2, 3, 9, 0.22);
+  --dk-edge: 0 0 0 1px rgba(2, 3, 9, 0.08);
+  --dk-edge-hi: inset 0 1px 0 var(--dk-card-white);
   --dk-bg-scrim: linear-gradient(180deg, rgba(243, 239, 234, 0.66) 0%, rgba(243, 239, 234, 0.8) 58%, rgba(233, 228, 221, 0.94) 100%);
   --dk-art-opacity: 0.24;
   --dk-art-filter: blur(22px) saturate(1.1) brightness(1.04);
@@ -278,7 +292,7 @@
   --lw-shadow-transport: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 6px rgba(2, 3, 9, 0.16);
 
   --dk-horizon:
-    radial-gradient(110% 80% at 24% 0%, #fffdfb 0%, var(--dk-well-100) 48%, var(--dk-well-200) 100%);
+    radial-gradient(110% 80% at 24% 0%, var(--dk-card-0) 0%, var(--dk-well-100) 48%, var(--dk-well-200) 100%);
 }
 
 /* ==========================================================================
@@ -772,6 +786,23 @@ body {
   padding-inline: var(--dk-stage-gutter) !important;
 }
 
+/* Library scrolls inside its own list, not the page: run that list down
+   behind the floating dock like every other page, instead of cutting the
+   track table off with a hard edge above it. */
+[data-lw="main-stage"] > div:has(.library-page) {
+  padding-bottom: 0 !important;
+  scroll-padding-bottom: 0 !important;
+}
+
+[data-lw="main-stage"] .library-page > .lw-scroll {
+  padding-bottom: calc(var(--dk-bottom-clearance) + 12px) !important;
+  scroll-padding-bottom: calc(var(--dk-bottom-clearance) + 12px);
+}
+
+[data-lw="app-shell"]:not(:has([data-lw="player-bar"])) [data-lw="main-stage"] .library-page > .lw-scroll {
+  padding-bottom: 24px !important;
+}
+
 /* Library's header and scroller add their own 32px sides inside the page. */
 [data-lw="main-stage"] .library-page > .px-6 {
   padding-inline: 0 !important;
@@ -946,7 +977,7 @@ body {
 }
 
 [data-lw="hero-header"] .hero-art [data-lw="artwork"] {
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 20px 42px -14px rgba(2, 3, 9, 0.72) !important;
+  box-shadow: var(--dk-edge), var(--dk-shadow-art) !important;
 }
 
 /* Frosted translucent glass Discovery shelves */
@@ -971,9 +1002,341 @@ body {
 [data-lw="shelf"] :hover > [data-lw="artwork"],
 [data-lw="shelf"] [data-lw="artwork"]:hover,
 [data-lw="home-page"] [data-dk-home-card="true"] :hover > [data-lw="artwork"],
-[data-lw="home-page"] [data-dk-home-card="true"] [data-lw="artwork"]:hover {
+[data-lw="home-page"] [data-dk-home-card="true"] [data-lw="artwork"]:hover,
+[data-lw="home-page"] [data-dk-home-shelf="true"]:not([data-dk-shelf-kind="quick"]) .shelf-track > button:hover [data-lw="artwork"] {
   transform: translateY(-3px);
-  box-shadow: 0 0 0 1px var(--lw-outline), 0 18px 34px -12px rgba(2, 3, 9, 0.72) !important;
+  box-shadow: var(--dk-edge), var(--dk-shadow-art) !important;
+}
+
+/* ==========================================================================
+   Home — one cinematic hero, then open shelves with their own shapes
+   ========================================================================== */
+
+/* Home gets a wider column than the other pages, so rows show ~8 covers. */
+[data-lw="home-page"] {
+  --dk-stage-max-w: 1280px;
+  --dk-stage-gutter: max(clamp(20px, 3vw, 40px), calc((100% - 1280px) / 2));
+}
+
+/* Hero: the spotlight mix's own artwork, blurred, fills the card. */
+[data-lw="home-page"] [data-dk-home-hero="true"] {
+  padding: 26px 28px !important;
+  min-height: 248px;
+}
+
+[data-lw="home-page"] [data-dk-home-hero="true"] > section {
+  position: relative;
+  z-index: 1;
+}
+
+[data-lw="home-page"] [data-dk-home-hero="true"] > .dk-hero-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 1 !important;
+}
+
+.dk-hero-backdrop img {
+  position: absolute;
+  inset: -25%;
+  width: 150%;
+  height: 150%;
+  object-fit: cover;
+  filter: blur(56px) saturate(1.5);
+  opacity: 0.5;
+}
+
+.dk-hero-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, rgba(14, 16, 23, 0.5) 0%, rgba(14, 16, 23, 0.18) 52%, rgba(14, 16, 23, 0.62) 100%);
+}
+
+:root[data-lw-theme-variant="well"] .dk-hero-backdrop img {
+  opacity: 0.34;
+  filter: blur(56px) saturate(1.2);
+}
+
+:root[data-lw-theme-variant="well"] .dk-hero-backdrop::after {
+  background: linear-gradient(100deg, rgba(255, 253, 251, 0.62) 0%, rgba(255, 253, 251, 0.3) 52%, rgba(255, 253, 251, 0.7) 100%);
+}
+
+/* Hero card ("For you"), redesigned. Its artwork, blurred, is the card's
+   backdrop under a scrim; the cover is cropped to fill its square (spotlight
+   mixes often ship 16:9 video thumbnails); the eyebrow becomes an accent chip;
+   the title may take two lines; "More for you" sits in its own inset panel. */
+
+/* The backdrop is aria-hidden, so the rule that dims the app's own decorative
+   layers to 14% matched it too and left the card flat. */
+[data-lw="home-page"] [data-dk-home-hero="true"] > .dk-hero-backdrop[aria-hidden] {
+  opacity: 1 !important;
+}
+
+[data-lw="home-page"] [data-dk-home-hero="true"] .dk-hero-backdrop img {
+  inset: -20%;
+  width: 140%;
+  height: 140%;
+  filter: blur(48px) saturate(1.6);
+  opacity: 0.85;
+}
+
+[data-lw="home-page"] [data-dk-home-hero="true"] .dk-hero-backdrop::after {
+  background:
+    linear-gradient(90deg, rgba(14, 16, 23, 0.78) 0%, rgba(14, 16, 23, 0.46) 48%, rgba(14, 16, 23, 0.72) 100%),
+    linear-gradient(0deg, rgba(14, 16, 23, 0.32), transparent 60%);
+}
+
+:root[data-lw-theme-variant="well"] [data-lw="home-page"] [data-dk-home-hero="true"] .dk-hero-backdrop img {
+  opacity: 0.55;
+  filter: blur(48px) saturate(1.3);
+}
+
+:root[data-lw-theme-variant="well"] [data-lw="home-page"] [data-dk-home-hero="true"] .dk-hero-backdrop::after {
+  background:
+    linear-gradient(90deg, rgba(255, 253, 251, 0.88) 0%, rgba(255, 253, 251, 0.66) 48%, rgba(255, 253, 251, 0.86) 100%);
+}
+
+[data-lw="home-page"] [data-dk-home-hero="true"] section > div {
+  gap: 28px !important;
+}
+
+/* Cover: fill the square, a soft lift, no extra glow behind it. */
+[data-lw="home-page"] [data-dk-home-hero="true"] .blur-3xl {
+  display: none !important;
+}
+
+[data-lw="home-page"] [data-dk-home-hero="true"] div:has(> .blur-3xl) > .overflow-hidden {
+  border-radius: 18px !important;
+  box-shadow: var(--dk-edge), var(--dk-shadow-art) !important;
+}
+
+[data-lw="home-page"] [data-dk-home-hero="true"] div:has(> .blur-3xl) [data-lw="artwork"] {
+  border-radius: 18px !important;
+}
+
+[data-lw="home-page"] [data-dk-home-hero="true"] [data-lw="artwork"] img {
+  object-fit: cover !important;
+}
+
+/* Eyebrow chip. */
+[data-lw="home-page"] [data-dk-home-hero="true"] .min-w-0.flex-1 > .uppercase:first-child {
+  display: inline-flex !important;
+  width: auto !important;
+  max-width: 100%;
+  align-items: center;
+  margin-bottom: 8px;
+  padding: 4px 11px;
+  border-radius: var(--dk-r-pill, 999px);
+  background: color-mix(in srgb, var(--lw-accent) 16%, transparent) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lw-accent) 34%, transparent);
+  color: var(--lw-accent) !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em !important;
+  text-transform: none !important;
+}
+
+/* Title: larger, and up to two lines instead of one truncated line. */
+[data-lw="home-page"] [data-dk-home-hero="true"] h2[class*="text-[22px]"] {
+  font-size: clamp(26px, 2.3vw, 32px) !important;
+  font-weight: 600 !important;
+  line-height: 1.14 !important;
+  letter-spacing: -0.022em !important;
+  white-space: normal !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-shadow: 0 2px 18px rgba(2, 3, 9, 0.35);
+}
+
+:root[data-lw-theme-variant="well"] [data-lw="home-page"] [data-dk-home-hero="true"] h2[class*="text-[22px]"] {
+  text-shadow: none;
+}
+
+/* "More for you": its own inset panel replaces the divider line. */
+[data-lw="home-page"] [data-dk-home-hero="true"] .w-px {
+  display: none !important;
+}
+
+[data-lw="home-page"] [data-dk-home-hero="true"] section > div > div:last-child:not(:first-child) {
+  padding: 14px 10px 10px !important;
+  border-radius: 18px;
+  background: var(--dk-inner-fill) !important;
+  box-shadow: inset 0 0 0 1px var(--lw-outline-soft) !important;
+}
+
+[data-lw="home-page"] [data-dk-home-hero="true"] section > div > div:last-child:not(:first-child) > .uppercase {
+  margin-bottom: 6px !important;
+  padding-inline: 8px;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--lw-text-secondary) !important;
+}
+
+[data-lw="home-page"] [data-dk-home-hero="true"] section > div > div:last-child:not(:first-child) button [data-lw="artwork"] {
+  border-radius: 10px !important;
+}
+
+/* Shelves sit straight on the backdrop, divided by a fading hairline. */
+[data-lw="home-page"] [data-dk-home-shelf="true"] {
+  position: relative;
+  width: 100% !important;
+  max-width: var(--dk-stage-max-w) !important;
+  margin: 0 auto !important;
+  padding: 26px 2px 16px !important;
+}
+
+[data-lw="home-page"] [data-dk-home-shelf="true"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--lw-outline) 14%, var(--lw-outline) 86%, transparent);
+  pointer-events: none;
+}
+
+[data-lw="home-page"] [data-dk-home-hero="true"] + [data-dk-home-shelf="true"]::before {
+  display: none;
+}
+
+[data-lw="home-page"] [data-dk-home-shelf="true"] h2 {
+  text-shadow: 0 1px 14px rgba(2, 3, 9, 0.4);
+}
+
+:root[data-lw-theme-variant="well"] [data-lw="home-page"] [data-dk-home-shelf="true"] h2 {
+  text-shadow: none;
+}
+
+/* Recaps: big tiles on a dusk gradient. */
+[data-lw="home-page"] [data-dk-shelf-kind="recaps"] .shelf-viewport {
+  --shelf-card-width: clamp(220px, 21vw, 272px) !important;
+}
+
+[data-lw="home-page"] [data-dk-shelf-kind="recaps"] .shelf-track > button {
+  padding: 12px 12px 14px;
+  border-radius: 22px;
+  background: linear-gradient(155deg,
+    color-mix(in srgb, var(--lw-accent) 32%, transparent) 0%,
+    color-mix(in srgb, var(--dk-dusk-plum) 24%, transparent) 55%,
+    color-mix(in srgb, var(--dk-sig2) 22%, transparent) 100%);
+  box-shadow: var(--dk-glass-hi);
+}
+
+[data-lw="home-page"] [data-dk-shelf-kind="recaps"] .shelf-track > button > div:first-child,
+[data-lw="home-page"] [data-dk-shelf-kind="recaps"] .shelf-track [data-lw="artwork"] {
+  border-radius: 14px !important;
+}
+
+/* Videos: wide 16:9 thumbnails instead of squashed squares. */
+[data-lw="home-page"] [data-dk-shelf-kind="videos"] .shelf-viewport {
+  --shelf-card-width: clamp(236px, 20vw, 290px) !important;
+}
+
+[data-lw="home-page"] [data-dk-shelf-kind="videos"] .shelf-track > button > div:first-child {
+  aspect-ratio: 16 / 9 !important;
+}
+
+[data-lw="home-page"] [data-dk-shelf-kind="videos"] .shelf-track [data-lw="artwork"] img {
+  object-fit: cover !important;
+}
+
+/* Quick picks (Listen together, From your library…): a grid of compact tiles. */
+[data-lw="home-page"] [data-dk-shelf-kind="quick"] .shelf-viewport {
+  overflow: visible !important;
+}
+
+[data-lw="home-page"] [data-dk-shelf-kind="quick"] .shelf-track {
+  display: grid !important;
+  grid-auto-flow: row !important;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)) !important;
+  grid-auto-columns: auto !important;
+  width: auto !important;
+  gap: 10px !important;
+}
+
+[data-lw="home-page"] [data-dk-shelf-kind="quick"] .shelf-track > button {
+  display: grid !important;
+  grid-template-columns: 56px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-content: center;
+  column-gap: 12px;
+  padding: 8px 12px 8px 8px;
+  border-radius: 14px;
+  background: var(--dk-inner-fill);
+  box-shadow: inset 0 0 0 1px var(--lw-outline-soft);
+  transition: background-color var(--dk-dur-micro) var(--dk-ease-out);
+}
+
+[data-lw="home-page"] [data-dk-shelf-kind="quick"] .shelf-track > button:hover {
+  background: var(--lw-wash-pressed);
+}
+
+[data-lw="home-page"] [data-dk-shelf-kind="quick"] .shelf-track > button > div:first-child {
+  grid-row: 1 / span 2;
+  width: 56px;
+  height: 56px;
+  border-radius: 10px !important;
+}
+
+[data-lw="home-page"] [data-dk-shelf-kind="quick"] .shelf-track [data-lw="artwork"] {
+  border-radius: 10px !important;
+}
+
+[data-lw="home-page"] [data-dk-shelf-kind="quick"] .shelf-track > button > div:nth-child(2) {
+  margin-top: 0 !important;
+  align-self: end;
+}
+
+[data-lw="home-page"] [data-dk-shelf-kind="quick"] .shelf-track > button > div:nth-child(3) {
+  margin-top: 0 !important;
+  align-self: start;
+}
+
+/* The play overlay shrinks to fit the small tile. */
+[data-lw="home-page"] [data-dk-shelf-kind="quick"] .shelf-track > button > div:first-child > div:last-child > div {
+  width: 28px !important;
+  height: 28px !important;
+}
+
+[data-lw="home-page"] [data-dk-shelf-kind="quick"] .shelf-track > button > div:first-child > div:last-child svg {
+  width: 12px !important;
+  height: 12px !important;
+}
+
+[data-lw="home-page"] [data-dk-shelf-kind="quick"] .shelf-arrow {
+  display: none !important;
+}
+
+/* Artist shelves: a round portrait beside the title. */
+[data-lw="home-page"] [data-dk-shelf-kind="artist"] .min-w-0:has(> h2) {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+}
+
+.dk-shelf-avatar {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: var(--dk-edge);
+}
+
+.dk-shelf-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 /* Primary periwinkle pill & ghost pill controls */
@@ -1037,26 +1400,60 @@ body {
   overflow: hidden;
 }
 
-[data-lw="track-row"] {
-  border-radius: 0 !important;
-  border-bottom: 1px solid var(--dk-row-rule);
-  font-variant-numeric: tabular-nums;
-  transition: background-color var(--dk-dur-micro) var(--dk-ease-out);
+/* Library lists songs inside its own scroller, which starts 16px above the
+   table and clips anything outside it: the deep card shadow was sliced off
+   flat along the top. A thin edge ring fits inside that room. */
+.library-page [data-lw="track-table"] {
+  box-shadow: var(--dk-glass-hi), var(--dk-edge) !important;
 }
 
-[data-lw="track-row"]:last-child {
-  border-bottom: 0;
+/* Track table, after Astryx's Table defaults: balanced density, dividers
+   between rows only, a hover highlight, a quiet semibold header and numbers
+   held to the right. The app pins each row at 54px to window long lists, so
+   only padding, type and colour change here, never the row height. */
+[data-lw="track-table"] {
+  padding: 2px 10px 10px !important;
+}
+
+/* Header: sentence case like every other Dusk label, with room above it. */
+[data-lw="track-table"] > .border-b {
+  padding: 14px 12px 10px !important;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--dk-row-rule) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--lw-text-secondary) !important;
+}
+
+[data-lw="track-table"] > .border-b > button:hover {
+  color: var(--lw-text-primary) !important;
+}
+
+/* Rows match the header's 12px sides, so Time and the durations end on the
+   same line, clear of the glass edge. Each row sits alone in its own
+   positioned wrapper, so the divider is drawn on the row itself. */
+[data-lw="track-row"] {
+  padding-inline: 12px !important;
+  border-radius: var(--dk-r-inner, 10px) !important;
+  border-bottom: 0 !important;
+  box-shadow: inset 0 -1px 0 var(--dk-row-rule);
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--dk-dur-micro) var(--dk-ease-out),
+    box-shadow var(--dk-dur-micro) var(--dk-ease-out);
 }
 
 [data-lw="track-row"]:hover {
   background: var(--lw-wash-hover) !important;
+  box-shadow: none;
 }
 
 [data-lw="track-row"][data-active="true"],
 [data-lw="track-row"][data-active="true"]:hover {
   background: var(--lw-accent-subtle) !important;
   color: var(--lw-text-primary) !important;
-  box-shadow: inset 2px 0 0 0 var(--lw-accent);
+  box-shadow: inset 3px 0 0 0 var(--lw-accent);
 }
 
 [data-lw="track-row"][data-active="true"] .lw-eq-bars > span {
@@ -1569,6 +1966,34 @@ body {
   height: 18px;
 }
 
+/* "Dusk stage" button Dusk adds to LastWave's own Now Playing controls
+   (shown while the Canvas & video view is chosen). */
+[data-lw="now-playing"] .dk-np-return {
+  position: absolute;
+  top: 18px;
+  /* Left of the app's Fullscreen and More buttons (72px wide at right: 20px). */
+  right: 102px;
+  z-index: 31;
+  width: 32px;
+  height: 32px;
+  transition: opacity var(--dk-dur-short) var(--dk-ease-out),
+    background-color var(--dk-dur-micro) var(--dk-ease-out);
+  background: var(--dk-glass);
+  box-shadow: var(--dk-glass-hi);
+  color: var(--lw-text-primary);
+  backdrop-filter: blur(12px);
+}
+
+/* Fade with the app's controls, but stay clickable and come back on hover. */
+[data-lw="now-playing"] .lw-player-controls[data-idle="true"] ~ .dk-np-return:not(:hover, :focus-visible) {
+  opacity: 0;
+}
+
+[data-lw="now-playing"] .dk-np-return svg {
+  width: 16px;
+  height: 16px;
+}
+
 .dk-np-icon-btn:hover {
   background: var(--lw-wash-hover);
   color: var(--lw-text-primary);
@@ -1606,14 +2031,37 @@ body {
   inset: 8%;
   border-radius: 28px;
   background: radial-gradient(circle at 50% 50%, var(--dk-np-glow, var(--lw-accent)) 0%, transparent 72%);
-  opacity: 0.34;
+  /* Breathes with the music (--dk-energy is 0 when paused or calm). */
+  opacity: calc(0.34 + var(--dk-energy, 0) * 0.3);
+  transform: scale(calc(1 + var(--dk-energy, 0) * 0.08));
+  transition: opacity 180ms var(--dk-ease-out), transform 180ms var(--dk-ease-out);
   filter: blur(34px);
   pointer-events: none;
   z-index: 0;
 }
 
 :root[data-lw-theme-variant="well"] .dk-np-cover-glow {
-  opacity: 0.16;
+  opacity: calc(0.16 + var(--dk-energy, 0) * 0.18);
+}
+
+/* Living cover: a slow Canvas-style pan and zoom across the artwork while a
+   track plays; it holds still when paused. */
+.dk-np-cover-img,
+.dk-fs-cover-img {
+  transform-origin: 50% 50%;
+  animation: dk-cover-drift 26s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+
+.dk-np[data-playing="true"] .dk-np-cover-img,
+.dk-np[data-playing="true"] .dk-fs-cover-img {
+  animation-play-state: running;
+}
+
+@keyframes dk-cover-drift {
+  0% { transform: scale(1.06) translate(-1.6%, -1.2%); }
+  50% { transform: scale(1.13) translate(1.4%, 0.6%); }
+  100% { transform: scale(1.08) translate(-0.6%, 1.6%); }
 }
 
 .dk-np-cover {
@@ -1624,17 +2072,7 @@ body {
   border-radius: 20px;
   overflow: hidden;
   background: var(--dk-glass);
-  box-shadow:
-    0 28px 60px -18px rgba(2, 3, 9, 0.68),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 0 0 1px rgba(255, 255, 255, 0.12);
-}
-
-:root[data-lw-theme-variant="well"] .dk-np-cover {
-  box-shadow:
-    0 22px 44px -16px rgba(2, 3, 9, 0.22),
-    inset 0 1px 0 #ffffff,
-    0 0 0 1px rgba(2, 3, 9, 0.08);
+  box-shadow: var(--dk-shadow-cover), var(--dk-edge-hi), var(--dk-edge);
 }
 
 .dk-np-cover-img {
@@ -2225,6 +2663,20 @@ body {
   height: 20px;
 }
 
+/* Loading spinner: an accent arc on a soft track. */
+.dk-np-spinner {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2.5px solid var(--lw-outline-soft);
+  border-top-color: var(--lw-accent);
+  animation: dk-np-spin 0.9s linear infinite;
+}
+
+@keyframes dk-np-spin {
+  to { rotate: 360deg; }
+}
+
 /* Narrow / Tablet Responsive Layout */
 @media (max-width: 899px) {
   [data-lw="now-playing"] {
@@ -2277,8 +2729,34 @@ body {
 .dk-np[data-fs-overlay="true"] .dk-fs {
   position: fixed;
   inset: 0;
+  /* The stage lives inside the main stage, which stacks under the title bar
+     and the floating nav; start below the bar so its window controls stay usable. */
+  top: var(--dk-fs-top, var(--lw-titlebar-h, 40px));
+  /* An ancestor can be taller than the window, so size to the viewport
+     rather than trusting bottom: 0. */
+  bottom: auto;
+  height: calc(100vh - var(--dk-fs-top, var(--lw-titlebar-h, 40px)));
   z-index: var(--dk-z-fullscreen);
   background: var(--lw-bg);
+}
+
+/* The floating nav would sit on the stage's own tabs and Exit button, and the
+   app's player bar on the stage's own transport dock. */
+[data-lw="app-shell"]:has(.dk-np[data-fs-overlay="true"]) [data-lw="sidebar"],
+[data-lw="app-shell"]:has(.dk-np[data-fs-overlay="true"]) [data-lw="player-bar"] {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* The stage opened from LastWave's own Now Playing: a zero-size fixed host,
+   so it never takes part in the app shell's layout; the stage itself is fixed. */
+.dk-stage-host {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: var(--dk-z-fullscreen);
 }
 
 .dk-np[data-fs-native-dock="true"] .dk-fs-dock {
@@ -2614,7 +3092,8 @@ body {
   width: 82%;
   height: 82%;
   border-radius: 50%;
-  transform: translateX(30%);
+  /* `translate`, not `transform`, so the spin below turns the record in place. */
+  translate: 30% 0;
   background:
     conic-gradient(
       from 40deg,
@@ -2632,12 +3111,16 @@ body {
       rgba(255, 255, 255, 0.045) 4px,
       rgba(16, 18, 28, 0.92) 5px
     );
-  box-shadow:
-    0 24px 54px rgba(2, 3, 9, 0.65),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  box-shadow: var(--dk-shadow-disc), inset 0 0 0 1px rgba(255, 255, 255, 0.16);
   display: grid;
   place-items: center;
-  transition: transform 520ms var(--dk-ease-out);
+  transition: translate 520ms var(--dk-ease-out);
+  animation: dk-fs-spin 8s linear infinite;
+  animation-play-state: paused;
+}
+
+.dk-fs[data-playing="true"] .dk-fs-disc {
+  animation-play-state: running;
 }
 
 :root[data-lw-theme-variant="well"] .dk-fs-disc {
@@ -2664,7 +3147,8 @@ body {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  animation: dk-fs-spin 16s linear infinite;
+  /* Counter-turns against the record so the light sheen stays put. */
+  animation: dk-fs-spin 8s linear infinite reverse;
   animation-play-state: paused;
   background: conic-gradient(
     from 0deg,
@@ -2702,7 +3186,7 @@ body {
 }
 
 @keyframes dk-fs-spin {
-  to { transform: rotate(360deg); }
+  to { rotate: 360deg; }
 }
 
 .dk-fs-cover {
@@ -2714,11 +3198,8 @@ body {
   overflow: hidden;
   background: var(--dk-glass);
   transform: translateX(-10%) scale(calc(1 + var(--dk-fs-energy, 0) * 0.032));
-  box-shadow:
-    0 32px 72px -18px rgba(2, 3, 9, 0.78),
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 0 0 1px rgba(255, 255, 255, 0.14);
-  transition: transform 180ms ease-out;
+  box-shadow: var(--dk-shadow-stage), var(--dk-edge-hi), var(--dk-edge);
+  transition: transform 180ms var(--dk-ease-out);
 }
 
 .dk-fs-cover[data-swap="true"] {
@@ -2820,6 +3301,9 @@ body {
 
 .dk-fs-lyrics-list {
   padding-block: 18vh 22vh;
+  /* Room for the active line: it shifts 10px right and grows 4.5%, which
+     pushed its right edge (and rounded hover corners) past the panel. */
+  padding-inline-end: calc(12px + 5%);
   gap: 10px;
 }
 
@@ -2840,9 +3324,9 @@ body {
   transform-origin: left center;
   transform: translateX(0) scale(0.985);
   cursor: pointer;
-  transition: opacity 340ms var(--dk-ease-out),
-    transform 380ms var(--dk-ease-out),
-    color 280ms var(--dk-ease-out),
+  transition: opacity 480ms var(--dk-ease-out),
+    transform 560ms var(--dk-ease-out),
+    color 420ms var(--dk-ease-out),
     background-color 280ms var(--dk-ease-out);
 }
 
@@ -2859,29 +3343,17 @@ body {
   background: var(--lw-wash-hover);
 }
 
+/* The active line keeps the same weight (bolder text is wider, re-wraps and
+   shifts the list mid-scroll); it grows by scale alone. */
 .dk-fs-lyric[data-active="true"] {
   opacity: 1;
   color: var(--lw-text-primary);
-  font-weight: 600;
-  transform: translateX(10px) scale(1.03);
+  transform: translateX(10px) scale(1.045);
   text-shadow: 0 8px 28px rgba(2, 3, 9, 0.42);
 }
 
 :root[data-lw-theme-variant="well"] .dk-fs-lyric[data-active="true"] {
   text-shadow: none;
-}
-
-.dk-fs-lyric[data-active="true"]::after {
-  content: "";
-  position: absolute;
-  left: 18px;
-  bottom: 3px;
-  height: 2.5px;
-  width: calc((100% - 36px) * (var(--dk-fs-line-pct, 0) / 100));
-  max-width: calc(100% - 36px);
-  border-radius: 99px;
-  background: linear-gradient(90deg, var(--lw-accent), var(--dk-sig2));
-  opacity: 0.85;
 }
 
 .dk-fs-lyric-plain {
@@ -3340,6 +3812,11 @@ input[type="range"],
   animation: none !important;
 }
 
+/* Keep the loading spinner turning: it tells you something is happening. */
+:root[data-performance="true"] .dk-np-spinner {
+  animation: dk-np-spin 0.9s linear infinite !important;
+}
+
 :root[data-performance="true"] [data-lw="title-bar"] {
   background: var(--lw-bg) !important;
   box-shadow: none !important;
@@ -3383,6 +3860,7 @@ input[type="range"],
   transform: none !important;
 }
 
+:root[data-performance="true"] .dk-hero-backdrop,
 :root[data-performance="true"] [data-lw="ambient-stage"],
 :root[data-performance="true"] .dk-bg-art,
 :root[data-performance="true"] .dk-np-cover-glow,
@@ -3392,10 +3870,17 @@ input[type="range"],
   display: none !important;
 }
 
+:root[data-performance="true"] .dk-np-cover-img,
+:root[data-performance="true"] .dk-fs-cover-img {
+  animation: none !important;
+  transform: none !important;
+}
+
 :root[data-performance="true"] [data-lw="shelf"] :hover > [data-lw="artwork"],
 :root[data-performance="true"] [data-lw="shelf"] [data-lw="artwork"]:hover,
 :root[data-performance="true"] [data-lw="home-page"] [data-dk-home-card="true"] :hover > [data-lw="artwork"],
-:root[data-performance="true"] [data-lw="home-page"] [data-dk-home-card="true"] [data-lw="artwork"]:hover {
+:root[data-performance="true"] [data-lw="home-page"] [data-dk-home-card="true"] [data-lw="artwork"]:hover,
+:root[data-performance="true"] [data-lw="home-page"] [data-dk-home-shelf="true"] .shelf-track > button:hover [data-lw="artwork"] {
   transform: none !important;
 }
 
@@ -3409,11 +3894,25 @@ input[type="range"],
     scroll-behavior: auto !important;
   }
 
+  /* A loading spinner is a status cue, not decoration: keep it turning, slower. */
+  .dk-np-spinner {
+    animation-duration: 1.6s !important;
+    animation-iteration-count: infinite !important;
+  }
+
+  /* The living cover holds a still, uncropped frame. */
+  .dk-np-cover-img,
+  .dk-fs-cover-img {
+    animation: none !important;
+    transform: none !important;
+  }
+
   /* Keep the state change, drop the travel: no hover lifts or press nudges. */
   [data-lw="shelf"] :hover > [data-lw="artwork"],
   [data-lw="shelf"] [data-lw="artwork"]:hover,
   [data-lw="home-page"] [data-dk-home-card="true"] :hover > [data-lw="artwork"],
   [data-lw="home-page"] [data-dk-home-card="true"] [data-lw="artwork"]:hover,
+  [data-lw="home-page"] [data-dk-home-shelf="true"] .shelf-track > button:hover [data-lw="artwork"],
   [data-lw="plugin-store-card"]:hover,
   [data-lw="title-bar"] .bar-btn:active,
   [data-lw="hero-header"] .hero-actions .lw-press:active,
@@ -3521,6 +4020,11 @@ input[type="range"],
     border: 1px solid CanvasText !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
+  }
+
+  /* Row dividers are drawn with box-shadow, which forced colours drop. */
+  [data-lw="track-row"] {
+    border-bottom: 1px solid CanvasText !important;
   }
 
   [data-lw="track-row"][data-active="true"],
