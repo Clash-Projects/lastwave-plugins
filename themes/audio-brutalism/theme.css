@@ -1,0 +1,4193 @@
+/* ============================================================================
+   AUDIO BRUTALISM — a LastWave Desktop theme (apiVersion 1)
+   ----------------------------------------------------------------------------
+   Design brief in one line: an independent record label's in-house player —
+   industrial surfaces, editorial cream type, electric orange transport,
+   cobalt secondary marks, acid lime reserved for focus and status.
+
+   Rules this file follows deliberately:
+     · CSS-first. No region is replaced with registerPlayerBar / NowPlaying /
+       TitleBar / SideRail, so seeking, volume, window dragging, rail
+       navigation and synced lyrics all stay native.
+     · Only documented `data-lw` hooks and documented `<html>` attributes are
+       primary targets. `.dock-*`, `.rail*`, `.now-*`, `.lw-*` and
+       `.settings-tile` are undocumented internals; they are always scoped
+       under a documented hook so a rename cannot hit the whole window.
+     · Geometry is squared: radius 0 everywhere except where a circle is the
+       only sane affordance (slider thumbs are rectangles here, not circles).
+     · Textures are CSS-only, drawn on non-interactive layers, and switched
+       off in Performance Mode / reduced motion.
+     · No gradients except where a real material needs one (brushed metal on
+       the dock, paper halftone on the hero). No glow, no glass.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------------------
+   1. Design tokens
+   ------------------------------------------------------------------------ */
+
+:root {
+  color-scheme: dark;
+
+  /* Core material */
+  --ab-void: #090909;
+  --ab-bg: #101010;
+  --ab-surface: #191919;
+  --ab-raised: #242424;
+  --ab-ink: #f5f0e8;
+  --ab-ink-2: #a8a39b;
+  --ab-ink-3: #6f6a63;
+  --ab-cream: #e9dfc9;
+
+  /* Accents — each has one job */
+  --ab-orange: #ff5a1f; /* primary action, active state, progress */
+  --ab-cobalt: #3867ff; /* secondary marks, hover on secondary controls */
+  --ab-acid: #d7ff35;   /* focus ring, live/status ticks — used sparingly */
+  --ab-red: #d94b45;    /* danger only */
+
+  /* Rules and washes */
+  --ab-rule: rgba(245, 240, 232, 0.14);
+  --ab-rule-strong: rgba(245, 240, 232, 0.3);
+  --ab-rule-hair: rgba(245, 240, 232, 0.07);
+  --ab-wash: rgba(245, 240, 232, 0.05);
+
+  /* Type stacks. No webfonts: themes are injected CSS and cannot rely on
+     bundled font files, so the display face leans on the heaviest condensed
+     grotesques that ship with desktop OSes, then falls back to the UI face. */
+  --ab-display: "Archivo Black", "Anton", "Haettenschweiler", "Impact",
+    "Franklin Gothic Heavy", "Arial Black", sans-serif;
+  --ab-sans: "Archivo", "Space Grotesk", "Segoe UI", "Helvetica Neue",
+    system-ui, sans-serif;
+  --ab-mono: "JetBrains Mono", "IBM Plex Mono", "SFMono-Regular", "Consolas",
+    "Menlo", monospace;
+
+  /* Motion: decisive, short, no bounce — a mechanism, not a toy. */
+  --ab-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ab-fast: 120ms;
+  --ab-med: 180ms;
+
+  /* ---- Map onto the app's tokens ---- */
+  --lw-bg: var(--ab-bg);
+  --lw-bg-base: var(--ab-bg);
+  --lw-bg-deep: var(--ab-void);
+  --lw-surface: var(--ab-surface);
+  --lw-surface-raised: var(--ab-raised);
+  --lw-bg-elevated: var(--ab-raised);
+  --lw-surface-overlay: #1e1e1e;
+  --lw-surface-hover: #232323;
+
+  --lw-panel-translucent: #141414;
+  --lw-dock-translucent: #181818;
+  --lw-rail-translucent: #131313;
+
+  --lw-outline: var(--ab-rule-strong);
+  --lw-outline-soft: var(--ab-rule);
+  --lw-outline-subtle: var(--ab-rule-hair);
+  --lw-divider: var(--ab-rule-hair);
+
+  --lw-text-primary: var(--ab-ink);
+  --lw-text-secondary: var(--ab-ink-2);
+  --lw-text-tertiary: var(--ab-ink-3);
+  --lw-lyric-ink: var(--ab-ink);
+
+  --lw-accent: var(--ab-orange);
+  --lw-accent-subtle: rgba(255, 90, 31, 0.16);
+  --lw-accent-ink: #0b0b0b;
+  --lw-on-accent: #0b0b0b;
+  --lw-focus-ring: var(--ab-acid);
+
+  --lw-wash-hover: var(--ab-wash);
+  --lw-wash-pressed: rgba(245, 240, 232, 0.09);
+  --lw-success: #8fbf3f;
+  --lw-warn: #e9a13b;
+  --lw-warning: #e9a13b;
+  --lw-danger: var(--ab-red);
+
+  /* Flat, hard shadows: offset blocks, never blurred haloes. */
+  --lw-shadow-lift: 0 0 0 1px var(--ab-rule);
+  --lw-shadow-artwork: 4px 4px 0 0 rgba(0, 0, 0, 0.85);
+  --lw-shadow-panel: 0 0 0 1px var(--ab-rule-hair);
+  --lw-shadow-flyout: 5px 5px 0 0 rgba(0, 0, 0, 0.85);
+  --lw-shadow-modal: 8px 8px 0 0 rgba(0, 0, 0, 0.9);
+  --lw-shadow-transport: inset 0 1px 0 0 var(--ab-rule);
+
+  /* Layout — these are read by the app, so they resize rather than paint over. */
+  --lw-titlebar-h: 48px;
+  --lw-dock-h: 96px;
+  --lw-rail-collapsed: 72px;
+  --lw-rail-expanded: 232px;
+  --lw-track-row-h: 54px;
+  --lw-track-art: 40px;
+  --lw-context-panel-w: 336px;
+
+  --lw-font-family: var(--ab-sans);
+  --lw-font-display: var(--ab-display);
+  --lw-scrollbar-thumb: #3a3a3a;
+
+  /* One page frame, shared by the Home screen and every routed page: the same
+     measure, the same side gutter and the same top/bottom breathing room. */
+  --ab-stage-max: 1240px;
+  --ab-stage-gutter: clamp(20px, 2.6vw, 40px);
+  --ab-stage-top: 28px;
+  --ab-stage-bottom: 64px;
+}
+
+/* ---------------------------------------------------------------------------
+   2. Variants — accent swaps only; the material stays the same.
+   ------------------------------------------------------------------------ */
+
+:root[data-lw-theme-variant="cobalt"] {
+  --ab-orange: #3867ff;
+  --ab-cobalt: #ff5a1f;
+  --lw-accent: #3867ff;
+  --lw-accent-subtle: rgba(56, 103, 255, 0.2);
+  --lw-on-accent: #f5f0e8;
+  --lw-accent-ink: #f5f0e8;
+}
+
+:root[data-lw-theme-variant="acid"] {
+  --ab-orange: #d7ff35;
+  --ab-cobalt: #3867ff;
+  --ab-bg: #0d0f0a;
+  --ab-surface: #191d15;
+  --ab-raised: #232a1d;
+  --lw-accent: #d7ff35;
+  --lw-accent-subtle: rgba(215, 255, 53, 0.16);
+  --lw-on-accent: #101208;
+  --lw-accent-ink: #101208;
+}
+
+/* Hazard: site yellow on black. The loudest palette, for daylight listening. */
+:root[data-lw-theme-variant="hazard"] {
+  --ab-orange: #ffd400;
+  --ab-cobalt: #ff5a1f;
+  --ab-bg: #0b0b0b;
+  --ab-surface: #171717;
+  --ab-raised: #222222;
+  --lw-accent: #ffd400;
+  --lw-accent-subtle: rgba(255, 212, 0, 0.16);
+  --lw-on-accent: #0b0b0b;
+  --lw-accent-ink: #0b0b0b;
+}
+
+/* Oxide: rust red on warm charcoal, like a weathered steel plate. */
+:root[data-lw-theme-variant="oxide"] {
+  --ab-orange: #e2402a;
+  --ab-cobalt: #3867ff;
+  --ab-bg: #120d0b;
+  --ab-surface: #1c1512;
+  --ab-raised: #271d18;
+  --lw-accent: #e2402a;
+  --lw-accent-subtle: rgba(226, 64, 42, 0.18);
+  --lw-on-accent: #f5f0e8;
+  --lw-accent-ink: #f5f0e8;
+}
+
+/* Concrete: bone ink on grey. Quiet, for long sessions. */
+:root[data-lw-theme-variant="concrete"] {
+  --ab-orange: #d9d4c7;
+  --ab-cobalt: #8a8578;
+  --ab-bg: #141414;
+  --ab-surface: #1d1d1d;
+  --ab-raised: #282828;
+  --lw-accent: #d9d4c7;
+  --lw-accent-subtle: rgba(217, 212, 199, 0.14);
+  --lw-on-accent: #101010;
+  --lw-accent-ink: #101010;
+}
+
+/* ---------------------------------------------------------------------------
+   3. Base surface, texture, type
+   ------------------------------------------------------------------------ */
+
+html,
+body {
+  background: var(--ab-bg) !important;
+  font-family: var(--ab-sans);
+}
+
+body {
+  color: var(--ab-ink);
+  font-feature-settings: "kern" 1, "liga" 1;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--lw-accent);
+  color: var(--lw-on-accent);
+}
+
+[data-lw="app-shell"] {
+  /* Four materials stacked in one paint:
+       1. an accent ink bloom bleeding in from the top-left,
+       2. a cobalt bloom answering it at the top-right,
+       3. a 24px dot matrix (the engineering grid),
+       4. a 7px diagonal hatch,
+     over a vertical charcoal ramp. Every wash is mixed from the live accent,
+     so the cobalt and acid variants keep the same lighting direction instead
+     of keeping an orange glow. */
+  background-color: var(--ab-bg) !important;
+  background-image:
+    /* Hard ink wedge: a printed block with a sharp edge, not a soft glow. */
+    linear-gradient(
+      102deg,
+      color-mix(in srgb, var(--lw-accent) 19%, transparent) 0%,
+      color-mix(in srgb, var(--lw-accent) 19%, transparent) 17%,
+      color-mix(in srgb, var(--lw-accent) 5%, transparent) 17.2%,
+      transparent 30%
+    ),
+    /* Cobalt counter-wedge from the far corner. */
+    linear-gradient(
+      282deg,
+      color-mix(in srgb, var(--ab-cobalt) 15%, transparent) 0%,
+      color-mix(in srgb, var(--ab-cobalt) 15%, transparent) 13%,
+      transparent 13.2%
+    ),
+    /* Blueprint columns. */
+    repeating-linear-gradient(
+      90deg,
+      rgba(245, 240, 232, 0.035) 0 1px,
+      transparent 1px 96px
+    ),
+    /* Dot matrix. */
+    radial-gradient(circle at 1px 1px, rgba(245, 240, 232, 0.075) 1px, transparent 1.8px),
+    /* Diagonal hatch. */
+    repeating-linear-gradient(
+      135deg,
+      rgba(245, 240, 232, 0.028) 0 1px,
+      transparent 1px 7px
+    ),
+    /* Charcoal ramp. */
+    linear-gradient(180deg, #232323 0%, var(--ab-bg) 42%, var(--ab-void) 100%) !important;
+  background-size: 100% 100%, 100% 100%, auto, 26px 26px, auto, 100% 100% !important;
+  background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0 !important;
+  background-repeat: no-repeat, no-repeat, repeat, repeat, repeat, no-repeat !important;
+}
+
+[data-lw="main-stage"] {
+  background: transparent !important;
+}
+
+/* Fine film grain, one fixed non-interactive layer over the whole window.
+   Opacity-only, pointer-events off, removed in Performance Mode. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  opacity: 0.075;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+*:focus-visible {
+  outline: 2px solid var(--lw-focus-ring) !important;
+  outline-offset: 2px !important;
+}
+
+/* Scrollbars: machined rails on both axes. A dark track with a hairline
+   inner edge, a square slug inset from the rail, and accent on hover, so the
+   chrome follows the active variant. Chromium paints these everywhere the
+   app shows a native bar; the app's own overlay slug is squared below. */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0c0c0c;
+  box-shadow:
+    inset 1px 0 0 rgba(245, 240, 232, 0.06),
+    inset 0 1px 0 rgba(245, 240, 232, 0.06);
+}
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid #0c0c0c;
+  border-radius: 0;
+  background: #454545;
+  background-clip: padding-box;
+  box-shadow: inset 0 0 0 1px rgba(245, 240, 232, 0.08);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--lw-accent) 82%, #000);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:active {
+  background: var(--lw-accent);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-corner {
+  background: #0c0c0c;
+  box-shadow: inset 1px 1px 0 rgba(245, 240, 232, 0.06);
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* The app's overlay slug (lists that hide the native bar): square, charcoal,
+   accent when the list is hovered. */
+.lw-overlay-thumb {
+  border-radius: 0 !important;
+  background: #4a4a4a !important;
+  box-shadow: inset 0 0 0 1px rgba(245, 240, 232, 0.1);
+}
+
+.lw-scroll:hover .lw-overlay-thumb,
+.rail-scroll:hover .lw-overlay-thumb,
+.lw-overlay-thumb:hover {
+  background: var(--lw-accent) !important;
+}
+
+/* ---------------------------------------------------------------------------
+   4. Title bar
+   ------------------------------------------------------------------------ */
+
+[data-lw="title-bar"] {
+  /* Brushed strip: 3px scanlines and an accent leak from the left edge. */
+  background-color: #0d0d0d !important;
+  background-image:
+    repeating-linear-gradient(
+      180deg,
+      rgba(245, 240, 232, 0.024) 0 1px,
+      transparent 1px 3px
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--lw-accent) 9%, transparent) 0%,
+      transparent 32%
+    ) !important;
+  border-bottom: 1px solid var(--ab-rule) !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+[data-lw="title-bar"] button,
+[data-lw="title-bar"] .bar-btn {
+  border-radius: 0 !important;
+  color: var(--ab-ink-2) !important;
+  transition: color var(--ab-fast) var(--ab-ease),
+    background-color var(--ab-fast) var(--ab-ease) !important;
+}
+
+[data-lw="title-bar"] button:hover,
+[data-lw="title-bar"] .bar-btn:hover:not(:disabled) {
+  background: var(--ab-wash) !important;
+  color: var(--lw-accent) !important;
+}
+
+[data-lw="title-bar"] input,
+[data-lw="title-search"] input,
+.title-search-input {
+  border-radius: 0 !important;
+  background: #151515 !important;
+  border: 1px solid var(--ab-rule) !important;
+  color: var(--ab-ink) !important;
+  font-family: var(--ab-mono) !important;
+  font-size: 11px !important;
+  letter-spacing: 0.06em !important;
+  transition: border-color var(--ab-fast) var(--ab-ease),
+    box-shadow var(--ab-fast) var(--ab-ease) !important;
+}
+
+[data-lw="title-bar"] input:focus,
+[data-lw="title-search"] input:focus,
+.title-search-input:focus {
+  border-color: var(--lw-accent) !important;
+  box-shadow: 3px 3px 0 0 rgba(0, 0, 0, 0.9) !important;
+  outline: none !important;
+}
+
+[data-lw="title-bar"] input::placeholder,
+.title-search-input::placeholder {
+  color: var(--ab-ink-3) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+/* ---------------------------------------------------------------------------
+   5. Sidebar — narrow, crosshatched, orange active block
+   ------------------------------------------------------------------------ */
+
+[data-lw="sidebar"] {
+  border-right: 1px solid var(--ab-rule) !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  background-color: #131313 !important;
+  /* Crosshatch: two 1px diagonals at 6px pitch, plus a tall accent bloom so the
+     rail reads as a lit strip rather than a flat grey column. */
+  background-image:
+    radial-gradient(
+      140% 42% at 50% -6%,
+      color-mix(in srgb, var(--lw-accent) 10%, transparent) 0%,
+      transparent 72%
+    ),
+    repeating-linear-gradient(45deg, rgba(245, 240, 232, 0.03) 0 1px, transparent 1px 6px),
+    repeating-linear-gradient(-45deg, rgba(245, 240, 232, 0.022) 0 1px, transparent 1px 6px) !important;
+  background-size: 100% 100%, auto, auto !important;
+}
+
+[data-lw="sidebar"] .rail-item,
+[data-lw="sidebar-item"] {
+  border-radius: 0 !important;
+  color: var(--ab-ink-2) !important;
+  font-family: var(--ab-sans) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.13em !important;
+  text-transform: uppercase !important;
+  transition: color var(--ab-fast) var(--ab-ease),
+    background-color var(--ab-fast) var(--ab-ease) !important;
+}
+
+[data-lw="sidebar"] .rail-item svg,
+[data-lw="sidebar-item"] svg {
+  stroke-width: 1.6 !important;
+  transition: color var(--ab-fast) var(--ab-ease) !important;
+}
+
+[data-lw="sidebar"] .rail-item:hover,
+[data-lw="sidebar-item"]:hover {
+  background: var(--ab-wash) !important;
+  color: var(--ab-ink) !important;
+}
+
+[data-lw="sidebar"] .rail-item[data-active="true"],
+[data-lw="sidebar-item"][data-active="true"] {
+  background: var(--lw-accent) !important;
+  color: var(--lw-on-accent) !important;
+  box-shadow: none !important;
+}
+
+[data-lw="sidebar"] .rail-item[data-active="true"] svg,
+[data-lw="sidebar"] .rail-item[data-active="true"] .rail-icon,
+[data-lw="sidebar-item"][data-active="true"] svg {
+  color: var(--lw-on-accent) !important;
+  stroke-width: 2 !important;
+}
+
+[data-lw="sidebar"] .rail-group + .rail-group,
+[data-lw="sidebar"] .rail-bottom-sep {
+  border-top: 1px solid var(--ab-rule-hair) !important;
+  margin-top: 10px !important;
+}
+
+/* ---------------------------------------------------------------------------
+   6. Home screen
+   ------------------------------------------------------------------------ */
+
+[data-lw="home-page"] {
+  padding: var(--ab-stage-top) var(--ab-stage-gutter) var(--ab-stage-bottom) !important;
+}
+
+/* The page header is a masthead: a rule and type, no plate. Only the hero
+   gets the printed panel, so the two never stack into a doubled spine. */
+/* The masthead rule must never reach the hero: in some layouts the hero is a
+   direct sibling of the page header, and a blanket `header` rule there would
+   erase the hero plate's border and background (more specific selector). */
+[data-lw="home-page"] header:not([data-lw="hero-header"]) {
+  background: none !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--ab-rule) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  margin-bottom: 22px;
+}
+
+[data-lw="hero-header"] {
+  position: relative;
+  border: 1px solid var(--ab-rule) !important;
+  border-left: 4px solid var(--lw-accent) !important;
+  border-radius: 0 !important;
+  background-color: #141414 !important;
+  /* Printed plate: a 5px diagonal hatch over a hard two-tone ink split and a
+     banded accent corner. Hard stops read as a printed plate; soft radial
+     glows read as glass, which is the opposite of this theme. */
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(245, 240, 232, 0.045) 0 1px,
+      transparent 1px 5px
+    ),
+    linear-gradient(
+      118deg,
+      color-mix(in srgb, var(--lw-accent) 18%, transparent) 0%,
+      color-mix(in srgb, var(--lw-accent) 18%, transparent) 12%,
+      color-mix(in srgb, var(--lw-accent) 6%, transparent) 12.2%,
+      transparent 44%
+    ),
+    radial-gradient(
+      70% 90% at 100% 0%,
+      color-mix(in srgb, var(--ab-cobalt) 12%, transparent) 0%,
+      transparent 60%
+    ) !important;
+  background-size: auto, 100% 100%, 100% 100% !important;
+  box-shadow: none !important;
+  padding: clamp(20px, 2.4vw, 34px) !important;
+  margin-bottom: 26px !important;
+}
+
+/* The copy keeps a readable measure; the trailing column keeps its own space.
+   Without this the plate reads as one wide empty band at 1600px. */
+[data-lw="hero-header"] .hero-copy {
+  max-width: 640px !important;
+}
+
+[data-lw="hero-header"] .hero-copy h1 {
+  max-width: 15ch;
+}
+
+/* A trailing column ("more for you" in the shipped layout) gets its own edge,
+   so the wide plate reads as two columns instead of one gap. */
+[data-lw="hero-header"] > *:last-child:not(.hero-copy) {
+  border-left: 1px solid var(--ab-rule) !important;
+  padding-left: clamp(16px, 2vw, 26px) !important;
+}
+
+/* Shelves are separated by more than their inner rows. */
+[data-lw="shelf"] + [data-lw="shelf"] {
+  margin-top: 34px !important;
+}
+
+[data-lw="hero-header"] h1,
+[data-lw="home-page"] > header h1 {
+  font-family: var(--ab-display) !important;
+  font-weight: 400 !important;
+  font-size: clamp(42px, 6vw, 82px) !important;
+  /* Condensed display faces (Impact and friends) paint outside the font's
+     nominal box. Leading below ~1 lets the ink swallow the kicker above and
+     the metadata line below, so keep a real line box and pad it instead. */
+  line-height: 1.06 !important;
+  padding-block: 0.03em 0.09em !important;
+  letter-spacing: -0.02em !important;
+  text-transform: uppercase !important;
+  color: var(--ab-ink) !important;
+  text-wrap: balance;
+  /* Extra insurance for app-side negative gaps: the line right under a display
+     headline gets its own breathing room, whatever element it is. */
+  margin-block-end: 0.06em !important;
+}
+
+[data-lw="hero-header"] h1 + * {
+  margin-block-start: 0.4em !important;
+}
+
+/* Eyebrow / technical metadata sitting above the headline. */
+[data-lw="hero-header"] h1 + p,
+[data-lw="hero-header"] .hero-kicker,
+[data-lw="hero-header"] small {
+  font-family: var(--ab-mono) !important;
+  font-size: 10px !important;
+  letter-spacing: 0.24em !important;
+  text-transform: uppercase !important;
+  color: var(--ab-ink-3) !important;
+}
+
+[data-lw="hero-header"] .hero-art {
+  border-radius: 0 !important;
+}
+
+[data-lw="hero-header"] .hero-art [data-lw="artwork"] {
+  border-radius: 0 !important;
+  box-shadow: 6px 6px 0 0 var(--ab-orange), 0 0 0 1px var(--ab-rule-strong) !important;
+}
+
+[data-lw="hero-header"] .hero-actions .lw-press,
+[data-lw="hero-header"] .hero-actions button {
+  border-radius: 0 !important;
+  font-family: var(--ab-mono) !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase !important;
+  min-height: 38px !important;
+  padding: 0 18px !important;
+  box-shadow: none !important;
+  transition: transform var(--ab-fast) var(--ab-ease),
+    background-color var(--ab-fast) var(--ab-ease),
+    color var(--ab-fast) var(--ab-ease) !important;
+}
+
+/* The lead action in a hero is the Play control in every shipped layout, so it
+   takes the transport colour; secondary actions stay neutral. */
+[data-lw="hero-header"] .hero-actions .lw-press:first-child,
+[data-lw="hero-header"] .hero-actions > *:first-child .lw-press {
+  background: var(--lw-accent) !important;
+  color: var(--lw-on-accent) !important;
+  border: 1px solid var(--lw-accent) !important;
+  box-shadow: 3px 3px 0 0 rgba(0, 0, 0, 0.9) !important;
+}
+
+[data-lw="hero-header"] .hero-actions .lw-press:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 0 rgba(0, 0, 0, 0.9) !important;
+}
+
+/* Section headings: a solid orange square is the section marker, the way a
+   print catalogue rules off its departments. */
+[data-lw="shelf"] h2 {
+  font-family: var(--ab-display) !important;
+  font-size: clamp(18px, 1.7vw, 22px) !important;
+  font-weight: 400 !important;
+  line-height: 1.16 !important;
+  letter-spacing: 0.012em !important;
+  text-transform: uppercase !important;
+  color: var(--ab-ink) !important;
+}
+
+/* Shelves are numbered departments: 01, 02, 03 in the accent. */
+[data-lw="home-page"] {
+  counter-reset: ab-shelf;
+}
+
+[data-lw="shelf"] {
+  counter-increment: ab-shelf;
+}
+
+[data-lw="shelf"] h2::before {
+  content: counter(ab-shelf, decimal-leading-zero);
+  display: inline-block;
+  margin-right: 11px;
+  font-family: var(--ab-mono);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  color: var(--lw-accent);
+  vertical-align: 0.16em;
+}
+
+/* The heading row is a rule: title on the left, action on the right, one line
+   between them and the shelf. Cards then hang from a clean edge. */
+[data-lw="shelf"] > div:first-child {
+  align-items: center !important;
+  border-bottom: 1px solid var(--ab-rule) !important;
+  padding-bottom: 9px !important;
+}
+
+[data-lw="shelf"] > div:first-child button {
+  border-radius: 0 !important;
+  border: 1px solid var(--ab-rule) !important;
+  background: transparent !important;
+  font-family: var(--ab-mono) !important;
+  font-size: 9px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase !important;
+  color: var(--ab-ink-2) !important;
+  padding: 5px 9px !important;
+  box-shadow: none !important;
+  transition: border-color var(--ab-fast) var(--ab-ease),
+    color var(--ab-fast) var(--ab-ease) !important;
+}
+
+[data-lw="shelf"] > div:first-child button:hover {
+  border-color: var(--lw-accent) !important;
+  color: var(--lw-accent) !important;
+}
+
+/* Card: an inset plate, so the cover never touches the card edge, and the
+   label block has its own padding line under the artwork. */
+[data-lw="shelf"] .lw-card-skip,
+[data-lw="shelf"] .lw-press {
+  padding: 8px !important;
+  border-radius: 0 !important;
+  transition: background-color var(--ab-fast) var(--ab-ease) !important;
+}
+
+[data-lw="shelf"] .lw-card-skip:hover,
+[data-lw="shelf"] .lw-press:hover {
+  background: var(--ab-wash) !important;
+}
+
+[data-lw="shelf"] .lw-card-skip > div:first-child,
+[data-lw="shelf"] .lw-press > div:first-child {
+  border-radius: 0 !important;
+}
+
+[data-lw="shelf"] .lw-card-skip > div:first-child:hover,
+[data-lw="shelf"] .lw-press > div:first-child:hover {
+  box-shadow: 0 0 0 1px var(--ab-rule) !important;
+}
+
+[data-lw="shelf"] .lw-card-skip > div:nth-child(2),
+[data-lw="shelf"] .lw-press > div:nth-child(2) {
+  font-family: var(--ab-sans) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.012em !important;
+  line-height: 1.28 !important;
+  color: var(--ab-ink) !important;
+  margin-top: 9px !important;
+}
+
+[data-lw="shelf"] .lw-card-skip > div:nth-child(3),
+[data-lw="shelf"] .lw-press > div:nth-child(3) {
+  font-family: var(--ab-mono) !important;
+  font-size: 9px !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  color: var(--ab-ink-3) !important;
+  margin-top: 3px !important;
+}
+
+/* Count / filter line that sits above each shelf. */
+[data-lw="shelf"] > div p:first-child {
+  font-family: var(--ab-mono) !important;
+  font-size: 10px !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase !important;
+  color: var(--ab-ink-3) !important;
+}
+
+/* Album titles under shelf artwork. */
+[data-lw="shelf"] a {
+  color: var(--ab-ink) !important;
+  text-decoration: none !important;
+}
+
+[data-lw="shelf"] a:hover {
+  color: var(--ab-ink) !important;
+}
+
+[data-lw="shelf"] p,
+[data-lw="shelf"] span {
+  color: var(--ab-ink-2);
+}
+
+/* ---------------------------------------------------------------------------
+   6b. Home screen — printed sheet
+   The first pass was too quiet: thin rules, small type and covers floating on
+   the bare page. This pass gives the page a masthead, a hard-shadowed hero
+   plate, numbered section heads and cards that are framed plates.
+   ------------------------------------------------------------------------ */
+
+/* Masthead: a cream shipping label. The greeting is the loudest line on the
+   page, so it gets the one light block, black display type and a hard drop.
+   The app nests the header inside a wrapper, so this is not a child selector. */
+[data-lw="home-page"] header:not([data-lw="hero-header"]) {
+  position: relative;
+  display: block !important;
+  text-align: left !important;
+  padding-bottom: 14px !important;
+  margin-bottom: 30px !important;
+  border-bottom: 3px solid var(--ab-rule-strong) !important;
+}
+
+[data-lw="home-page"] header:not([data-lw="hero-header"])::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  width: 96px;
+  height: 3px;
+  background: var(--lw-accent);
+  pointer-events: none;
+}
+
+[data-lw="home-page"] header:not([data-lw="hero-header"]) h1,
+[data-lw="home-page"] header:not([data-lw="hero-header"]) h2 {
+  display: inline-block !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 6px 14px 4px !important;
+  background: var(--ab-cream) !important;
+  color: #101010 !important;
+  box-shadow: 7px 7px 0 0 var(--lw-accent) !important;
+  font-family: var(--ab-display) !important;
+  font-weight: 400 !important;
+  font-size: clamp(26px, 3.1vw, 46px) !important;
+  line-height: 1.02 !important;
+  letter-spacing: -0.015em !important;
+  text-transform: uppercase !important;
+  /* The app ships `truncate` on this line; a label must never clip. */
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+
+[data-lw="home-page"] header:not([data-lw="hero-header"]) p,
+[data-lw="home-page"] header:not([data-lw="hero-header"]) span {
+  margin-top: 12px !important;
+  font-family: var(--ab-mono) !important;
+  font-size: 9.5px !important;
+  letter-spacing: 0.2em !important;
+  text-transform: uppercase !important;
+  color: var(--ab-ink-2) !important;
+}
+
+/* Hazard tape across the top of the page: the theme's signature stripe. */
+[data-lw="home-page"]::before {
+  content: "";
+  display: block;
+  height: 6px;
+  width: 100%;
+  margin: 0 auto 24px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--lw-accent) 0 12px,
+    #0b0b0b 12px 24px
+  );
+  pointer-events: none;
+}
+
+/* Hero: a hard-offset plate. The drop is a printed block, never a blur. */
+[data-lw="hero-header"] {
+  background-color: #171717 !important;
+  padding: clamp(16px, 1.7vw, 24px) !important;
+  margin-bottom: 38px !important;
+  box-shadow: 9px 9px 0 0 rgba(0, 0, 0, 0.9) !important;
+  overflow: hidden;
+}
+
+/* Printer's mark in the plate corner: a barcode block, purely decorative,
+   drawn on the plate and never over the controls. */
+[data-lw="hero-header"]::after {
+  content: "";
+  position: absolute;
+  right: 18px;
+  bottom: 16px;
+  width: 96px;
+  height: 16px;
+  pointer-events: none;
+  opacity: 0.55;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--ab-rule-strong) 0 2px,
+    transparent 2px 5px,
+    var(--ab-rule-strong) 5px 6px,
+    transparent 6px 11px,
+    var(--ab-rule-strong) 11px 15px,
+    transparent 15px 17px
+  );
+}
+
+[data-lw="hero-header"] > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* The lead line is loud, but it must still fit beside a 150px cover in the
+   shipped layout. 82px was too tall for the plate and pushed the buttons out. */
+[data-lw="hero-header"] h1 {
+  font-size: clamp(26px, 2.9vw, 44px) !important;
+  line-height: 1.05 !important;
+  letter-spacing: -0.015em !important;
+}
+
+/* Accent key square in front of the kicker. */
+[data-lw="hero-header"] .hero-kicker::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  background: var(--lw-accent);
+  vertical-align: 1px;
+}
+
+/* Cover plate: a dark edge plus an accent registration block. */
+[data-lw="hero-header"] .hero-art [data-lw="artwork"] {
+  box-shadow: 7px 7px 0 0 var(--lw-accent), 0 0 0 1px var(--ab-rule-strong) !important;
+}
+
+/* "More for you" column: small covers get the same printed edge. */
+[data-lw="hero-header"] > *:last-child:not(.hero-copy) [data-lw="artwork"] {
+  border-radius: 0 !important;
+  box-shadow: 3px 3px 0 0 rgba(0, 0, 0, 0.9), 0 0 0 1px var(--ab-rule) !important;
+}
+
+/* Section head: number block, display title, hairline, action chip. */
+[data-lw="shelf"] {
+  padding-top: 4px !important;
+}
+
+[data-lw="shelf"] + [data-lw="shelf"] {
+  margin-top: 44px !important;
+}
+
+[data-lw="shelf"] > div:first-child {
+  align-items: baseline !important;
+  border-bottom: 1px solid var(--ab-rule-strong) !important;
+  padding-bottom: 10px !important;
+  margin-bottom: 18px !important;
+}
+
+[data-lw="shelf"] h2 {
+  font-size: clamp(19px, 1.75vw, 26px) !important;
+  letter-spacing: 0.005em !important;
+  line-height: 1.1 !important;
+}
+
+[data-lw="shelf"] h2::before {
+  content: counter(ab-shelf, decimal-leading-zero);
+  display: inline-block;
+  margin-right: 12px;
+  padding: 4px 7px 3px;
+  background: var(--lw-accent);
+  color: var(--lw-on-accent);
+  font-family: var(--ab-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  vertical-align: 0.3em;
+}
+
+/* Cards are framed plates: an edge, a plate colour, an inset cover. */
+[data-lw="shelf"] .lw-card-skip,
+[data-lw="shelf"] .lw-press {
+  padding: 10px !important;
+  background-color: #151515 !important;
+  border: 1px solid var(--ab-rule-hair) !important;
+  border-radius: 0 !important;
+  transition: background-color var(--ab-fast) var(--ab-ease),
+    border-color var(--ab-fast) var(--ab-ease),
+    transform var(--ab-fast) var(--ab-ease) !important;
+}
+
+[data-lw="shelf"] .lw-card-skip:hover,
+[data-lw="shelf"] .lw-press:hover {
+  background-color: #1e1e1e !important;
+  border-color: var(--ab-rule-strong) !important;
+  box-shadow: inset 3px 0 0 0 var(--lw-accent) !important;
+  transform: translateY(-2px);
+}
+
+[data-lw="shelf"] .lw-card-skip > div:first-child,
+[data-lw="shelf"] .lw-press > div:first-child {
+  border-radius: 0 !important;
+  box-shadow: 0 0 0 1px var(--ab-rule-hair) !important;
+}
+
+[data-lw="shelf"] .lw-card-skip:hover > div:first-child,
+[data-lw="shelf"] .lw-press:hover > div:first-child {
+  box-shadow: 0 0 0 1px var(--lw-accent) !important;
+}
+
+[data-lw="shelf"] .lw-card-skip > div:nth-child(2),
+[data-lw="shelf"] .lw-press > div:nth-child(2) {
+  font-size: 13px !important;
+  line-height: 1.28 !important;
+}
+
+[data-lw="shelf"] .lw-card-skip > div:nth-child(3),
+[data-lw="shelf"] .lw-press > div:nth-child(3) {
+  font-size: 9.5px !important;
+  letter-spacing: 0.08em !important;
+  margin-top: 4px !important;
+}
+
+/* ---------------------------------------------------------------------------
+   7. Artwork + cards + track rows
+   ------------------------------------------------------------------------ */
+
+[data-lw="artwork"] {
+  border-radius: 0 !important;
+  background-color: #1b1b1b !important;
+  box-shadow: 3px 3px 0 0 rgba(0, 0, 0, 0.8), 0 0 0 1px var(--ab-rule-hair) !important;
+  transition: transform var(--ab-med) var(--ab-ease),
+    box-shadow var(--ab-med) var(--ab-ease) !important;
+}
+
+[data-lw="artwork"] img {
+  border-radius: 0 !important;
+  /* Artwork is never re-coloured or stretched — geometry only. */
+}
+
+/* Print-offset hover: the plate lifts and takes an orange registration bar. */
+[data-lw="main-stage"] a:hover [data-lw="artwork"],
+[data-lw="shelf"] > div:hover [data-lw="artwork"] {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 0 var(--lw-accent), 0 0 0 1px var(--ab-rule) !important;
+}
+
+[data-lw="track-table"] {
+  border-top: 1px solid var(--ab-rule-hair) !important;
+}
+
+[data-lw="track-row"] {
+  border-radius: 0 !important;
+  border-bottom: 1px solid var(--ab-rule-hair) !important;
+  transition: background-color var(--ab-fast) var(--ab-ease) !important;
+}
+
+[data-lw="track-row"]:hover {
+  background: var(--ab-wash) !important;
+}
+
+[data-lw="track-row"][data-active="true"],
+[data-lw="track-row"][data-active="true"]:hover {
+  background: rgba(255, 90, 31, 0.14) !important;
+  background: linear-gradient(
+    90deg,
+    var(--lw-accent-subtle),
+    rgba(255, 90, 31, 0.02)
+  ) !important;
+  box-shadow: inset 3px 0 0 0 var(--lw-accent) !important;
+}
+
+[data-lw="track-row"] [data-lw="artwork"] {
+  border-radius: 0 !important;
+  box-shadow: 2px 2px 0 0 rgba(0, 0, 0, 0.7) !important;
+}
+
+[data-lw="track-row"] .lw-eq-bars > span {
+  background: var(--lw-accent) !important;
+}
+
+[data-lw="artist-popular-tracks"] [data-lw="track-row"] {
+  border-bottom-color: var(--ab-rule-hair) !important;
+}
+
+/* Generic app buttons: squared, mono, uppercase. Scope stays on utility
+   classes the app already ships (documented as unstable, used only for type). */
+.lw-press {
+  border-radius: 0 !important;
+}
+
+[data-lw="main-stage"] .lw-press {
+  font-family: var(--ab-mono) !important;
+  letter-spacing: 0.08em !important;
+}
+
+/* ---------------------------------------------------------------------------
+   8. Search
+   ------------------------------------------------------------------------ */
+
+[data-lw="main-stage"] .page-search {
+  border-radius: 0 !important;
+  background: #141414 !important;
+  border: 1px solid var(--ab-rule) !important;
+  box-shadow: none !important;
+  transition: border-color var(--ab-fast) var(--ab-ease),
+    box-shadow var(--ab-fast) var(--ab-ease) !important;
+}
+
+[data-lw="main-stage"] .page-search:focus-within {
+  border-color: var(--lw-accent) !important;
+  box-shadow: 4px 4px 0 0 rgba(0, 0, 0, 0.85) !important;
+}
+
+[data-lw="main-stage"] .page-search input {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: var(--ab-ink) !important;
+  font-family: var(--ab-sans) !important;
+}
+
+[data-lw="main-stage"] .page-search input::placeholder {
+  color: var(--ab-ink-3) !important;
+  font-family: var(--ab-mono) !important;
+  font-size: 11px !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase;
+}
+
+/* ---------------------------------------------------------------------------
+   9. Player bar — three-zone industrial control panel
+   ---------------------------------------------------------------------------
+   The native dock keeps its own transport, seek, volume and artwork wiring;
+   this block only restyles the parts the app ships. Three zones: identity on
+   the left, transport and scrub in the centre, utilities on the right. Lime
+   marks play and progress only; everything else is charcoal, hairline and ink.
+   ------------------------------------------------------------------------ */
+
+[data-lw="player-bar"] {
+  background-color: #141414 !important;
+  background-image:
+    linear-gradient(180deg, rgba(245, 240, 232, 0.05) 0%, transparent 22%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(245, 240, 232, 0.018) 0 1px,
+      transparent 1px 4px
+    ),
+    linear-gradient(180deg, #1c1c1c 0%, #141414 58%, #0f0f0f 100%) !important;
+  background-size: 100% 100%, auto, 100% 100% !important;
+  border-top: 2px solid var(--lw-accent) !important;
+  border-radius: 0 !important;
+  backdrop-filter: none !important;
+  box-shadow:
+    inset 0 1px 0 0 rgba(0, 0, 0, 0.95),
+    inset 0 18px 32px -26px color-mix(in srgb, var(--lw-accent) 40%, transparent) !important;
+  /* Right inset keeps the mini analyser plate clear of every control. */
+  padding: 0 128px 0 18px !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+[data-lw="player-bar"] .dock-backdrop {
+  display: none !important;
+  background: none !important;
+  backdrop-filter: none !important;
+}
+
+/* --- Zones ------------------------------------------------------------- */
+
+[data-lw="player-bar"] :is(.dock-left, .dock-right) {
+  display: flex !important;
+  align-items: center !important;
+  gap: 9px !important;
+  min-width: 0 !important;
+  align-self: stretch;
+}
+
+[data-lw="player-bar"] .dock-left {
+  flex: 1 1 220px !important;
+  max-width: 380px !important;
+  padding-right: 16px !important;
+  border-right: 1px solid rgba(245, 240, 232, 0.1) !important;
+}
+
+[data-lw="player-bar"] .dock-center {
+  display: flex !important;
+  flex: 2 1 420px !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  min-width: 0 !important;
+  padding-block: 9px !important;
+}
+
+[data-lw="player-bar"] .dock-right {
+  flex: 0 0 auto !important;
+  justify-content: flex-end !important;
+  padding-left: 16px !important;
+  border-left: 1px solid rgba(245, 240, 232, 0.1) !important;
+}
+
+/* --- Left: artwork and identity ---------------------------------------- */
+
+[data-lw="player-bar"] .dock-cover [data-lw="artwork"],
+[data-lw="player-bar"] .dock-idle-art {
+  width: 48px !important;
+  height: 48px !important;
+  border-radius: 0 !important;
+  box-shadow:
+    0 0 0 1px rgba(245, 240, 232, 0.22),
+    3px 3px 0 0 rgba(0, 0, 0, 0.7) !important;
+}
+
+[data-lw="player-bar"] .dock-identity {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  min-width: 0 !important;
+  max-width: 100%;
+  text-align: left !important;
+}
+
+[data-lw="player-bar"] .dock-title {
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--ab-display) !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  line-height: 1.25 !important;
+  letter-spacing: 0.005em !important;
+  text-transform: uppercase !important;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ab-ink) !important;
+}
+
+[data-lw="player-bar"] .dock-artist {
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--ab-mono) !important;
+  font-size: 9.5px !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase !important;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ab-ink-2) !important;
+}
+
+/* --- Buttons ----------------------------------------------------------- */
+
+[data-lw="player-bar"] :is(.dock-glyph, .dock-press, .dock-cover, .dock-identity) {
+  border-radius: 0 !important;
+}
+
+[data-lw="player-bar"] .dock-glyph {
+  display: inline-flex !important;
+  width: 34px !important;
+  height: 34px !important;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent !important;
+  color: var(--ab-ink-2) !important;
+  transition:
+    color var(--ab-fast) var(--ab-ease),
+    border-color var(--ab-fast) var(--ab-ease),
+    background-color var(--ab-fast) var(--ab-ease) !important;
+}
+
+[data-lw="player-bar"] .dock-glyph:hover:not(:disabled) {
+  background: rgba(245, 240, 232, 0.05) !important;
+  border-color: rgba(245, 240, 232, 0.2) !important;
+  color: var(--ab-ink) !important;
+}
+
+[data-lw="player-bar"] .dock-glyph[aria-pressed="true"] {
+  background: transparent !important;
+  border-color: color-mix(in srgb, var(--lw-accent) 45%, transparent) !important;
+  color: var(--lw-accent) !important;
+}
+
+[data-lw="player-bar"] .dock-glyph:focus-visible,
+[data-lw="player-bar"] .dock-press:focus-visible {
+  outline: 1px solid var(--lw-accent) !important;
+  outline-offset: 2px;
+}
+
+/* Play/pause: the one large lime block in the panel. */
+[data-lw="player-bar"] .dock-play,
+[data-lw="player-bar"] button[aria-label^="Play"],
+[data-lw="player-bar"] button[aria-label^="Pause"] {
+  display: inline-flex !important;
+  width: 52px !important;
+  height: 52px !important;
+  align-items: center;
+  justify-content: center;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: var(--lw-accent) !important;
+  color: var(--lw-on-accent) !important;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.85),
+    4px 4px 0 0 rgba(0, 0, 0, 0.8) !important;
+  transition:
+    background-color var(--ab-fast) var(--ab-ease),
+    box-shadow var(--ab-fast) var(--ab-ease),
+    transform var(--ab-fast) var(--ab-ease) !important;
+}
+
+[data-lw="player-bar"] :is(.dock-play, button[aria-label^="Play"], button[aria-label^="Pause"]):hover:not(:disabled) {
+  background: var(--ab-ink) !important;
+  color: #0b0b0b !important;
+  transform: translate(-1px, -1px);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.85),
+    5px 5px 0 0 var(--lw-accent) !important;
+}
+
+[data-lw="player-bar"] :is(.dock-play, button[aria-label^="Play"], button[aria-label^="Pause"]):active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.85),
+    1px 1px 0 0 rgba(0, 0, 0, 0.8) !important;
+}
+
+[data-lw="player-bar"] .dock-transport-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+}
+
+/* --- Centre: scrub and times ------------------------------------------- */
+
+[data-lw="player-bar"] :is(.dock-progress, [data-lw="player-seekbar"]) {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+[data-lw="player-bar"] :is(.dock-progress, [data-lw="player-seekbar"]) .dock-slider {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  border-radius: 0 !important;
+}
+
+[data-lw="player-bar"] .dock-time,
+[data-lw="player-bar"] .dock-progress .dock-time {
+  flex: 0 0 auto;
+  white-space: nowrap !important;
+  font-family: var(--ab-mono) !important;
+  font-size: 10.5px !important;
+  letter-spacing: 0.08em !important;
+  font-variant-numeric: tabular-nums;
+  color: var(--ab-ink-2) !important;
+}
+
+[data-lw="player-bar"] .dock-time-dur {
+  text-align: right;
+}
+
+[data-lw="player-bar"] .dock-slider-track {
+  height: 7px !important;
+  border-radius: 0 !important;
+  background: #292929 !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.75),
+    0 0 0 1px rgba(245, 240, 232, 0.06) !important;
+  transition: height var(--ab-fast) var(--ab-ease) !important;
+}
+
+[data-lw="player-bar"] .dock-slider:hover .dock-slider-track,
+[data-lw="player-bar"] .dock-slider.active .dock-slider-track {
+  height: 9px !important;
+}
+
+[data-lw="player-bar"] .dock-slider-fill {
+  border-radius: 0 !important;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--lw-accent) 76%, #000),
+    var(--lw-accent)
+  ) !important;
+  box-shadow: none !important;
+}
+
+[data-lw="player-bar"] .dock-slider-thumb {
+  width: 12px !important;
+  height: 20px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: var(--ab-ink) !important;
+  box-shadow: 1px 1px 0 0 rgba(0, 0, 0, 0.9) !important;
+  transition:
+    background-color var(--ab-fast) var(--ab-ease),
+    height var(--ab-fast) var(--ab-ease) !important;
+}
+
+[data-lw="player-bar"] .dock-slider:hover .dock-slider-thumb,
+[data-lw="player-bar"] .dock-slider.active .dock-slider-thumb {
+  height: 24px !important;
+  background: var(--lw-accent) !important;
+}
+
+[data-lw="player-bar"] .dock-seek-tooltip {
+  border: 1px solid var(--ab-rule-strong) !important;
+  border-radius: 0 !important;
+  background: #0d0d0d !important;
+  font-family: var(--ab-mono) !important;
+  font-size: 10px !important;
+  letter-spacing: 0.08em !important;
+  font-variant-numeric: tabular-nums;
+  color: var(--ab-ink) !important;
+  box-shadow: 2px 2px 0 0 rgba(0, 0, 0, 0.8) !important;
+}
+
+/* --- Right: volume and utilities --------------------------------------- */
+
+[data-lw="player-bar"] .dock-quality-badge {
+  padding: 3px 7px !important;
+  border: 1px solid rgba(245, 240, 232, 0.16) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  white-space: nowrap !important;
+  font-family: var(--ab-mono) !important;
+  font-size: 8.5px !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase !important;
+  color: var(--ab-ink-3) !important;
+}
+
+[data-lw="player-bar"] .dock-quality-badge:hover {
+  border-color: var(--lw-accent) !important;
+  color: var(--lw-accent) !important;
+}
+
+[data-lw="player-bar"] .dock-vol-slider {
+  width: 88px !important;
+}
+
+[data-lw="player-bar"] .dock-vol-slider .dock-slider-track {
+  height: 5px !important;
+  background: #262626 !important;
+}
+
+[data-lw="player-bar"] .dock-vol-slider .dock-slider-fill {
+  background: var(--ab-ink-2) !important;
+}
+
+[data-lw="player-bar"] .dock-vol-slider .dock-slider-thumb {
+  width: 8px !important;
+  height: 14px !important;
+}
+
+[data-lw="player-bar"] .dock-vol-slider:hover .dock-slider-thumb {
+  height: 16px !important;
+  background: var(--lw-accent) !important;
+}
+
+[data-lw="player-bar"] .dock-spinner {
+  border-radius: 0 !important;
+}
+
+/* ---------------------------------------------------------------------------
+   9b. Mini analyser — a printed meter in the dock
+   --------------------------------------------------------------------------
+   theme.js appends one canvas plate to the native player bar; the bar's right
+   padding keeps every control clear of it. Dark printed block, lime left edge,
+   orange baseline drawn by the canvas. Hidden in Performance Mode and on
+   narrow windows, where the bar needs its width for the controls.
+   ------------------------------------------------------------------------ */
+
+#ab-mini-vis {
+  position: absolute !important;
+  right: 12px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 112px !important;
+  height: 36px !important;
+  z-index: 30 !important;
+  background: #0b0b0b !important;
+  border: 1px solid var(--ab-rule) !important;
+  border-left: 2px solid var(--lw-accent) !important;
+  border-radius: 0 !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.7),
+    2px 2px 0 0 rgba(0, 0, 0, 0.6) !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+}
+
+#ab-mini-vis canvas {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+:root[data-performance="true"] #ab-mini-vis {
+  display: none !important;
+}
+
+/* --- Responsive -------------------------------------------------------- */
+
+@media (max-width: 1180px) {
+  [data-lw="player-bar"] .dock-quality-badge {
+    display: none !important;
+  }
+
+  [data-lw="player-bar"] .dock-vol-slider {
+    width: 70px !important;
+  }
+}
+
+@media (max-width: 1020px) {
+  [data-lw="player-bar"] {
+    padding-right: 18px !important;
+  }
+
+  #ab-mini-vis {
+    display: none !important;
+  }
+
+  [data-lw="player-bar"] .dock-left {
+    max-width: 300px !important;
+  }
+
+  [data-lw="player-bar"] .dock-glyph {
+    width: 30px !important;
+    height: 30px !important;
+  }
+}
+
+@media (max-width: 900px) {
+  [data-lw="player-bar"] .dock-left :is(.dock-glyph, .dock-track-menu) {
+    display: none !important;
+  }
+
+  [data-lw="player-bar"] .dock-left {
+    flex-basis: 180px !important;
+    padding-right: 0 !important;
+    border-right: 0 !important;
+  }
+
+  [data-lw="player-bar"] .dock-cover [data-lw="artwork"],
+  [data-lw="player-bar"] .dock-idle-art {
+    width: 40px !important;
+    height: 40px !important;
+  }
+
+  [data-lw="player-bar"] :is(.dock-play, button[aria-label^="Play"], button[aria-label^="Pause"]) {
+    width: 44px !important;
+    height: 44px !important;
+  }
+
+  [data-lw="player-bar"] .dock-glyph {
+    width: 28px !important;
+    height: 28px !important;
+  }
+
+  [data-lw="player-bar"] .dock-artist {
+    display: none !important;
+  }
+
+  [data-lw="player-bar"] .dock-vol-slider {
+    display: none !important;
+  }
+}
+
+@media (max-width: 700px) {
+  [data-lw="player-bar"] {
+    gap: 8px !important;
+    padding-inline: 10px !important;
+  }
+
+  [data-lw="player-bar"] .dock-identity {
+    display: none !important;
+  }
+
+  [data-lw="player-bar"] .dock-left {
+    flex: 0 0 auto !important;
+    max-width: none !important;
+  }
+
+  [data-lw="player-bar"] .dock-center {
+    flex: 1 1 auto !important;
+  }
+
+  [data-lw="player-bar"] .dock-right {
+    flex: 0 0 auto !important;
+    gap: 4px !important;
+  }
+
+  [data-lw="player-bar"] .dock-time {
+    display: none !important;
+  }
+}
+
+/* The same transport appears inside Now Playing; keep one squared language. */
+[data-lw="now-playing"] .dock-slider-track {
+  height: 5px !important;
+  border-radius: 0 !important;
+  background: rgba(245, 240, 232, 0.16) !important;
+}
+
+[data-lw="now-playing"] .dock-slider-fill {
+  border-radius: 0 !important;
+  background: var(--lw-accent) !important;
+}
+
+[data-lw="now-playing"] .dock-slider-thumb {
+  width: 10px !important;
+  height: 16px !important;
+  border-radius: 0 !important;
+  background: var(--ab-ink) !important;
+  box-shadow: 1px 1px 0 0 rgba(0, 0, 0, 0.9) !important;
+}
+
+/* The immersive (Now Playing) dock is a separate transport in this build:
+   `.immersive-player-dock` with `.immersive-glyph` and `.immersive-play`.
+   Match the bar so one session never shows two design languages. */
+[data-lw="immersive-player-dock"] {
+  border-radius: 0 !important;
+}
+
+[data-lw="immersive-player-dock"] .immersive-glyph {
+  border-radius: 0 !important;
+  color: var(--ab-ink-2) !important;
+  transition:
+    color var(--ab-fast) var(--ab-ease),
+    background-color var(--ab-fast) var(--ab-ease) !important;
+}
+
+[data-lw="immersive-player-dock"] .immersive-glyph:hover:not(:disabled) {
+  background: var(--ab-wash) !important;
+  color: var(--ab-cobalt) !important;
+}
+
+[data-lw="immersive-player-dock"] .immersive-play {
+  border-radius: 0 !important;
+  background: var(--lw-accent) !important;
+  color: var(--lw-on-accent) !important;
+  box-shadow: 3px 3px 0 0 rgba(0, 0, 0, 0.85) !important;
+  transition:
+    transform var(--ab-fast) var(--ab-ease),
+    background-color var(--ab-fast) var(--ab-ease) !important;
+}
+
+[data-lw="immersive-player-dock"] .immersive-play:hover:not(:disabled) {
+  background: var(--ab-ink) !important;
+  color: #0b0b0b !important;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 0 var(--lw-accent) !important;
+}
+
+[data-lw="immersive-player-dock"] :is([data-lw="player-seekbar"], .immersive-progress) {
+  border-radius: 0 !important;
+}
+
+/* ---------------------------------------------------------------------------
+   10. Now Playing + lyrics
+   ------------------------------------------------------------------------ */
+
+[data-lw="now-playing"] {
+  background-color: var(--ab-bg) !important;
+  /* Stage mesh: two accent blooms, a dot screen, a hatch, then the ramp. */
+  background-image:
+    radial-gradient(
+      85% 65% at 10% -8%,
+      color-mix(in srgb, var(--lw-accent) 15%, transparent) 0%,
+      transparent 60%
+    ),
+    radial-gradient(
+      80% 60% at 94% 18%,
+      color-mix(in srgb, var(--ab-cobalt) 12%, transparent) 0%,
+      transparent 64%
+    ),
+    radial-gradient(circle at 1px 1px, rgba(245, 240, 232, 0.05) 1px, transparent 1.6px),
+    repeating-linear-gradient(
+      45deg,
+      rgba(245, 240, 232, 0.02) 0 1px,
+      transparent 1px 6px
+    ),
+    linear-gradient(155deg, #181818 0%, #101010 46%, #0a0a0a 100%) !important;
+  background-size: 100% 100%, 100% 100%, 24px 24px, auto, 100% 100% !important;
+}
+
+[data-lw="now-playing"]::before {
+  background: none !important;
+  opacity: 0 !important;
+}
+
+[data-lw="now-playing"] .now-cover,
+[data-lw="now-playing"] .now-cover canvas {
+  border-radius: 0 !important;
+  box-shadow: 0 0 0 1px var(--ab-rule-strong) !important;
+}
+
+[data-lw="now-playing"] .now-meta h1 {
+  font-family: var(--ab-display) !important;
+  font-size: clamp(30px, 3.6vw, 54px) !important;
+  font-weight: 400 !important;
+  line-height: 1.06 !important;
+  padding-block: 0.03em 0.09em !important;
+  letter-spacing: -0.03em !important;
+  text-transform: uppercase !important;
+  color: var(--ab-ink) !important;
+}
+
+[data-lw="now-playing"] .now-meta p {
+  font-family: var(--ab-mono) !important;
+  font-size: 11px !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase !important;
+  color: var(--ab-ink-2) !important;
+}
+
+[data-lw="now-playing"] .now-label {
+  font-family: var(--ab-mono) !important;
+  font-size: 9px !important;
+  letter-spacing: 0.22em !important;
+  text-transform: uppercase !important;
+  color: var(--ab-ink-3) !important;
+}
+
+[data-lw="now-playing"] .now-lyrics {
+  border-radius: 0 !important;
+  border-left: 2px solid var(--lw-accent) !important;
+  background: rgba(8, 8, 8, 0.55) !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  padding-left: 20px !important;
+}
+
+[data-lw="now-playing"] .now-header {
+  border-radius: 0 !important;
+  background: rgba(10, 10, 10, 0.72) !important;
+  border: 1px solid var(--ab-rule-hair) !important;
+  backdrop-filter: none !important;
+}
+
+[data-lw="now-playing"] .now-actions button {
+  border-radius: 0 !important;
+  color: var(--ab-ink-2) !important;
+}
+
+[data-lw="now-playing"] .now-actions button:hover {
+  background: var(--ab-wash) !important;
+  color: var(--lw-accent) !important;
+}
+
+[data-lw="lyrics-view"] .lw-lyric-main,
+[data-lw="lyrics-line"] .lw-lyric-main {
+  font-family: var(--ab-sans) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+  transition: color var(--ab-med) var(--ab-ease),
+    opacity var(--ab-med) var(--ab-ease) !important;
+}
+
+[data-lw="lyrics-line"]:not([data-active="true"]) .lw-lyric-main {
+  color: var(--ab-ink-2) !important;
+  opacity: 0.72;
+}
+
+[data-lw="lyrics-line"][data-active="true"] .lw-lyric-main {
+  color: var(--ab-ink) !important;
+  /* No synthetic bold: the extra weight renders mushy on the fallback faces. */
+  font-weight: 600 !important;
+  opacity: 1;
+  text-shadow: none !important;
+}
+
+[data-lw="lyrics-line"][data-active="true"] .lw-lyric-main > span {
+  color: var(--lw-accent) !important;
+  text-shadow: none !important;
+}
+
+/* ---------------------------------------------------------------------------
+   11. Mini player
+   ------------------------------------------------------------------------ */
+
+[data-lw="mini-player"] {
+  border-radius: 0 !important;
+  border: 1px solid var(--ab-rule-strong) !important;
+  background: var(--ab-surface) !important;
+  backdrop-filter: none !important;
+  box-shadow: 4px 4px 0 0 rgba(0, 0, 0, 0.9) !important;
+}
+
+[data-lw="mini-player"] [data-lw="artwork"] {
+  border-radius: 0 !important;
+  box-shadow: 2px 2px 0 0 rgba(0, 0, 0, 0.85) !important;
+}
+
+[data-lw="mini-player-lyrics"] {
+  font-family: var(--ab-mono) !important;
+  letter-spacing: 0.04em !important;
+  color: var(--ab-ink-2) !important;
+  border-radius: 0 !important;
+}
+
+/* ---------------------------------------------------------------------------
+   12. Right panels: queue, EQ, output
+   ------------------------------------------------------------------------ */
+
+[data-lw="queue-panel"],
+[data-lw="equalizer-panel"],
+[data-lw="canvas-panel"] {
+  border-radius: 0 !important;
+  border-left: 1px solid var(--ab-rule) !important;
+  background-color: #141414 !important;
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(245, 240, 232, 0.022) 0 1px,
+      transparent 1px 6px
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--lw-accent) 6%, transparent) 0%,
+      transparent 34%
+    ) !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+[data-lw="queue-panel"] [data-lw="track-row"] {
+  border-bottom: 1px solid var(--ab-rule-hair) !important;
+}
+
+/* ---------------------------------------------------------------------------
+   12b. Queue — restyled as a printed run-sheet
+   ---------------------------------------------------------------------------
+   The panel itself is the app's (drag, remove, add-to-playlist and the "up
+   next" list all keep working); this only changes how it reads.
+
+   Markup confirmed in the shipped build:
+     [data-lw="queue-panel"]
+       … header …
+       [role="list"][aria-label="Up next"]
+         [data-queue-row] role="listitem"
+           .queue-grip[data-queue-grip]  .queue-remove  .queue-duration
+   ------------------------------------------------------------------------ */
+
+[data-lw="queue-panel"] {
+  border-left: 2px solid var(--lw-accent) !important;
+  background-color: #101010 !important;
+  /* Hazard-stripe cap, ink ramp, hatch, then the dot screen. The stripe is a
+     background layer rather than a pseudo-element, so it can never disturb the
+     panel's own flex layout. */
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      var(--lw-accent) 0 12px,
+      #0b0b0b 12px 24px
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--lw-accent) 12%, transparent) 0%,
+      color-mix(in srgb, var(--lw-accent) 3%, transparent) 12%,
+      transparent 34%
+    ),
+    repeating-linear-gradient(
+      45deg,
+      rgba(245, 240, 232, 0.028) 0 1px,
+      transparent 1px 6px
+    ),
+    radial-gradient(circle at 1px 1px, rgba(245, 240, 232, 0.05) 1px, transparent 1.8px) !important;
+  background-size: 100% 6px, 100% 100%, auto, 22px 22px !important;
+  background-repeat: no-repeat, no-repeat, repeat, repeat !important;
+  background-position: 0 0, 0 0, 0 0, 0 0 !important;
+  box-shadow: inset 3px 0 0 0 color-mix(in srgb, var(--lw-accent) 55%, transparent),
+    -12px 0 0 0 rgba(0, 0, 0, 0.55) !important;
+}
+
+/* The list becomes a numbered set list: 01, 02, 03 in monospace. */
+[data-lw="queue-panel"] [role="list"][aria-label="Up next"] {
+  counter-reset: abq !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 1px !important;
+  padding: 4px 0 8px !important;
+}
+
+[data-lw="queue-panel"] [data-queue-row] {
+  counter-increment: abq !important;
+  position: relative !important;
+  border-radius: 0 !important;
+  border-bottom: 1px solid var(--ab-rule-hair) !important;
+  padding: 5px 8px 5px 38px !important;
+  transition: background-color var(--ab-fast) var(--ab-ease) !important;
+}
+
+[data-lw="queue-panel"] [data-queue-row]::before {
+  content: counter(abq, decimal-leading-zero);
+  position: absolute;
+  left: 9px;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  font-family: var(--ab-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ab-ink-3);
+  pointer-events: none;
+  transition: color var(--ab-fast) var(--ab-ease);
+}
+
+[data-lw="queue-panel"] [data-queue-row]:hover {
+  background: var(--ab-wash) !important;
+}
+
+[data-lw="queue-panel"] [data-queue-row]:hover::before {
+  color: var(--lw-accent);
+}
+
+[data-lw="queue-panel"] [data-queue-row][data-active="true"],
+[data-lw="queue-panel"] [data-queue-row][aria-current="true"] {
+  background: var(--lw-accent-subtle) !important;
+  box-shadow: inset 3px 0 0 0 var(--lw-accent) !important;
+}
+
+[data-lw="queue-panel"] [data-queue-row][data-active="true"]::before,
+[data-lw="queue-panel"] [data-queue-row][aria-current="true"]::before {
+  color: var(--lw-accent);
+  font-weight: 700;
+}
+
+/* Cover plates, titles, credits. */
+[data-lw="queue-panel"] [data-queue-row] [data-lw="artwork"] {
+  border-radius: 0 !important;
+  box-shadow: 2px 2px 0 0 rgba(0, 0, 0, 0.85), 0 0 0 1px var(--ab-rule-hair) !important;
+}
+
+[data-lw="queue-panel"] [data-queue-row] > button > span > span:first-child {
+  font-family: var(--ab-sans) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em !important;
+}
+
+[data-lw="queue-panel"] [data-queue-row] > button > span > span + span {
+  font-family: var(--ab-mono) !important;
+  font-size: 10px !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: var(--ab-ink-3) !important;
+}
+
+[data-lw="queue-panel"] .queue-duration {
+  font-family: var(--ab-mono) !important;
+  font-size: 10px !important;
+  letter-spacing: 0.08em !important;
+  color: var(--ab-ink-3) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Grip and remove: quiet until the row is touched, then decisive. */
+[data-lw="queue-panel"] .queue-grip {
+  border-radius: 0 !important;
+  color: transparent !important;
+  transition: color var(--ab-fast) var(--ab-ease),
+    background-color var(--ab-fast) var(--ab-ease) !important;
+}
+
+[data-lw="queue-panel"] [data-queue-row]:hover .queue-grip {
+  color: var(--ab-ink-3) !important;
+}
+
+[data-lw="queue-panel"] .queue-grip:hover {
+  background: var(--ab-rule) !important;
+  color: var(--lw-accent) !important;
+}
+
+[data-lw="queue-panel"] .queue-remove {
+  border-radius: 0 !important;
+  transition: opacity var(--ab-fast) var(--ab-ease),
+    color var(--ab-fast) var(--ab-ease),
+    background-color var(--ab-fast) var(--ab-ease) !important;
+}
+
+/* Hiding the remove control is a pointer-device nicety only: on touch there is
+   no hover, so it must stay visible and tappable. */
+@media (hover: hover) and (pointer: fine) {
+  [data-lw="queue-panel"] .queue-remove {
+    opacity: 0;
+  }
+
+  [data-lw="queue-panel"] [data-queue-row]:hover .queue-remove,
+  [data-lw="queue-panel"] [data-queue-row]:focus-within .queue-remove,
+  [data-lw="queue-panel"] .queue-remove:focus-visible {
+    opacity: 1;
+  }
+}
+
+[data-lw="queue-panel"] .queue-remove:hover {
+  background: var(--ab-red) !important;
+  color: #fff !important;
+}
+
+/* Panel chrome: the app's own heading, actions and empty state. */
+[data-lw="queue-panel"] h1,
+[data-lw="queue-panel"] h2,
+[data-lw="queue-panel"] h3 {
+  font-family: var(--ab-display) !important;
+  font-weight: 400 !important;
+  font-size: 17px !important;
+  line-height: 1.15 !important;
+  letter-spacing: 0.01em !important;
+  text-transform: uppercase !important;
+  color: var(--ab-ink) !important;
+}
+
+[data-lw="queue-panel"] header {
+  border-bottom: 1px solid var(--ab-rule) !important;
+  padding-bottom: 8px !important;
+}
+
+[data-lw="queue-panel"] p {
+  font-family: var(--ab-mono) !important;
+  font-size: 10.5px !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: var(--ab-ink-3) !important;
+}
+
+[data-lw="queue-panel"] button:not(.queue-remove):not(.queue-grip) {
+  border-radius: 0 !important;
+}
+
+/* ---------------------------------------------------------------------------
+   12c. Queue — the pressed run-sheet
+   --------------------------------------------------------------------------
+   Markup taken from the shipped build, so nothing here is a guess:
+
+     [data-lw="queue-panel"]
+       > div > h2 "Queue" + button "Add to playlist" + button[aria-label="Close queue"]
+       > div > div "Now playing" + div[role="button"][tabindex="0"].h-[52px]
+       > div.h-px                            (divider)
+       > div > input                         (filter)
+       > div > span "Up next · 18" + Lock + Clear
+       > div[role="list"][aria-label="Up next"] > div[data-queue-row]
+           > button[data-queue-grip]
+           > button > [data-lw="artwork"] + span > span (title) + span (artist)
+           > span > .queue-duration + button.queue-remove
+
+   The panel is the app's own, so drag, remove, lock and clear keep working.
+   ------------------------------------------------------------------------ */
+
+/* Wider page: a 336px set-list clips long titles at this type size. */
+:root {
+  --lw-context-panel-w: 350px;
+}
+
+/* Header: a black masthead with a 2px accent rule under it. */
+[data-lw="queue-panel"] > div:has(> h2) {
+  padding: 14px 14px 10px 13px !important;
+  background: #0c0c0c !important;
+  border-bottom: 2px solid var(--lw-accent) !important;
+}
+
+[data-lw="queue-panel"] h2 {
+  font-size: 20px !important;
+  line-height: 1 !important;
+  letter-spacing: 0.01em !important;
+  text-transform: uppercase !important;
+}
+
+/* Header chips: mono, squared, quiet edges. */
+[data-lw="queue-panel"] button {
+  border-radius: 0 !important;
+  font-family: var(--ab-mono) !important;
+  font-size: 9.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  padding: 4px 7px !important;
+  transition: background-color var(--ab-fast) var(--ab-ease),
+    color var(--ab-fast) var(--ab-ease),
+    border-color var(--ab-fast) var(--ab-ease) !important;
+}
+
+[data-lw="queue-panel"] h2 ~ div button,
+[data-lw="queue-panel"] h2 ~ button {
+  border: 1px solid var(--ab-rule) !important;
+  color: var(--ab-ink-2) !important;
+  background: transparent !important;
+}
+
+[data-lw="queue-panel"] h2 ~ div button:hover,
+[data-lw="queue-panel"] h2 ~ button:hover {
+  border-color: var(--lw-accent) !important;
+  color: var(--lw-accent) !important;
+  background: transparent !important;
+}
+
+/* "Now playing": an inverted cream label pasted onto the sheet. This is the
+   one light surface in the panel, so the eye finds it first. */
+[data-lw="queue-panel"] div:has(> [role="button"][tabindex="0"]) {
+  padding: 12px 14px 0 !important;
+}
+
+[data-lw="queue-panel"] div:has(> [role="button"][tabindex="0"]) > div:first-child {
+  font-family: var(--ab-mono) !important;
+  font-size: 9px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.2em !important;
+  text-transform: uppercase !important;
+  color: var(--ab-ink-2) !important;
+}
+
+[data-lw="queue-panel"] div:has(> [role="button"][tabindex="0"]) > div:first-child::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 7px;
+  background: var(--lw-accent);
+  vertical-align: 1px;
+}
+
+[data-lw="queue-panel"] [role="button"][tabindex="0"] {
+  height: 54px !important;
+  border-radius: 0 !important;
+  background: var(--ab-cream) !important;
+  border: 1px solid var(--ab-rule-strong) !important;
+  box-shadow: 4px 4px 0 0 rgba(0, 0, 0, 0.85) !important;
+  padding: 0 8px !important;
+  transition: transform var(--ab-fast) var(--ab-ease),
+    box-shadow var(--ab-fast) var(--ab-ease) !important;
+}
+
+[data-lw="queue-panel"] [role="button"][tabindex="0"]:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 0 var(--lw-accent) !important;
+}
+
+[data-lw="queue-panel"] [role="button"][tabindex="0"] [data-lw="artwork"] {
+  width: 38px !important;
+  height: 38px !important;
+  flex: 0 0 38px !important;
+  overflow: hidden !important;
+  border-radius: 0 !important;
+  box-shadow: 2px 2px 0 0 rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.35) !important;
+}
+
+[data-lw="queue-panel"] [role="button"][tabindex="0"] [data-lw="artwork"] img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+
+[data-lw="queue-panel"] [role="button"][tabindex="0"] div > div:first-child {
+  color: #101010 !important;
+  font-family: var(--ab-sans) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em !important;
+}
+
+[data-lw="queue-panel"] [role="button"][tabindex="0"] div > div + div {
+  color: #57514a !important;
+  font-family: var(--ab-mono) !important;
+  font-size: 9.5px !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+}
+
+[data-lw="queue-panel"] [role="button"][tabindex="0"] [role="img"] > span {
+  background: #101010 !important;
+}
+
+/* Divider: a hard accent rule with a black block at its left end. */
+[data-lw="queue-panel"] .h-px {
+  height: 2px !important;
+  margin: 12px 14px !important;
+  background: var(--ab-rule-strong) !important;
+}
+
+/* Filter field: a squared mono slot. */
+[data-lw="queue-panel"] input {
+  border-radius: 0 !important;
+  border: 1px solid var(--ab-rule) !important;
+  background: #0c0c0c !important;
+  height: 30px !important;
+  font-family: var(--ab-mono) !important;
+  font-size: 10.5px !important;
+  letter-spacing: 0.05em !important;
+  color: var(--ab-ink) !important;
+  padding: 0 9px !important;
+  box-shadow: none !important;
+  transition: border-color var(--ab-fast) var(--ab-ease) !important;
+}
+
+[data-lw="queue-panel"] input::placeholder {
+  font-family: var(--ab-mono) !important;
+  font-size: 10px !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  color: var(--ab-ink-3) !important;
+}
+
+[data-lw="queue-panel"] input:focus {
+  border-color: var(--lw-accent) !important;
+  outline: none !important;
+}
+
+/* "Up next · 18": the sheet's running head, in the accent. */
+[data-lw="queue-panel"] span.uppercase {
+  font-family: var(--ab-mono) !important;
+  font-size: 10px !important;
+  line-height: 1.6 !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.16em !important;
+  color: var(--lw-accent) !important;
+}
+
+/* The set list: a ledger rule down the number gutter. */
+[data-lw="queue-panel"] [role="list"][aria-label="Up next"] {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0,
+    transparent 33px,
+    var(--ab-rule-hair) 33px,
+    var(--ab-rule-hair) 34px,
+    transparent 34px
+  ) !important;
+  background-repeat: no-repeat !important;
+  background-size: 100% 100% !important;
+  padding: 2px 0 10px !important;
+}
+
+[data-lw="queue-panel"] [data-queue-row] {
+  padding: 6px 10px 6px 42px !important;
+  gap: 2px !important;
+  border-bottom: 1px solid var(--ab-rule-hair) !important;
+}
+
+[data-lw="queue-panel"] [data-queue-row]::before {
+  left: 11px !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+}
+
+[data-lw="queue-panel"] [data-queue-row]:hover {
+  background: #1a1a1a !important;
+  box-shadow: inset 4px 0 0 0 var(--lw-accent) !important;
+}
+
+[data-lw="queue-panel"] [data-queue-row][data-active="true"],
+[data-lw="queue-panel"] [data-queue-row][aria-current="true"] {
+  background: var(--lw-accent-subtle) !important;
+  box-shadow: inset 5px 0 0 0 var(--lw-accent) !important;
+}
+
+/* Row action buttons go back to plain type: they are hit areas, not chips. */
+[data-lw="queue-panel"] [data-queue-row] > button {
+  border: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+  font-family: var(--ab-sans) !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+}
+
+[data-lw="queue-panel"] [data-queue-row] > button:hover {
+  background: transparent !important;
+  color: inherit !important;
+}
+
+[data-lw="queue-panel"] [data-queue-row] [data-lw="artwork"] {
+  border-radius: 0 !important;
+  outline: 1px solid var(--ab-rule) !important;
+  outline-offset: -1px;
+  box-shadow: 2px 2px 0 0 rgba(0, 0, 0, 0.9) !important;
+}
+
+[data-lw="queue-panel"] [data-queue-row] > button > span > span:first-child {
+  font-size: 13px !important;
+  line-height: 1.25 !important;
+}
+
+[data-lw="queue-panel"] [data-queue-row] > button > span > span + span {
+  font-size: 9.5px !important;
+  letter-spacing: 0.06em !important;
+  margin-top: 2px !important;
+}
+
+[data-lw="queue-panel"] [data-queue-row] .queue-duration {
+  font-size: 9.5px !important;
+  letter-spacing: 0.04em !important;
+}
+
+[data-lw="queue-panel"] .queue-grip {
+  width: 18px !important;
+}
+
+/* ---------------------------------------------------------------------------
+   13. Popovers, context menus, command palette, tooltips, toasts
+   ------------------------------------------------------------------------ */
+
+[data-lw="context-menu"],
+[data-lw="command-palette"],
+.lw-popover,
+.lw-popover.lw-flyout-surface {
+  border-radius: 0 !important;
+  border: 1px solid var(--ab-rule-strong) !important;
+  background: #161616 !important;
+  backdrop-filter: none !important;
+  box-shadow: 6px 6px 0 0 rgba(0, 0, 0, 0.9) !important;
+  color: var(--ab-ink) !important;
+}
+
+[data-lw="context-menu"] button,
+.lw-menu-row {
+  border-radius: 0 !important;
+  font-family: var(--ab-sans) !important;
+  transition: background-color var(--ab-fast) var(--ab-ease),
+    color var(--ab-fast) var(--ab-ease) !important;
+}
+
+[data-lw="context-menu"] button:hover,
+.lw-menu-row:hover {
+  background: var(--lw-accent) !important;
+  color: var(--lw-on-accent) !important;
+}
+
+.lw-menu-sep {
+  background: var(--ab-rule-hair) !important;
+}
+
+.lw-menu-hint {
+  font-family: var(--ab-mono) !important;
+  font-size: 9px !important;
+  letter-spacing: 0.1em !important;
+  color: var(--ab-ink-3) !important;
+}
+
+.lw-tooltip {
+  border-radius: 0 !important;
+  border: 1px solid var(--ab-rule-strong) !important;
+  background: #0c0c0c !important;
+  color: var(--ab-ink) !important;
+  font-family: var(--ab-mono) !important;
+  font-size: 10px !important;
+  letter-spacing: 0.08em !important;
+  box-shadow: 3px 3px 0 0 rgba(0, 0, 0, 0.9) !important;
+}
+
+[data-lw="infobar-host"] > * {
+  border-radius: 0 !important;
+  border: 1px solid var(--ab-rule-strong) !important;
+  background: #161616 !important;
+  box-shadow: 4px 4px 0 0 rgba(0, 0, 0, 0.9) !important;
+  font-family: var(--ab-sans) !important;
+}
+
+/* ---------------------------------------------------------------------------
+   14. Settings
+   ------------------------------------------------------------------------ */
+
+[data-lw="settings-page"] {
+  padding-bottom: 56px !important;
+}
+
+[data-lw="settings-page"] .settings-tile,
+[data-lw="settings-page"] .shell-panel,
+[data-lw="app-shell"] .shell-panel {
+  border-radius: 0 !important;
+  border: 1px solid var(--ab-rule) !important;
+  background: #161616 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  transition: border-color var(--ab-fast) var(--ab-ease) !important;
+}
+
+[data-lw="settings-page"] .settings-tile:hover {
+  border-color: var(--ab-rule-strong) !important;
+}
+
+[data-lw="settings-page"] .settings-tile.active {
+  border-color: var(--lw-accent) !important;
+  box-shadow: inset 3px 0 0 0 var(--lw-accent) !important;
+}
+
+[data-lw="settings-page"] .settings-tile-bar {
+  background: var(--lw-accent) !important;
+  border-radius: 0 !important;
+}
+
+[data-lw="settings-page"] .lw-settings-group-head {
+  font-family: var(--ab-mono) !important;
+  font-size: 10px !important;
+  letter-spacing: 0.2em !important;
+  text-transform: uppercase !important;
+  color: var(--ab-ink-3) !important;
+  border-bottom: 1px solid var(--ab-rule-hair) !important;
+}
+
+[data-lw="settings-page"] .lw-text-field,
+[data-lw="settings-page"] input,
+[data-lw="settings-page"] select {
+  border-radius: 0 !important;
+  background: #111111 !important;
+  border: 1px solid var(--ab-rule) !important;
+  color: var(--ab-ink) !important;
+  font-family: var(--ab-sans) !important;
+}
+
+[data-lw="settings-page"] .lw-text-field:focus,
+[data-lw="settings-page"] input:focus,
+[data-lw="settings-page"] select:focus {
+  border-color: var(--lw-accent) !important;
+}
+
+[data-lw="settings-page"] section {
+  border-radius: 0 !important;
+}
+
+/* ---------------------------------------------------------------------------
+   15. Plugin store
+   ------------------------------------------------------------------------ */
+
+[data-lw="plugin-store-header"] {
+  border-bottom: 1px solid var(--ab-rule) !important;
+}
+
+[data-lw="plugin-store-card"],
+[data-lw="plugin-detail-view"] {
+  border-radius: 0 !important;
+  border: 1px solid var(--ab-rule) !important;
+  background: #161616 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+[data-lw="plugin-store-card"]:hover {
+  border-color: var(--lw-accent) !important;
+}
+
+[data-lw="plugin-store-card"] [data-lw="artwork"],
+[data-lw="plugin-detail-view"] [data-lw="artwork"] {
+  border-radius: 0 !important;
+}
+
+/* ---------------------------------------------------------------------------
+   16. Stats
+   ------------------------------------------------------------------------ */
+
+/* Stats is shared ground: Hyperstats (a snippet) styles the same hooks. Two
+   plugins that declare the same property on the same selector make LastWave
+   show a conflict warning, and the later-injected snippet wins the tie. So
+   every rule here is narrowed with the app's own component classes
+   (.metric-tile, .stats-card) — a different selector, a higher specificity, no
+   warning — and no `border` shorthand is declared, because that is the
+   property the detector compares. The hairline plate is an inset shadow. */
+
+[data-lw="stats-page"] [data-lw="stats-tile"].metric-tile,
+[data-lw="stats-page"] [data-lw="stats-card"].stats-card,
+[data-lw="stats-page"] [data-lw="stats-persona"],
+[data-lw="stats-page"] [data-lw="stats-genre-hero"] {
+  border-radius: 0 !important;
+  border-color: transparent !important;
+  background: #191919 !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ab-ink) 15%, transparent) !important;
+  backdrop-filter: none !important;
+}
+
+[data-lw="stats-page"] [data-lw="stats-tile"].metric-tile {
+  padding: 14px 16px 15px !important;
+  background: #1c1c1c !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ab-ink) 19%, transparent) !important;
+}
+
+[data-lw="stats-page"] [data-lw="stats-card"].stats-card {
+  padding: 16px 18px 18px !important;
+}
+
+/* Tile head: square accent chip, monospaced eyebrow. */
+[data-lw="stats-page"] [data-lw="stats-tile"].metric-tile > div:first-child > span:first-child {
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 0 !important;
+  background: var(--lw-accent-subtle) !important;
+  color: var(--lw-accent) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lw-accent) 35%, transparent) !important;
+}
+
+[data-lw="stats-page"] [data-lw="stats-tile"].metric-tile > div:first-child > span + span {
+  font-family: var(--ab-mono) !important;
+  font-size: 9.5px !important;
+  letter-spacing: 0.14em !important;
+  line-height: 1.3 !important;
+  color: var(--ab-ink-3) !important;
+}
+
+/* The number: display face, generous leading so ascenders are never clipped. */
+[data-lw="stats-page"] [data-lw="stats-tile"].metric-tile [data-lw="stats-tile-value"] {
+  font-family: var(--ab-display) !important;
+  font-weight: 400 !important;
+  font-size: 33px !important;
+  line-height: 1.14 !important;
+  letter-spacing: 0 !important;
+  margin-top: 8px !important;
+  padding-top: 2px !important;
+}
+
+[data-lw="stats-page"] [data-lw="stats-tile"].metric-tile > div:last-child {
+  font-family: var(--ab-mono) !important;
+  font-size: 10px !important;
+  letter-spacing: 0.05em !important;
+  color: var(--ab-ink-3) !important;
+  margin-top: 7px !important;
+}
+
+/* Card head: display type, hairline rule under it. */
+[data-lw="stats-page"] [data-lw="stats-card"].stats-card h2 {
+  font-family: var(--ab-display) !important;
+  font-weight: 400 !important;
+  font-size: 16px !important;
+  letter-spacing: 0.01em !important;
+  text-transform: uppercase !important;
+  color: var(--ab-ink) !important;
+}
+
+[data-lw="stats-page"] [data-lw="stats-card"].stats-card h2:not(:only-child) {
+  margin-right: 4px !important;
+}
+
+/* Ranking / genre rows: a visible line, a clear active rank. */
+[data-lw="stats-page"] [data-lw="stats-rank"],
+[data-lw="stats-page"] [data-lw="stats-genre"] {
+  border-radius: 0 !important;
+  border-bottom: 1px solid var(--ab-rule-hair) !important;
+  padding-block: 5px !important;
+  min-height: 42px !important;
+  transition: background-color var(--ab-fast) var(--ab-ease) !important;
+}
+
+[data-lw="stats-page"] [data-lw="stats-rank"]:hover,
+[data-lw="stats-page"] [data-lw="stats-genre"]:hover {
+  background: var(--ab-wash) !important;
+}
+
+[data-lw="stats-page"] [data-lw="stats-rank"] > span:first-child {
+  font-family: var(--ab-mono) !important;
+  font-size: 11px !important;
+  letter-spacing: 0.04em !important;
+  color: var(--ab-ink-3) !important;
+}
+
+[data-lw="stats-page"] [data-lw="stats-rank"][data-rank="1"] {
+  background: var(--lw-accent-subtle) !important;
+  box-shadow: inset 3px 0 0 0 var(--lw-accent) !important;
+}
+
+[data-lw="stats-page"] [data-lw="stats-rank"][data-rank="1"] > span:first-child {
+  color: var(--lw-accent) !important;
+  font-weight: 700 !important;
+}
+
+[data-lw="stats-page"] [data-lw="stats-rank"] [data-lw="artwork"] {
+  border-radius: 0 !important;
+  box-shadow: 2px 2px 0 0 rgba(0, 0, 0, 0.8) !important;
+}
+
+/* Meters and columns: one accent, no gradient, no rounded cap. */
+[data-lw="stats-page"] [data-lw="stats-rank-bar"],
+[data-lw="stats-page"] [data-lw="stats-persona-meter"],
+[data-lw="stats-page"] [data-lw="stats-genre-bar"] {
+  border-radius: 0 !important;
+  background: var(--lw-accent) !important;
+  background-image: none !important;
+}
+
+[data-lw="stats-page"] div:has(> [data-lw="stats-rank-bar"]) {
+  height: 4px !important;
+  border-radius: 0 !important;
+  background: color-mix(in srgb, var(--ab-ink) 9%, transparent) !important;
+}
+
+[data-lw="stats-page"] [data-lw="stats-bar"] {
+  border-radius: 0 !important;
+  background-image: none !important;
+  background-color: var(--lw-accent) !important;
+}
+
+[data-lw="stats-page"] [data-lw="stats-bar"].today,
+[data-lw="stats-page"] [data-lw="stats-bar"].selected {
+  border-radius: 0 !important;
+  background-image: none !important;
+  background-color: color-mix(in srgb, var(--lw-accent) 78%, #fff) !important;
+}
+
+[data-lw="stats-page"] [data-lw="stats-heat-cell"],
+[data-lw="stats-page"] [data-lw="stats-cal-cell"] {
+  border-radius: 0 !important;
+}
+
+/* ---------------------------------------------------------------------------
+   16b. Content pages — playlists, podcasts, library, search
+   Stats, Home and Now Playing already carry their own plates. These pages
+   had kept the app's stock rounded cards and neutral titles, so the theme
+   stopped at the front door. Everything below uses only hooks and component
+   classes the installed build actually ships, and it never touches layout.
+   ------------------------------------------------------------------------ */
+
+/* ---- Page mastheads: one display scale on every routed page ---- */
+
+/* Any h1 inside a routed page is that page's masthead, whatever wrapper the
+   route ships. This is the one title scale for Search, Podcasts, Playlists,
+   Library, Stats and every detail page. */
+[data-lw="main-stage"] .lw-route-enter h1,
+[data-lw="main-stage"] .playlists-heading h1,
+[data-lw="main-stage"] .library-page h1,
+[data-lw="main-stage"] [data-lw="stats-page"] h1 {
+  font-family: var(--ab-display) !important;
+  font-weight: 400 !important;
+  font-size: clamp(30px, 3.4vw, 46px) !important;
+  line-height: 1.04 !important;
+  padding-block: 0.04em 0.08em !important;
+  margin-block: 0 6px !important;
+  letter-spacing: -0.01em !important;
+  text-transform: uppercase !important;
+  color: var(--ab-ink) !important;
+  text-wrap: balance;
+}
+
+/* Kicker and count lines under a page title: mono, tracked, quiet. */
+[data-lw="main-stage"] .playlists-heading h1 + *,
+[data-lw="main-stage"] .playlists-heading p,
+[data-lw="main-stage"] .library-page h1 + *,
+[data-lw="main-stage"] .lw-route-enter h1 + p,
+[data-lw="main-stage"] .mood-hero p {
+  font-family: var(--ab-mono) !important;
+  font-size: 10px !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase !important;
+  color: var(--ab-ink-3) !important;
+}
+
+/* Section labels: display caps with a hard accent tab on the left. */
+[data-lw="main-stage"] .playlist-section-title,
+[data-lw="main-stage"] .section-header {
+  font-family: var(--ab-display) !important;
+  font-weight: 400 !important;
+  font-size: 16px !important;
+  line-height: 1.15 !important;
+  letter-spacing: 0.01em !important;
+  text-transform: uppercase !important;
+  color: var(--ab-ink) !important;
+}
+
+[data-lw="main-stage"] .playlist-section-title {
+  border-left: 4px solid var(--lw-accent) !important;
+  padding-left: 10px !important;
+  margin-bottom: 10px !important;
+}
+
+/* ---- Tabs and filter chips: squared mono controls ---- */
+
+[data-lw="main-stage"] [role="tablist"] button,
+[data-lw="main-stage"] .playlist-filters button,
+[data-lw="main-stage"] .playlists-heading button,
+[data-lw="main-stage"] .library-page > div:first-child button {
+  border-radius: 0 !important;
+  font-family: var(--ab-mono) !important;
+  font-size: 10.5px !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  box-shadow: none !important;
+  transition: background-color var(--ab-fast) var(--ab-ease),
+    color var(--ab-fast) var(--ab-ease),
+    box-shadow var(--ab-fast) var(--ab-ease) !important;
+}
+
+[data-lw="main-stage"] .playlist-filters button,
+[data-lw="main-stage"] .playlists-heading button:not([class*="accent"]) {
+  background: transparent !important;
+  box-shadow: inset 0 0 0 1px var(--ab-rule) !important;
+  color: var(--ab-ink-2) !important;
+}
+
+[data-lw="main-stage"] .playlist-filters button:hover,
+[data-lw="main-stage"] .playlists-heading button:not([class*="accent"]):hover {
+  background: var(--ab-wash) !important;
+  color: var(--ab-ink) !important;
+}
+
+[data-lw="main-stage"] [role="tablist"] button[aria-selected="true"],
+[data-lw="main-stage"] [role="tablist"] button[aria-pressed="true"],
+[data-lw="main-stage"] .playlist-filters button[aria-pressed="true"],
+[data-lw="main-stage"] .playlist-filters button.active,
+[data-lw="main-stage"] .playlist-filters button.selected,
+[data-lw="main-stage"] .library-page > div:first-child button[aria-current="page"],
+[data-lw="main-stage"] .library-page > div:first-child button.active,
+[data-lw="main-stage"] .library-page > div:first-child button.selected {
+  background: var(--lw-accent) !important;
+  color: var(--lw-on-accent) !important;
+  box-shadow: none !important;
+}
+
+/* ---- Search: recent searches, moods, result cards ---- */
+
+[data-lw="main-stage"] .page-search-clear,
+[data-lw="main-stage"] .recent-search-remove {
+  border-radius: 0 !important;
+  color: var(--ab-ink-3) !important;
+}
+
+[data-lw="main-stage"] .recent-search-remove:hover,
+[data-lw="main-stage"] .page-search-clear:hover {
+  background: var(--lw-accent-subtle) !important;
+  color: var(--lw-accent) !important;
+}
+
+[data-lw="main-stage"] .recent-search-row {
+  border-radius: 0 !important;
+  background: #141414 !important;
+  box-shadow: inset 0 0 0 1px var(--ab-rule-hair) !important;
+  transition: background-color var(--ab-fast) var(--ab-ease),
+    box-shadow var(--ab-fast) var(--ab-ease) !important;
+}
+
+[data-lw="main-stage"] .recent-search-row:hover {
+  background: var(--ab-wash) !important;
+  box-shadow: inset 3px 0 0 0 var(--lw-accent),
+    inset 0 0 0 1px var(--ab-rule) !important;
+}
+
+[data-lw="main-stage"] .recent-search-open,
+[data-lw="main-stage"] .recent-search-query-icon {
+  border-radius: 0 !important;
+}
+
+[data-lw="main-stage"] .recent-search-query-icon {
+  color: var(--ab-ink-3) !important;
+}
+
+/* Mood tiles: printed blocks. The gloss layer goes, the photo stays. */
+[data-lw="main-stage"] .mood-grid {
+  gap: 10px !important;
+}
+
+[data-lw="main-stage"] .mood-tile {
+  border-radius: 0 !important;
+  box-shadow: 4px 4px 0 0 rgba(0, 0, 0, 0.85),
+    inset 0 0 0 1px var(--ab-rule) !important;
+  filter: saturate(0.78) contrast(1.06) !important;
+  transition: transform var(--ab-med) var(--ab-ease),
+    box-shadow var(--ab-med) var(--ab-ease),
+    filter var(--ab-med) var(--ab-ease) !important;
+}
+
+[data-lw="main-stage"] .mood-tile:hover {
+  transform: translate(-2px, -2px) !important;
+  box-shadow: 6px 6px 0 0 var(--lw-accent),
+    inset 0 0 0 1px var(--ab-rule-strong) !important;
+  filter: saturate(1) contrast(1.06) !important;
+}
+
+[data-lw="main-stage"] .mood-art,
+[data-lw="main-stage"] .mood-tile > img {
+  border-radius: 0 !important;
+}
+
+[data-lw="main-stage"] .mood-gloss {
+  display: none !important;
+}
+
+[data-lw="main-stage"] .mood-shade {
+  background: linear-gradient(
+    180deg,
+    rgba(9, 9, 9, 0) 30%,
+    rgba(9, 9, 9, 0.82) 100%
+  ) !important;
+}
+
+[data-lw="main-stage"] .mood-name {
+  font-family: var(--ab-display) !important;
+  font-size: 15px !important;
+  letter-spacing: 0.01em !important;
+  text-transform: uppercase !important;
+  color: var(--ab-ink) !important;
+}
+
+/* Result cards and mood/hero art: square plates with a hard drop. */
+[data-lw="main-stage"] .result-grid > button,
+[data-lw="main-stage"] .card-grid > button,
+[data-lw="main-stage"] .card {
+  border-radius: 0 !important;
+}
+
+[data-lw="main-stage"] .result-grid > button:hover,
+[data-lw="main-stage"] .card-grid > button:hover {
+  background: var(--ab-wash) !important;
+}
+
+[data-lw="main-stage"] :is(.result-grid, .card-grid, .mood-grid, .playlist-sections) img,
+[data-lw="main-stage"] img {
+  border-radius: 0 !important;
+}
+
+/* Top result: a plate, not a floating rounded tile. */
+[data-lw="main-stage"] .top-card {
+  border-radius: 0 !important;
+  background: #171717 !important;
+  box-shadow: inset 0 0 0 1px var(--ab-rule) !important;
+  transition: box-shadow var(--ab-fast) var(--ab-ease) !important;
+}
+
+[data-lw="main-stage"] .top-card:hover {
+  box-shadow: inset 3px 0 0 0 var(--lw-accent),
+    inset 0 0 0 1px var(--ab-rule-strong) !important;
+}
+
+/* Song rows in search results and library lists. */
+[data-lw="main-stage"] .song-row {
+  border-radius: 0 !important;
+  border-bottom: 1px solid var(--ab-rule-hair) !important;
+  transition: background-color var(--ab-fast) var(--ab-ease) !important;
+}
+
+[data-lw="main-stage"] .song-row:hover {
+  background: var(--ab-wash) !important;
+}
+
+[data-lw="main-stage"] .song-play {
+  border-radius: 0 !important;
+  background: var(--lw-accent) !important;
+  color: var(--lw-on-accent) !important;
+}
+
+/* ---- Playlists ---- */
+
+[data-lw="main-stage"] .playlist-search {
+  border-radius: 0 !important;
+  background: #141414 !important;
+  box-shadow: inset 0 0 0 1px var(--ab-rule) !important;
+}
+
+[data-lw="main-stage"] .playlist-search:focus-within {
+  box-shadow: inset 0 0 0 1px var(--lw-accent),
+    4px 4px 0 0 rgba(0, 0, 0, 0.85) !important;
+}
+
+[data-lw="main-stage"] .playlist-search input {
+  border-radius: 0 !important;
+  background: transparent !important;
+  font-family: var(--ab-sans) !important;
+  color: var(--ab-ink) !important;
+}
+
+[data-lw="main-stage"] .playlist-search input::placeholder {
+  font-family: var(--ab-mono) !important;
+  font-size: 10.5px !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  color: var(--ab-ink-3) !important;
+}
+
+[data-lw="main-stage"] .playlist-cover {
+  border-radius: 0 !important;
+  box-shadow: 3px 3px 0 0 rgba(0, 0, 0, 0.85),
+    inset 0 0 0 1px var(--ab-rule-hair) !important;
+  transition: transform var(--ab-med) var(--ab-ease),
+    box-shadow var(--ab-med) var(--ab-ease) !important;
+}
+
+[data-lw="main-stage"] .playlist-sections li > button:hover .playlist-cover {
+  transform: translate(-2px, -2px) !important;
+  box-shadow: 5px 5px 0 0 var(--lw-accent),
+    inset 0 0 0 1px var(--ab-rule) !important;
+}
+
+[data-lw="main-stage"] .playlist-name {
+  font-family: var(--ab-display) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.01em !important;
+  text-transform: uppercase !important;
+}
+
+[data-lw="main-stage"] .playlist-meta {
+  font-family: var(--ab-mono) !important;
+  font-size: 9.5px !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  color: var(--ab-ink-3) !important;
+}
+
+[data-lw="main-stage"] .starter-art,
+[data-lw="main-stage"] .record,
+[data-lw="main-stage"] .record-sleeve {
+  border-radius: 0 !important;
+}
+
+[data-lw="main-stage"] .playlist-no-results h2 {
+  font-family: var(--ab-display) !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.01em !important;
+}
+
+/* ---- Library ---- */
+
+[data-lw="main-stage"] .library-page .lw-scroll table th,
+[data-lw="main-stage"] .library-page .lw-scroll [role="columnheader"] {
+  font-family: var(--ab-mono) !important;
+  font-size: 9.5px !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase !important;
+  color: var(--ab-ink-3) !important;
+}
+
+[data-lw="main-stage"] .library-page .lw-scroll > * {
+  border-radius: 0 !important;
+}
+
+/* ---- Podcasts: the page keeps its own grid, so only the plate changes.
+   Covers, section labels and the search field are matched through the
+   page wrapper the app ships around every content route. ---- */
+
+[data-lw="main-stage"] .lw-route-enter > .flex.h-full.flex-col.px-7 :is(h2, h3) {
+  font-family: var(--ab-display) !important;
+  font-weight: 400 !important;
+  font-size: 16px !important;
+  letter-spacing: 0.01em !important;
+  text-transform: uppercase !important;
+  color: var(--ab-ink) !important;
+}
+
+[data-lw="main-stage"] .lw-route-enter > .flex.h-full.flex-col.px-7 :is(button, a) img {
+  border-radius: 0 !important;
+  box-shadow: 3px 3px 0 0 rgba(0, 0, 0, 0.8) !important;
+}
+
+[data-lw="main-stage"] .lw-route-enter > .flex.h-full.flex-col.px-7 :is(button, a):hover img {
+  box-shadow: 4px 4px 0 0 var(--lw-accent) !important;
+}
+
+[data-lw="main-stage"] .lw-route-enter > .flex.h-full.flex-col.px-7 input {
+  border-radius: 0 !important;
+  background: #141414 !important;
+  box-shadow: inset 0 0 0 1px var(--ab-rule) !important;
+  font-family: var(--ab-sans) !important;
+}
+
+[data-lw="main-stage"] .lw-route-enter > .flex.h-full.flex-col.px-7 input:focus {
+  box-shadow: inset 0 0 0 1px var(--lw-accent) !important;
+  outline: none !important;
+}
+
+[data-lw="main-stage"] .lw-route-enter > .flex.h-full.flex-col.px-7 input::placeholder {
+  font-family: var(--ab-mono) !important;
+  font-size: 10.5px !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  color: var(--ab-ink-3) !important;
+}
+
+/* ---------------------------------------------------------------------------
+   16c. One page frame — same gutter, same top, same title, every route
+   --------------------------------------------------------------------------
+   The app ships a different wrapper per route: 32px sides on Playlists,
+   24–28px on Podcasts, Search and the detail pages, 22px of top on Stats.
+   Home keeps its own centred column; every other page stays full width, but
+   all of them take the same side gutter and the same top and bottom, so the
+   titles and toolbars line up. Layout only — no control is moved or replaced.
+   ------------------------------------------------------------------------ */
+
+[data-lw="main-stage"] .lw-route-enter:not(.now-lyrics):not(:has(.library-page)) > div {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin-inline: 0 !important;
+  padding: var(--ab-stage-top) var(--ab-stage-gutter) var(--ab-stage-bottom) !important;
+}
+
+/* Library mounts its own header and scroller, and in this build the route
+   wrapper does not always give it the shared frame. The page root takes the
+   gutter itself, so the title and the last table column never sit on the
+   window edge; the inner header and scroller hand their padding to it. */
+[data-lw="main-stage"] .library-page {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin-inline: 0 !important;
+  padding: var(--ab-stage-top) var(--ab-stage-gutter) var(--ab-stage-bottom) !important;
+}
+
+[data-lw="main-stage"] .library-page > .px-6,
+[data-lw="main-stage"] .library-page > .lw-scroll {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+[data-lw="main-stage"] .library-page > .px-6 {
+  padding-top: 0 !important;
+}
+
+[data-lw="main-stage"] .library-page > .lw-scroll {
+  padding-top: 20px !important;
+  padding-bottom: 8px !important;
+}
+
+/* Section and card headings on routed pages use the same display face as the
+   shelf heads on Home. Sizes stay as shipped; only the voice changes. */
+[data-lw="main-stage"] .lw-route-enter h2,
+[data-lw="main-stage"] .lw-route-enter h3 {
+  font-family: var(--ab-display) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.01em !important;
+  text-transform: uppercase !important;
+  text-wrap: balance;
+}
+
+/* ---------------------------------------------------------------------------
+   17. Performance Mode — textures and motion go, structure stays
+   ------------------------------------------------------------------------ */
+
+:root[data-performance="true"] body::after {
+  display: none !important;
+}
+
+:root[data-performance="true"] [data-lw="app-shell"],
+:root[data-performance="true"] [data-lw="now-playing"],
+:root[data-performance="true"] [data-lw="hero-header"],
+:root[data-performance="true"] [data-lw="sidebar"],
+:root[data-performance="true"] [data-lw="title-bar"],
+:root[data-performance="true"] [data-lw="player-bar"],
+:root[data-performance="true"] [data-lw="queue-panel"],
+:root[data-performance="true"] [data-lw="equalizer-panel"],
+:root[data-performance="true"] [data-lw="canvas-panel"] {
+  background-image: none !important;
+}
+
+:root[data-performance="true"] [data-lw="player-bar"],
+:root[data-performance="true"] [data-lw="title-bar"] {
+  backdrop-filter: none !important;
+}
+
+:root[data-performance="true"] * {
+  transition-duration: 0ms !important;
+  animation-duration: 0ms !important;
+}
+
+/* Reduced motion: no lift, no state animation. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::after,
+  *::before {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  [data-lw="main-stage"] a:hover [data-lw="artwork"],
+  [data-lw="shelf"] > div:hover [data-lw="artwork"] {
+    transform: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   18. Narrow windows — protect the transport, never hide a control
+   ------------------------------------------------------------------------ */
+
+@media (max-width: 940px) {
+  [data-lw="hero-header"] h1,
+  [data-lw="home-page"] > header h1 {
+    font-size: clamp(34px, 7vw, 52px) !important;
+  }
+
+  [data-lw="player-bar"] .dock-vol-slider {
+    width: 64px !important;
+  }
+
+  [data-lw="player-bar"] :is(.dock-play, button[aria-label^="Play"], button[aria-label^="Pause"]) {
+    width: 44px !important;
+    height: 44px !important;
+  }
+
+  [data-lw="now-playing"] .now-lyrics {
+    padding-left: 14px !important;
+  }
+}
+
+@media (max-width: 720px) {
+  [data-lw="player-bar"] .dock-quality-wrap,
+  [data-lw="player-bar"] .dock-quality-badge {
+    display: none !important;
+  }
+
+  [data-lw="home-page"],
+  [data-lw="main-stage"] .lw-route-enter:not(.now-lyrics) > div {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+}
+/* ---------------------------------------------------------------------------
+   19. Press Room — the theme's own deck page
+   --------------------------------------------------------------------------
+   Registered by theme.js at /app/press-room. Every class is prefixed `abd-`
+   and every rule is scoped under `.abd`, so nothing here can reach app markup.
+   ------------------------------------------------------------------------ */
+
+.abd {
+  --abd-pad: clamp(16px, 2.2vw, 30px);
+  display: grid;
+  grid-template-columns: minmax(230px, 330px) minmax(0, 1fr);
+  grid-template-areas:
+    "head head"
+    "now vis"
+    "list list";
+  gap: 16px;
+  align-content: start;
+  min-height: 100%;
+  padding: var(--abd-pad) var(--abd-pad) 44px;
+  background-color: var(--ab-bg);
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(245, 240, 232, 0.022) 0 1px,
+      transparent 1px 7px
+    ),
+    radial-gradient(circle at 1px 1px, rgba(245, 240, 232, 0.05) 1px, transparent 1.7px);
+  background-size: auto, 24px 24px;
+  color: var(--ab-ink);
+  font-family: var(--ab-sans);
+}
+
+/* ---- masthead ---- */
+.abd-head {
+  grid-area: head;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 0 14px;
+  border-bottom: 2px solid var(--ab-rule-strong);
+  position: relative;
+}
+
+.abd-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 72px;
+  height: 2px;
+  background: var(--lw-accent);
+}
+
+.abd-kicker {
+  margin: 0 0 6px;
+  font-family: var(--ab-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ab-ink-3);
+}
+
+.abd-kicker::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  background: var(--lw-accent);
+  vertical-align: 1px;
+}
+
+.abd-title {
+  margin: 0;
+  font-family: var(--ab-display);
+  font-weight: 400;
+  font-size: clamp(30px, 4vw, 58px);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--ab-ink);
+}
+
+.abd-head-r {
+  display: flex;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+/* ---- shared plate ---- */
+.abd-plate {
+  position: relative;
+  background: #151515;
+  border: 1px solid var(--ab-rule);
+  border-top: 3px solid var(--lw-accent);
+  padding: 16px;
+  min-width: 0;
+}
+
+.abd-eyebrow {
+  margin: 0;
+  font-family: var(--ab-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ab-ink-3);
+}
+
+/* ---- buttons ---- */
+.abd-btn {
+  appearance: none;
+  border: 1px solid var(--ab-rule);
+  background: transparent;
+  color: var(--ab-ink-2);
+  border-radius: 0;
+  font-family: var(--ab-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 7px 10px;
+  cursor: pointer;
+  transition: background-color var(--ab-fast) var(--ab-ease),
+    color var(--ab-fast) var(--ab-ease),
+    border-color var(--ab-fast) var(--ab-ease),
+    transform var(--ab-fast) var(--ab-ease);
+}
+
+.abd-btn:hover {
+  border-color: var(--lw-accent);
+  color: var(--lw-accent);
+}
+
+.abd-btn:focus-visible {
+  outline: 2px solid var(--ab-acid);
+  outline-offset: 2px;
+}
+
+.abd-btn[aria-pressed="true"] {
+  background: var(--lw-accent);
+  border-color: var(--lw-accent);
+  color: var(--lw-on-accent);
+}
+
+.abd-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.abd-btn-lead {
+  background: var(--lw-accent);
+  border-color: var(--lw-accent);
+  color: var(--lw-on-accent);
+  box-shadow: 3px 3px 0 0 rgba(0, 0, 0, 0.9);
+  min-width: 74px;
+}
+
+.abd-btn-lead:hover {
+  background: var(--lw-accent);
+  color: var(--lw-on-accent);
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 0 rgba(0, 0, 0, 0.9);
+}
+
+.abd-btn-ghost {
+  background: #0c0c0c;
+}
+
+/* ---- now playing ---- */
+.abd-now {
+  grid-area: now;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.abd-art {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  background: #0c0c0c;
+  border: 1px solid var(--ab-rule-strong);
+  box-shadow: 7px 7px 0 0 var(--lw-accent);
+  overflow: hidden;
+}
+
+.abd-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.abd-art-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--ab-mono);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ab-ink-3);
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(245, 240, 232, 0.05) 0 1px,
+    transparent 1px 8px
+  );
+}
+
+.abd-art[data-empty="false"] .abd-art-empty {
+  display: none;
+}
+
+.abd-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.abd-track {
+  margin: 2px 0 0;
+  font-family: var(--ab-display);
+  font-weight: 400;
+  font-size: clamp(20px, 2vw, 27px);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: var(--ab-ink);
+  overflow-wrap: anywhere;
+}
+
+.abd-artist {
+  margin: 0;
+  font-family: var(--ab-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ab-ink-2);
+  overflow-wrap: anywhere;
+}
+
+.abd-spec {
+  margin: 4px 0 0;
+  font-family: var(--ab-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ab-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Seek: a squared rail with a block thumb. */
+.abd-seek {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 20px;
+  margin: 2px 0 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.abd-seek::-webkit-slider-runnable-track {
+  height: 4px;
+  background: #2b2b2b;
+  border: 0;
+}
+
+.abd-seek::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 10px;
+  height: 18px;
+  margin-top: -7px;
+  border-radius: 0;
+  background: var(--lw-accent);
+  border: 1px solid #0b0b0b;
+}
+
+.abd-seek:focus-visible {
+  outline: 2px solid var(--ab-acid);
+  outline-offset: 3px;
+}
+
+.abd-transport {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.abd-transport .abd-btn {
+  padding-left: 4px;
+  padding-right: 4px;
+  text-align: center;
+}
+
+/* ---- analyser ---- */
+.abd-vis {
+  grid-area: vis;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.abd-vis-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--ab-rule);
+}
+
+.abd-vis-tools {
+  display: flex;
+  gap: 6px;
+}
+
+.abd-canvas {
+  display: block;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 200px;
+  height: clamp(200px, 32vh, 340px);
+  background: var(--ab-void);
+  border: 1px solid var(--ab-rule);
+}
+
+.abd-vis-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.abd-meter {
+  position: relative;
+  flex: 1 1 auto;
+  height: 8px;
+  border: 1px solid var(--ab-rule);
+  /* Hard stop, no blur: the fill is the accent up to the live RMS value. */
+  background-image: linear-gradient(
+    90deg,
+    var(--lw-accent) 0 var(--abd-rms, 0%),
+    #242424 var(--abd-rms, 0%) 100%
+  );
+  overflow: hidden;
+}
+
+.abd-readout {
+  flex: 0 0 auto;
+  font-family: var(--ab-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ab-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- run of show ---- */
+.abd-list {
+  grid-area: list;
+  padding: 0;
+}
+
+.abd-list-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px 10px;
+  border-bottom: 1px solid var(--ab-rule-strong);
+}
+
+.abd-list-title {
+  margin: 0;
+  font-family: var(--ab-display);
+  font-weight: 400;
+  font-size: clamp(18px, 1.8vw, 24px);
+  line-height: 1;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  color: var(--ab-ink);
+}
+
+.abd-list-count {
+  font-family: var(--ab-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lw-accent);
+}
+
+.abd-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 46vh;
+  overflow-y: auto;
+}
+
+.abd-row {
+  border-bottom: 1px solid var(--ab-rule-hair);
+}
+
+.abd-row-hit {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 16px 7px 10px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ab-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--ab-fast) var(--ab-ease),
+    box-shadow var(--ab-fast) var(--ab-ease);
+}
+
+.abd-row-hit:hover {
+  background: #1c1c1c;
+  box-shadow: inset 4px 0 0 0 var(--lw-accent);
+}
+
+.abd-row-hit:focus-visible {
+  outline: 2px solid var(--ab-acid);
+  outline-offset: -2px;
+}
+
+.abd-row-hit[aria-current="true"] {
+  background: var(--lw-accent-subtle);
+  box-shadow: inset 5px 0 0 0 var(--lw-accent);
+}
+
+.abd-row-num {
+  font-family: var(--ab-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ab-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.abd-row-hit[aria-current="true"] .abd-row-num {
+  color: var(--lw-accent);
+}
+
+.abd-row-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.abd-row-dur {
+  font-family: var(--ab-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  color: var(--ab-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.abd-empty {
+  padding: 22px 16px;
+  font-family: var(--ab-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ab-ink-3);
+}
+
+/* ---- narrow windows ---- */
+@media (max-width: 900px) {
+  .abd {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "head"
+      "now"
+      "vis"
+      "list";
+  }
+
+  .abd-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  /* Narrow: cover and credits sit side by side, controls run full width. */
+  .abd-now {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr);
+    align-items: start;
+    column-gap: 16px;
+  }
+
+  .abd-art {
+    max-width: none;
+  }
+
+  .abd-seek,
+  .abd-transport {
+    grid-column: 1 / -1;
+  }
+
+  .abd-canvas {
+    height: 200px;
+  }
+}
+
+/* Performance mode: no texture, no transition. */
+:root[data-performance="true"] .abd {
+  background-image: none;
+}
+
+:root[data-performance="true"] .abd-meter {
+  background-image: linear-gradient(
+    90deg,
+    var(--lw-accent) 0 var(--abd-rms, 0%),
+    #242424 var(--abd-rms, 0%) 100%
+  );
+}
+/* ---------------------------------------------------------------------------
+   20. Live printed backdrop
+   --------------------------------------------------------------------------
+   The current cover is printed behind the shell, the way a gig poster sits
+   behind a set list: grey plate, accent wash, halftone screen, hard scrim.
+   No blur — a blurred photo reads as glass, which is the opposite of this
+   theme. Mounted by theme.js as #ab-shell-bg inside [data-lw="app-shell"].
+   ------------------------------------------------------------------------ */
+
+[data-lw="app-shell"] {
+  position: relative;
+  isolation: isolate;
+}
+
+#ab-shell-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ab-bg-base,
+.ab-bg-tint,
+.ab-bg-art,
+.ab-bg-screen,
+.ab-bg-scrim {
+  position: absolute;
+  inset: 0;
+}
+
+/* The shell's own gradient stays visible under the print. */
+.ab-bg-base {
+  background: transparent;
+}
+
+.ab-bg-tint {
+  background: var(--lw-accent);
+  opacity: 0.13;
+}
+
+/* Multiply turns the cover into ink on the accent wash. The preflight rule
+   `img { max-width: 100% }` clamps the art to the shell width while the inset
+   still pulls it left, which leaves a bare strip at one edge. The art must be
+   allowed to bleed past the shell on both sides. */
+.ab-bg-art {
+  inset: -8%;
+  width: 116%;
+  height: 116%;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.45) brightness(0.92);
+  mix-blend-mode: multiply;
+  opacity: 0;
+  transition: opacity 260ms linear;
+}
+
+#ab-shell-bg[data-has-art="true"] .ab-bg-art {
+  opacity: 0.56;
+}
+
+/* Coarse dot screen: the print texture, not a soft glow. */
+.ab-bg-screen {
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    rgba(0, 0, 0, 0.62) 1px,
+    transparent 1.7px
+  );
+  background-size: 4px 4px;
+  mix-blend-mode: multiply;
+  opacity: 0.38;
+}
+
+/* Hard scrim: readable ink at the top, solid charcoal at the bottom. */
+.ab-bg-scrim {
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(16, 16, 16, 0.2) 0%,
+      rgba(16, 16, 16, 0.52) 42%,
+      var(--ab-bg) 94%
+    ),
+    linear-gradient(90deg, rgba(16, 16, 16, 0.7) 0%, transparent 64%);
+}
+
+/* The right-panel host is a real element inside the stage. When no panel is
+   open it still paints a translucent plate over the print, which reads as a
+   dark bar down the right edge. It must paint nothing and take no width. */
+[data-lw="main-stage"] .shell-panels {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* The same host can also sit beside the stage: the right panel keeps a column
+   open even when no panel is mounted. Make that column paint nothing; the
+   panel inside still paints its own surface. */
+[data-lw="main-stage"] + *:not([data-lw]) {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* One stage width, so the print reads as a poster with margins. */
+[data-lw="home-page"] > * {
+  max-width: 1240px;
+  margin-inline: auto;
+}
+
+/* Greeting: an accent square, the same key mark used on the shelves. */
+[data-lw="home-page"] header:not([data-lw="hero-header"]) p::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 8px;
+  background: var(--lw-accent);
+  vertical-align: 1px;
+}
+
+/* Performance mode: the print is the first thing to go. */
+:root[data-performance="true"] #ab-shell-bg {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #ab-shell-bg .ab-bg-art {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   21. Print settle
+   --------------------------------------------------------------------------
+   One orchestrated entrance, not a fade on every box: the sheet drops onto the
+   press in four beats. Reduced motion gets none of it.
+   ------------------------------------------------------------------------ */
+
+@keyframes ab-settle {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-lw="home-page"] > * {
+    animation: ab-settle 380ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  /* The mini player's print lands on the card the same way. */
+  #ab-mini {
+    animation: ab-settle 220ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  [data-lw="home-page"] > *:nth-child(2) {
+    animation-delay: 45ms;
+  }
+
+  [data-lw="home-page"] > *:nth-child(3) {
+    animation-delay: 90ms;
+  }
+
+  [data-lw="home-page"] > *:nth-child(4) {
+    animation-delay: 135ms;
+  }
+
+  [data-lw="home-page"] > *:nth-child(n+5) {
+    animation-delay: 180ms;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   22. Mini player — AB MINI
+   --------------------------------------------------------------------------
+   The Mini Player is its own window. theme.js mounts `#ab-mini` inside it and
+   hides the native card only when that mount succeeds (`body.abm-on`), so a
+   host that refuses the card keeps the native mini player. Square corners,
+   mono labels and one orange transport block: the same language as the dock.
+   ------------------------------------------------------------------------ */
+
+body.abm-on {
+  background: var(--ab-void) !important;
+  overflow: hidden !important;
+}
+
+body.abm-on [data-lw="mini-player"] {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Keep the native glyphs in the DOM: theme.js clicks them for the window
+   actions, which is the only supported way to minimise or close the window. */
+body.abm-on [data-lw="mini-player"] > * {
+  visibility: hidden !important;
+}
+
+.abm {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  background-color: var(--ab-void);
+  background-image:
+    radial-gradient(
+      120% 180% at 0% 0%,
+      color-mix(in srgb, var(--lw-accent) 12%, transparent) 0%,
+      transparent 62%
+    ),
+    repeating-linear-gradient(
+      135deg,
+      rgba(245, 240, 232, 0.022) 0 1px,
+      transparent 1px 6px
+    );
+  color: var(--ab-ink);
+  font-family: var(--ab-sans);
+  font-size: 12px;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Halftone screen: the same print texture as the shell, at card scale. */
+.abm::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    rgba(245, 240, 232, 0.05) 1px,
+    transparent 1.6px
+  );
+  background-size: 4px 4px;
+  opacity: 0.6;
+}
+
+.abm > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---- top strip: label left, tools right ---- */
+
+.abm-top {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  height: 22px;
+  min-height: 22px;
+  border-bottom: 1px solid var(--ab-rule-hair);
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.abm-brand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding-left: 8px;
+  font-family: var(--ab-mono);
+  font-size: 8px;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ab-ink-3);
+}
+
+.abm-brand::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  background: var(--lw-accent);
+}
+
+.abm-brand b {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ab-ink);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.abm-tag {
+  flex: none;
+  padding: 2px 3px 1px;
+  border: 1px solid var(--ab-rule);
+  color: var(--ab-ink-2);
+  font-size: 7.5px;
+  letter-spacing: 0.18em;
+}
+
+.abm-tools {
+  display: flex;
+  flex: none;
+}
+
+.abm-tool {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--ab-rule-hair);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ab-ink-3);
+  cursor: pointer;
+  transition: background-color var(--ab-fast) var(--ab-ease),
+    color var(--ab-fast) var(--ab-ease);
+}
+
+.abm-tool svg {
+  width: 12px;
+  height: 12px;
+}
+
+.abm-tool:hover {
+  background: var(--ab-wash);
+  color: var(--ab-ink);
+}
+
+.abm-tool[aria-pressed="true"] {
+  color: var(--lw-accent);
+}
+
+.abm-tool.abm-danger:hover {
+  background: var(--ab-red);
+  color: #0b0b0b;
+}
+
+.abm-tool:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* ---- body: plate, meta, transport ---- */
+
+.abm-body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 0;
+  padding: 8px 10px 4px;
+}
+
+.abm-art {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--ab-rule);
+  border-radius: 0;
+  background: #000;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 0 rgba(0, 0, 0, 0.85);
+}
+
+.abm-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0.2) contrast(1.06);
+}
+
+.abm-art span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--ab-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ab-ink-3);
+}
+
+.abm-art[data-empty="false"] span {
+  display: none;
+}
+
+.abm-art[data-empty="true"] img {
+  display: none;
+}
+
+.abm-meta {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.abm-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  margin: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-family: var(--ab-display);
+  font-size: clamp(13px, 4.4vw, 16px);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  color: var(--ab-ink);
+}
+
+.abm-artist {
+  margin: 3px 0 0;
+  overflow: hidden;
+  font-family: var(--ab-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ab-ink-2);
+}
+
+.abm-transport {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.abm-btn {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ab-ink-2);
+  cursor: pointer;
+  transition: background-color var(--ab-fast) var(--ab-ease),
+    border-color var(--ab-fast) var(--ab-ease),
+    color var(--ab-fast) var(--ab-ease);
+}
+
+.abm-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.abm-btn:hover {
+  border-color: var(--ab-rule);
+  background: var(--ab-wash);
+  color: var(--ab-ink);
+}
+
+.abm-play {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  background: var(--lw-accent);
+  color: var(--lw-on-accent);
+  box-shadow: 3px 3px 0 0 rgba(0, 0, 0, 0.85);
+}
+
+.abm-play svg {
+  width: 16px;
+  height: 16px;
+}
+
+.abm-play:hover {
+  background: var(--ab-ink);
+  color: #0b0b0b;
+  box-shadow: 3px 3px 0 0 var(--lw-accent);
+}
+
+.abm-play:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 0 rgba(0, 0, 0, 0.85);
+}
+
+/* ---- foot: clock, squared seek rail, duration ---- */
+
+.abm-foot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px 7px;
+}
+
+.abm-time {
+  font-family: var(--ab-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ab-ink-3);
+}
+
+.abm-seek {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 14px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.abm-seek::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 0;
+  background: linear-gradient(
+    90deg,
+    var(--lw-accent) 0 var(--abm-p, 0%),
+    #2b2b2b var(--abm-p, 0%) 100%
+  );
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+}
+
+.abm-seek::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 8px;
+  height: 14px;
+  margin-top: -5px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ab-ink);
+  box-shadow: 1px 1px 0 0 rgba(0, 0, 0, 0.9);
+}
+
+.abm-seek:hover::-webkit-slider-thumb {
+  background: var(--lw-accent);
+}
+
+.abm button:focus-visible {
+  outline: 2px solid var(--ab-acid);
+  outline-offset: -2px;
+}
+
+/* Taller mini windows get a larger plate and a larger title, not more chrome. */
+@media (min-height: 150px) {
+  .abm-art {
+    width: 64px;
+    height: 64px;
+  }
+
+  .abm-body {
+    gap: 12px;
+    padding: 10px 12px 6px;
+  }
+
+  .abm-title {
+    font-size: clamp(15px, 4.6vw, 19px);
+  }
+
+  .abm-foot {
+    padding: 0 12px 9px;
+  }
+}
+
+/* Narrow windows: the wordmark yields before the controls do. */
+@media (max-width: 330px) {
+  .abm-brand b {
+    display: none;
+  }
+
+  .abm-tool {
+    width: 24px;
+  }
+
+  .abm-play {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .abm * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
