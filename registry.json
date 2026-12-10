@@ -3,7 +3,7 @@
   "plugins": [
     {
       "id": "firebird-legacy-ember",
-      "name": "Firebird Legacy · Ember",
+      "name": "Firebird Legacy \u00b7 Ember",
       "type": "theme",
       "source": "external",
       "version": "0.2.1",
@@ -759,7 +759,7 @@
       "path": "snippets/hyperstats",
       "entry": "snippet.css"
     },
-        {
+    {
       "id": "better-ui-lw",
       "name": "Better UI",
       "type": "theme",
@@ -795,22 +795,38 @@
         {
           "id": "noir",
           "name": "Noir",
-          "swatch": ["#000000", "#0d0d0f", "#ffffff"]
+          "swatch": [
+            "#000000",
+            "#0d0d0f",
+            "#ffffff"
+          ]
         },
         {
           "id": "liquid",
           "name": "Liquid Glass",
-          "swatch": ["#060608", "#16161b", "#f5f5f7"]
+          "swatch": [
+            "#060608",
+            "#16161b",
+            "#f5f5f7"
+          ]
         },
         {
           "id": "spotify",
           "name": "Spotify Studio",
-          "swatch": ["#000000", "#121212", "#1ED760"]
+          "swatch": [
+            "#000000",
+            "#121212",
+            "#1ED760"
+          ]
         },
         {
           "id": "obsidian",
           "name": "OLED Pure",
-          "swatch": ["#000000", "#08080a", "#ffffff"]
+          "swatch": [
+            "#000000",
+            "#08080a",
+            "#ffffff"
+          ]
         }
       ],
       "updatedAt": "2026-12-04",
@@ -855,7 +871,6 @@
       "featured": false,
       "staffPick": false,
       "stars": 0,
-      "source": "official",
       "path": "themes/tahoe-liquid-glass",
       "entry": "theme.css",
       "script": "theme.js",
@@ -920,7 +935,7 @@
       "author": {
         "name": "Aarnav L.",
         "github": "Aarnav-Tech"
-    },
+      },
       "description": "Android-style Material 3 Expressive theme: a compact floating player with scalloped spinning artwork, live visualizer background, adaptive colour and a + menu for the extra controls. Dark, light and dynamic variants.",
       "tags": [
         "material",
@@ -929,7 +944,7 @@
         "light",
         "google",
         "custom-ui"
-     ],
+      ],
       "previews": [
         "previews/1.png"
       ],
@@ -937,13 +952,45 @@
         "#141218",
         "#211F26",
         "#D0BCFF"
-    ],
+      ],
       "variants": [
-        { "id": "dark", "name": "Dark", "swatch": ["#141218", "#211F26", "#D0BCFF"] },
-        { "id": "light", "name": "Light", "swatch": ["#FEF7FF", "#F3EDF7", "#6750A4"] },
-        { "id": "dynamic-dark", "name": "Dynamic Dark", "swatch": ["#101514", "#1D2523", "#7FD6C8"] },
-        { "id": "dynamic-light", "name": "Dynamic Light", "swatch": ["#F6FAF8", "#E9F0EE", "#1F7A6E"] }
-    ],
+        {
+          "id": "dark",
+          "name": "Dark",
+          "swatch": [
+            "#141218",
+            "#211F26",
+            "#D0BCFF"
+          ]
+        },
+        {
+          "id": "light",
+          "name": "Light",
+          "swatch": [
+            "#FEF7FF",
+            "#F3EDF7",
+            "#6750A4"
+          ]
+        },
+        {
+          "id": "dynamic-dark",
+          "name": "Dynamic Dark",
+          "swatch": [
+            "#101514",
+            "#1D2523",
+            "#7FD6C8"
+          ]
+        },
+        {
+          "id": "dynamic-light",
+          "name": "Dynamic Light",
+          "swatch": [
+            "#F6FAF8",
+            "#E9F0EE",
+            "#1F7A6E"
+          ]
+        }
+      ],
       "updatedAt": "2026-12-09",
       "repo": "Aarnav-Tech/lastwave-material-3",
       "commit": "fc511adf7b18d6359678798aa9416eefc2fa3f5e",
@@ -1023,20 +1070,18 @@
       "path": "themes/dusk",
       "entry": "theme.css",
       "script": "theme.js"
-    }
-  ]
- },
- {
-   "id": "capstan-theme",
-   "name": "Capstan",
-   "type": "theme",
-   "source": "external",
-   "version": "4.1.3",
-   "apiVersion": 1,
-   "minAppVersion": "3.0.0",
-   "author": {
-   "name": "Pol Daniel Bordoy",
-   "github": "bordoypoldaniel-max"
+    },
+    {
+      "id": "capstan-theme",
+      "name": "Capstan",
+      "type": "theme",
+      "source": "external",
+      "version": "4.1.3",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "Pol Daniel Bordoy",
+        "github": "bordoypoldaniel-max"
       },
       "description": "A direct-drive turntable studio rebuilt from the ground up. Abyssal cypress hardware meets a mineral celadon listening chamber across a diagonal seam: an articulated vinyl platter with tonearm, synced lyrics on the deck, a 3D queue vortex you can spin, and a machined transport dock with a rotary volume encoder. Celadon and Nocturne variants.",
       "tags": [
