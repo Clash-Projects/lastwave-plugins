@@ -1,0 +1,36 @@
+{
+  "id": "apple-liquid-glass",
+  "name": "Apple Liquid Glass",
+  "type": "theme",
+  "version": "1.2.1",
+  "apiVersion": 1,
+  "minAppVersion": "3.0.0",
+  "author": {
+    "name": "anburaven13",
+    "github": "anburaven13"
+  },
+  "description": "True smoked Apple Liquid Glass across the whole app: floating capsule Player Bar, floating blurred Title Bar + Search pill, frosted Sidebar pills, Popovers, Command Palette, Queue, and EQ.",
+  "tags": ["liquid-glass", "apple", "ios", "tahoe", "glass", "translucent", "dark"],
+  "previews": [],
+  "swatch": ["#0c0c10", "#18181f", "#fa2d48", "#ffffff"],
+  "variants": [
+    {
+      "id": "regular",
+      "name": "Regular",
+      "swatch": ["#0c0c10", "#18181f", "#fa2d48"]
+    },
+    {
+      "id": "clear",
+      "name": "Clear",
+      "swatch": ["#08080c", "#14141b", "#64d2ff"]
+    },
+    {
+      "id": "light",
+      "name": "Light",
+      "swatch": ["#eceef4", "#ffffff", "#fa2d48"]
+    }
+  ],
+  "updatedAt": "2026-12-11",
+  "entry": "theme.css",
+  "script": "theme.js"
+}
