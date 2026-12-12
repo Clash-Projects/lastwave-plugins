@@ -1251,6 +1251,79 @@
           ]
         }
       ]
+    },
+    {
+      "id": "nothing-glyph-os",
+      "name": "Nothing OS // Glyph",
+      "type": "theme",
+      "source": "external",
+      "version": "1.3.0",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "pinakiroy695-boop",
+        "github": "pinakiroy695-boop"
+      },
+      "description": "A Nothing OS style for LastWave. Dot-matrix headings, a Glyph circuit wallpaper, a floating rail, and a player bar with ring progress, icon switches, and a live FFT grid. A matching Glyph mini player fills the mini player window, and a Glyph OS deck waits at /app/glyph-os. Carbon, Paper, and Ash looks keep album art in its own colours.",
+      "tags": [
+        "nothing",
+        "nothing-os",
+        "glyph",
+        "dot-matrix",
+        "monochrome",
+        "minimal",
+        "visualizer",
+        "custom-ui",
+        "icon-pack"
+      ],
+      "previews": [
+        "previews/home.png",
+        "previews/now-playing.png",
+        "previews/stats.png",
+        "previews/deck.png"
+      ],
+      "swatch": [
+        "#050505",
+        "#151515",
+        "#E52B35",
+        "#F4F4F4"
+      ],
+      "updatedAt": "2026-12-12",
+      "featured": false,
+      "staffPick": false,
+      "stars": 0,
+      "repo": "pinakiroy695-boop/nothing-glyph-os",
+      "commit": "5a0aaa94ad166392da13350623d8b2737ff12b4e",
+      "subpath": "",
+      "variants": [
+        {
+          "id": "carbon",
+          "name": "Carbon (Dark)",
+          "swatch": [
+            "#050505",
+            "#151515",
+            "#E52B35"
+          ]
+        },
+        {
+          "id": "light",
+          "name": "Paper (Light)",
+          "swatch": [
+            "#F2F2F0",
+            "#FFFFFF",
+            "#E52B35"
+          ]
+        },
+        {
+          "id": "ash",
+          "name": "Ash (Monochrome)",
+          "swatch": [
+            "#050505",
+            "#252525",
+            "#F4F4F4"
+          ]
+        }
+      ]
     }
   ]
 }
