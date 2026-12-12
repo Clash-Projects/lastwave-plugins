@@ -1257,14 +1257,14 @@
       "name": "Nothing OS // Glyph",
       "type": "theme",
       "source": "external",
-      "version": "1.2.3",
+      "version": "1.2.4",
       "apiVersion": 1,
       "minAppVersion": "3.0.0",
       "author": {
         "name": "pinakiroy695-boop",
         "github": "pinakiroy695-boop"
       },
-      "description": "A complete Nothing OS desktop music operating system for LastWave: embedded circular dot-matrix typography, architectural Glyph schematic wallpaper, floating modular OS rail, custom Glyph Console player bar with circular ring progress and live dot-matrix FFT matrix, dedicated Glyph OS Deck (/app/glyph-os), and monochrome graphite hardware surfaces with restrained #E52B35 signals.",
+      "description": "A Nothing OS style for LastWave. Dot-matrix headings, a Glyph circuit wallpaper, a floating rail, and a player bar with ring progress and a live FFT grid. There is also a Glyph OS deck at /app/glyph-os. Carbon, Paper, and Ash looks keep album art in its own colours.",
       "tags": [
         "nothing",
         "nothing-os",
@@ -1292,7 +1292,7 @@
       "staffPick": false,
       "stars": 0,
       "repo": "pinakiroy695-boop/nothing-glyph-os",
-      "commit": "27f7537dc7c34ad88dcc6ea0bfb29c03ac141dd3",
+      "commit": "9aa32d58eda56dc50f537dbf1fe941a76b4960e0",
       "subpath": "",
       "variants": [
         {
