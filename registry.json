@@ -1257,14 +1257,14 @@
       "name": "Nothing OS // Glyph",
       "type": "theme",
       "source": "external",
-      "version": "1.2.4",
+      "version": "1.3.0",
       "apiVersion": 1,
       "minAppVersion": "3.0.0",
       "author": {
         "name": "pinakiroy695-boop",
         "github": "pinakiroy695-boop"
       },
-      "description": "A Nothing OS style for LastWave. Dot-matrix headings, a Glyph circuit wallpaper, a floating rail, and a player bar with ring progress and a live FFT grid. There is also a Glyph OS deck at /app/glyph-os. Carbon, Paper, and Ash looks keep album art in its own colours.",
+      "description": "A Nothing OS style for LastWave. Dot-matrix headings, a Glyph circuit wallpaper, a floating rail, and a player bar with ring progress, icon switches, and a live FFT grid. A matching Glyph mini player fills the mini player window, and a Glyph OS deck waits at /app/glyph-os. Carbon, Paper, and Ash looks keep album art in its own colours.",
       "tags": [
         "nothing",
         "nothing-os",
@@ -1279,7 +1279,8 @@
       "previews": [
         "previews/home.png",
         "previews/now-playing.png",
-        "previews/stats.png"
+        "previews/stats.png",
+        "previews/deck.png"
       ],
       "swatch": [
         "#050505",
@@ -1292,7 +1293,7 @@
       "staffPick": false,
       "stars": 0,
       "repo": "pinakiroy695-boop/nothing-glyph-os",
-      "commit": "9aa32d58eda56dc50f537dbf1fe941a76b4960e0",
+      "commit": "f97acb01e7a4928330bc949dc80afa0e09f179f1",
       "subpath": "",
       "variants": [
         {
