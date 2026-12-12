@@ -1251,6 +1251,78 @@
           ]
         }
       ]
+    },
+    {
+      "id": "nothing-glyph-os",
+      "name": "Nothing OS // Glyph",
+      "type": "theme",
+      "source": "external",
+      "version": "1.2.1",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "pinakiroy695-boop",
+        "github": "pinakiroy695-boop"
+      },
+      "description": "A complete Nothing OS desktop music operating system for LastWave: embedded circular dot-matrix typography, architectural Glyph schematic wallpaper, floating modular OS rail, custom Glyph Console player bar with circular ring progress and live dot-matrix FFT matrix, dedicated Glyph OS Deck (/app/glyph-os), and monochrome graphite hardware surfaces with restrained #E52B35 signals.",
+      "tags": [
+        "nothing",
+        "nothing-os",
+        "glyph",
+        "dot-matrix",
+        "monochrome",
+        "minimal",
+        "visualizer",
+        "custom-ui",
+        "icon-pack"
+      ],
+      "previews": [
+        "previews/home.jpg",
+        "previews/now-playing.jpg",
+        "previews/stats.jpg"
+      ],
+      "swatch": [
+        "#050505",
+        "#151515",
+        "#E52B35",
+        "#F4F4F4"
+      ],
+      "updatedAt": "2026-12-12",
+      "featured": false,
+      "staffPick": false,
+      "stars": 0,
+      "repo": "pinakiroy695-boop/nothing-glyph-os",
+      "commit": "e3459b3846e24ce23458b001d0b33467e683375f",
+      "subpath": "",
+      "variants": [
+        {
+          "id": "carbon",
+          "name": "Carbon (Dark)",
+          "swatch": [
+            "#050505",
+            "#151515",
+            "#E52B35"
+          ]
+        },
+        {
+          "id": "light",
+          "name": "Paper (Light)",
+          "swatch": [
+            "#F2F2F0",
+            "#FFFFFF",
+            "#E52B35"
+          ]
+        },
+        {
+          "id": "ash",
+          "name": "Ash (Monochrome)",
+          "swatch": [
+            "#050505",
+            "#252525",
+            "#F4F4F4"
+          ]
+        }
+      ]
     }
   ]
 }
