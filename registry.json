@@ -1257,7 +1257,7 @@
       "name": "Nothing OS // Glyph",
       "type": "theme",
       "source": "external",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "apiVersion": 1,
       "minAppVersion": "3.0.0",
       "author": {
@@ -1292,7 +1292,7 @@
       "staffPick": false,
       "stars": 0,
       "repo": "pinakiroy695-boop/nothing-glyph-os",
-      "commit": "e3459b3846e24ce23458b001d0b33467e683375f",
+      "commit": "582f97e570d3784e54b3d27c0f8ba50a22b83a8d",
       "subpath": "",
       "variants": [
         {
