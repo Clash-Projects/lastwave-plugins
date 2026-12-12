@@ -1257,7 +1257,7 @@
       "name": "Nothing OS // Glyph",
       "type": "theme",
       "source": "external",
-      "version": "1.2.2",
+      "version": "1.2.3",
       "apiVersion": 1,
       "minAppVersion": "3.0.0",
       "author": {
@@ -1277,9 +1277,9 @@
         "icon-pack"
       ],
       "previews": [
-        "previews/home.jpg",
-        "previews/now-playing.jpg",
-        "previews/stats.jpg"
+        "previews/home.png",
+        "previews/now-playing.png",
+        "previews/stats.png"
       ],
       "swatch": [
         "#050505",
@@ -1292,7 +1292,7 @@
       "staffPick": false,
       "stars": 0,
       "repo": "pinakiroy695-boop/nothing-glyph-os",
-      "commit": "582f97e570d3784e54b3d27c0f8ba50a22b83a8d",
+      "commit": "27f7537dc7c34ad88dcc6ea0bfb29c03ac141dd3",
       "subpath": "",
       "variants": [
         {
