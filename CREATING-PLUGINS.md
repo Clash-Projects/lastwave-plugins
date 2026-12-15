@@ -361,7 +361,13 @@ A track looks like this (the fields you'll actually use):
 
 **`LastWave.nav`**: `navigate(path)`, `back()`, `getPath()`. Useful paths: `/home`, `/search`, `/library`, `/now-playing`, `/stats`, `/settings`, and your own `/app/...` routes.
 
-**`LastWave.window`**: `toggleRail()`, `toggleMiniPlayer()`, `toggleRightPanel('queue' | 'eq' | 'output')`, `getRightPanel()`. Passing `'lyrics'` opens Now Playing instead.
+**`LastWave.window`**: `toggleRail()`, `toggleMiniPlayer()`, `toggleRightPanel('queue' | 'eq' | 'output')`, `getRightPanel()`, `isMiniPlayer()`, `getMiniPlayerStyle()`, `isMiniPlayerThemed()`. Passing `'lyrics'` opens Now Playing instead.
+
+**Styling the mini player.** Users choose in Settings → Appearance → Mini player whether the active theme may restyle the mini player (off by default). When it's off, the app switches your `theme.css` off while the mini player is showing and draws its own mini player above anything your script added. When it's on, everything applies:
+
+- CSS: target `[data-lw="mini-player"]`, and a single layout with `[data-lw="mini-player"][data-mini-style="ambient"]` (`classic`, `compact`, `card`, `ambient`, `lyrics`). `:root[data-lw-mini-themed="true"]` is set whenever theming is allowed.
+- Script: check `LastWave.window.isMiniPlayer()` and `LastWave.window.isMiniPlayerThemed()` before drawing your own mini player UI, and don't draw it when theming isn't allowed, since the user won't see it.
+- Keep it readable at the mini window's size (it can be under 100 px tall): don't shrink fonts, hit targets or padding below the app's own.
 
 **`LastWave.storage(pluginId)`** gives you a small key-value store that survives restarts:
 
