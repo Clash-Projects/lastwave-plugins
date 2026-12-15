@@ -519,7 +519,7 @@
         "glow",
         "karaoke"
       ],
-      "previews": [],
+      "previews": ["preview.jpg"],
       "swatch": [
         "#0b0614",
         "#1a0f2a",
