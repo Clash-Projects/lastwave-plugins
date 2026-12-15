@@ -11,7 +11,7 @@
   },
   "description": "Turns Now Playing cover art into a spinning grooved record with a sheen and spindle hole.",
   "tags": ["vinyl", "now-playing", "animated", "artwork"],
-  "previews": [],
+  "previews": ["preview.jpg"],
   "swatch": ["#111111", "#222222", "#e5e5e5"],
   "updatedAt": "2026-11-29",
   "entry": "snippet.css"
