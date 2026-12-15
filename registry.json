@@ -77,10 +77,10 @@
     {
       "id": "gta-vi-vice-dusk",
       "name": "GTA VI \u2014 Vice Dusk",
-      "type": "theme",
-      "version": "1.0.1",
+      "type": "palette",
+      "version": "1.1.0",
       "apiVersion": 1,
-      "minAppVersion": "2.6.0",
+      "minAppVersion": "3.0.0",
       "author": {
         "name": "Clash Projects Community",
         "github": "Clash-Projects"
@@ -106,7 +106,7 @@
       "staffPick": true,
       "stars": 0,
       "source": "official",
-      "path": "themes/gta-vi-vice-dusk",
+      "path": "palettes/gta-vi-vice-dusk",
       "entry": "theme.css"
     },
     {
