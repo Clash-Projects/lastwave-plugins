@@ -11,7 +11,7 @@
   },
   "description": "A flowing aurora progress bar (accent, violet, cyan, green) with a glowing playhead.",
   "tags": ["seekbar", "aurora", "gradient", "animated"],
-  "previews": [],
+  "previews": ["preview.jpg"],
   "swatch": ["#0d1020", "#1a2040", "#3ee6ff"],
   "updatedAt": "2026-11-29",
   "entry": "snippet.css"

@@ -551,7 +551,7 @@
         "gradient",
         "animated"
       ],
-      "previews": [],
+      "previews": ["preview.jpg"],
       "swatch": [
         "#0d1020",
         "#1a2040",
