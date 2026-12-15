@@ -624,7 +624,7 @@
         "custom-ui",
         "icon-pack"
       ],
-      "previews": [],
+      "previews": ["@official/previews/better-ui-lw.jpg"],
       "swatch": [
         "#000000",
         "#0d0d0f",

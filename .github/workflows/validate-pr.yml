@@ -8,6 +8,7 @@ on:
       - 'themes/**'
       - 'snippets/**'
       - 'widgets/**'
+      - 'previews/**'
       - '.github/workflows/validate-pr.yml'
   push:
     branches: [main]
@@ -58,6 +59,11 @@ jobs:
               # Previews are optional: without any, the Store card shows the plugin's colour swatch.
               assert isinstance(previews, list) and len(previews) <= 10, f"previews must contain at most 10 items for {pid}"
               assert updated_at and date_re.match(updated_at), f"Invalid updatedAt ISO date for {pid}"
+              # "@official/<path>" previews are hosted in this repo (for external plugins without their own).
+              for prev in previews:
+                  if isinstance(prev, str) and prev.startswith("@official/"):
+                      hosted = (root / prev[len("@official/"):]).resolve()
+                      assert root.resolve() in hosted.parents and hosted.is_file(), f"Missing hosted preview {prev} for {pid}"
               if "featured" in item:
                   assert isinstance(item["featured"], bool), f"featured must be a boolean for {pid}"
               if "staffPick" in item:
