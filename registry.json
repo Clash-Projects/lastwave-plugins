@@ -1404,6 +1404,55 @@
           ]
         }
       ]
+    },
+    {
+      "id": "one-piece-gear5-liberation",
+      "name": "One Piece — Gear 5 Liberation",
+      "type": "theme",
+      "source": "external",
+      "version": "7.0.0",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "Loki",
+        "github": "lokeshmypc2004"
+      },
+      "description": "Sun God Edition: portrait Card Deck with Up-next pill, Artwork Ambience, floating dock, Periwinkle skin, embedded typography, My Looks, Automation, Listening Insights, Accessibility tools, and a 17-tab Straw Hat Studio.",
+      "tags": [
+        "one-piece",
+        "gear-5",
+        "nika",
+        "dark",
+        "glass",
+        "music-player",
+        "lyrics",
+        "visualizer",
+        "custom-background",
+        "automation",
+        "accessibility",
+        "periwinkle",
+        "straw-hat-studio"
+      ],
+      "previews": [
+        "previews/1.png",
+        "previews/2.png",
+        "previews/3.png",
+        "previews/4.png",
+        "previews/5.png"
+      ],
+      "swatch": [
+        "#090D15",
+        "#192233",
+        "#9D91EC",
+        "#E5C991"
+      ],
+      "updatedAt": "2026-12-15",
+      "featured": false,
+      "staffPick": false,
+      "stars": 0,
+      "repo": "lokeshmypc2004/straw-hat-liberation-theme-lastwave",
+      "commit": "0e04ee03b11a49302efe14b3094b59e9197319b6",
+      "subpath": ""
     }
   ]
 }
