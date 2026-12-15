@@ -11,7 +11,7 @@
   },
   "description": "Leonida sunset gradient blending midnight violet, magenta plum, and warm Vice City coral glow.",
   "tags": ["gta-vi", "vice-city", "gradient", "neon", "dark", "purple"],
-  "previews": [],
+  "previews": ["preview.jpg"],
   "swatch": ["#120721", "#441450", "#ff4fa3", "#ff7a59"],
   "updatedAt": "2026-11-27",
   "entry": "theme.css"
