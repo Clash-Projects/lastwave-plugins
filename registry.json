@@ -249,7 +249,7 @@
         "colorful",
         "accessible"
       ],
-      "previews": [],
+      "previews": ["preview.jpg"],
       "swatch": [
         "#0f1018",
         "#1c1e2b",

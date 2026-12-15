@@ -11,7 +11,7 @@
   },
   "description": "The transgender flag across the whole app: blue, pink and white stripes on the title bar, sidebar, player bar, seek bar, headings, icons, lyrics, rows and buttons, with every text colour passing WCAG AA contrast.",
   "tags": ["pride", "trans", "transgender", "lgbtq", "dark", "colorful", "accessible"],
-  "previews": [],
+  "previews": ["preview.jpg"],
   "swatch": ["#0f1018", "#1c1e2b", "#5bcefa", "#f5a9b8"],
   "updatedAt": "2026-11-29",
   "entry": "theme.css"
