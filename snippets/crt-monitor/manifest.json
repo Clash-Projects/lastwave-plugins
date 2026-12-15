@@ -11,7 +11,7 @@
   },
   "description": "Scanlines, curved-glass vignette, RGB phosphor mask and a slow rolling refresh bar over the whole app.",
   "tags": ["retro", "crt", "overlay", "scanlines"],
-  "previews": [],
+  "previews": ["preview.jpg"],
   "swatch": ["#0a0a0a", "#1a1a1a", "#39ff7a"],
   "updatedAt": "2026-11-29",
   "entry": "snippet.css"

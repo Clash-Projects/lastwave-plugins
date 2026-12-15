@@ -455,7 +455,7 @@
         "overlay",
         "scanlines"
       ],
-      "previews": [],
+      "previews": ["preview.jpg"],
       "swatch": [
         "#0a0a0a",
         "#1a1a1a",
