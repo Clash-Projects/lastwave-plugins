@@ -11,7 +11,7 @@
   },
   "description": "True smoked Apple Liquid Glass across the whole app: floating capsule Player Bar, floating blurred Title Bar + Search pill, frosted Sidebar pills, Popovers, Command Palette, Queue, and EQ.",
   "tags": ["liquid-glass", "apple", "ios", "tahoe", "glass", "translucent", "dark"],
-  "previews": [],
+  "previews": ["preview.jpg"],
   "swatch": ["#0c0c10", "#18181f", "#fa2d48", "#ffffff"],
   "variants": [
     {

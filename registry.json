@@ -1288,7 +1288,7 @@
         "translucent",
         "dark"
       ],
-      "previews": [],
+      "previews": ["preview.jpg"],
       "swatch": [
         "#0c0c10",
         "#18181f",
