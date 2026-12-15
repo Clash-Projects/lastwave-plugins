@@ -196,10 +196,10 @@
     {
       "id": "lgbtq-pride",
       "name": "LGBTQ+ Theme",
-      "type": "theme",
-      "version": "2.0.0",
+      "type": "palette",
+      "version": "2.1.0",
       "apiVersion": 1,
-      "minAppVersion": "2.6.0",
+      "minAppVersion": "3.0.0",
       "author": {
         "name": "Clash Projects Community",
         "github": "Clash-Projects"
@@ -225,16 +225,16 @@
       "staffPick": false,
       "stars": 0,
       "source": "official",
-      "path": "themes/lgbtq-pride",
+      "path": "palettes/lgbtq-pride",
       "entry": "theme.css"
     },
     {
       "id": "trans-pride",
       "name": "Trans Pride Theme",
-      "type": "theme",
-      "version": "1.0.0",
+      "type": "palette",
+      "version": "1.1.0",
       "apiVersion": 1,
-      "minAppVersion": "2.6.0",
+      "minAppVersion": "3.0.0",
       "author": {
         "name": "Clash Projects Community",
         "github": "Clash-Projects"
@@ -261,7 +261,7 @@
       "staffPick": false,
       "stars": 0,
       "source": "official",
-      "path": "themes/trans-pride",
+      "path": "palettes/trans-pride",
       "entry": "theme.css"
     },
     {
