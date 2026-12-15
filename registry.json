@@ -566,38 +566,6 @@
       "entry": "snippet.css"
     },
     {
-      "id": "tilt-cards",
-      "name": "3D Tilt Cards",
-      "type": "snippet",
-      "version": "1.0.0",
-      "apiVersion": 1,
-      "minAppVersion": "2.6.0",
-      "author": {
-        "name": "Clash Projects Community",
-        "github": "Clash-Projects"
-      },
-      "description": "Album and playlist covers lift and tilt toward you on hover with a glossy light sweep.",
-      "tags": [
-        "3d",
-        "hover",
-        "cards",
-        "motion"
-      ],
-      "previews": [],
-      "swatch": [
-        "#121212",
-        "#232323",
-        "#ffffff"
-      ],
-      "updatedAt": "2026-11-29",
-      "featured": false,
-      "staffPick": false,
-      "stars": 0,
-      "source": "official",
-      "path": "snippets/tilt-cards",
-      "entry": "snippet.css"
-    },
-    {
       "id": "hyperstats",
       "name": "Hyperstats",
       "type": "snippet",
