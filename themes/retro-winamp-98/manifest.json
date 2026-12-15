@@ -11,7 +11,7 @@
   },
   "description": "Win98 chrome with 5 colour variants (pick one in the Store), a working player bar and Retro Deck (spectrum/scope/VU, full playlist), an in-deck OPTIONS window (visualizer, CRT, font, bar buttons), retro synced lyrics and a 16-bit icon pack.",
   "tags": ["retro", "winamp", "win98", "crt", "visualizer", "custom-ui", "icon-pack"],
-  "previews": [],
+  "previews": ["preview.jpg"],
   "swatch": ["#baaa94", "#573316", "#ffbf57", "#261d17"],
   "variants": [
     { "id": "espresso", "name": "Espresso", "swatch": ["#1c1510", "#30241c", "#e5a93c"] },

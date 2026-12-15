@@ -130,7 +130,7 @@
         "custom-ui",
         "icon-pack"
       ],
-      "previews": [],
+      "previews": ["preview.jpg"],
       "swatch": [
         "#baaa94",
         "#573316",
