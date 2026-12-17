@@ -2,11 +2,9 @@
 
 Calm twilight slate and smoked glass theme for **LastWave 3.0** (`apiVersion: 1`), with four colour variants, a responsive floating player dock, and a fullscreen music-video stage with synced lyrics.
 
-![Dusk home: script greeting, the artwork-lit "For you" card and open shelves over the live backdrop](previews/home.png)
-
-| Now Playing | Fullscreen stage |
+| Now Playing · Video lyrics | Fullscreen video · Player dock |
 | --- | --- |
-| ![Now Playing: LastWave's own view with the music video and synced lyrics, in Dusk's colours](previews/now-playing.png) | ![Fullscreen stage: turning cover with a visualiser ring, synced lyrics and a glass transport dock](previews/stage.png) |
+| ![Now Playing video with transparent synced lyrics and the Red Streak player dock](previews/now-playing-video-lyrics.png) | ![Fullscreen video behind synced lyrics, with the floating dock and progress bar visible](previews/now-playing-video-lyrics-fullscreen.png) |
 
 ## Visual Language
 
