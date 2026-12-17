@@ -881,6 +881,16 @@
         "name": "Arshpreet Singh",
         "github": "arshsaini04"
       },
+      "authors": [
+        {
+          "name": "Arshpreet Singh",
+          "github": "arshsaini04"
+        },
+        {
+          "name": "Roshan Kumar",
+          "github": "roshank944"
+        }
+      ],
       "description": "Smoked-glass Dusk theme with an artwork-lit sunset backdrop, floating navigation and player dock, open Home and Library, and LastWave Now Playing plus a fullscreen stage with synced lyrics. Includes Slate, Sage, Bone Well, and Red Streak variants with dock-aware video lyrics and a variant-aware animated seekbar.",
       "tags": [
         "dark",

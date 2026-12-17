@@ -38,6 +38,11 @@ Calm twilight slate and smoked glass theme for **LastWave 3.0** (`apiVersion: 1`
 - **Bone Well (Light)** — Warm archival bone wells (`#f3efea` / `#e9e4dd`), crisp white cards (`#fffdfb`), deep periwinkle (`#3e4999`), and warm amber (`#9d521a`).
 - **Red Streak** — Twilight slate with deep-red controls, brighter red text and focus accents, and a warm-gold animated seekbar gradient.
 
+## Authors
+
+- [Arshpreet Singh](https://github.com/arshsaini04)
+- [Roshan Kumar](https://github.com/roshank944)
+
 ## Install Locally
 
 1. Open **Settings → Plugins → Install Local Plugin** in LastWave.
