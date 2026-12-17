@@ -910,6 +910,11 @@
         "red-streak"
       ],
       "previews": [
+        "previews/home.png",
+        "previews/now-playing.png",
+        "previews/stage.png",
+        "previews/library.png",
+        "previews/search.png",
         "previews/now-playing-video-lyrics.png",
         "previews/now-playing-video-lyrics-fullscreen.png"
       ],
