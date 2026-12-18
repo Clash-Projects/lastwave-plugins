@@ -952,14 +952,14 @@
       "name": "Capstan",
       "type": "theme",
       "source": "external",
-      "version": "4.1.3",
+      "version": "6.2.0",
       "apiVersion": 1,
       "minAppVersion": "3.0.0",
       "author": {
         "name": "Pol Daniel Bordoy",
         "github": "bordoypoldaniel-max"
       },
-      "description": "A direct-drive turntable studio rebuilt from the ground up. Abyssal cypress hardware meets a mineral celadon listening chamber across a diagonal seam: an articulated vinyl platter with tonearm, synced lyrics on the deck, a 3D queue vortex you can spin, and a machined transport dock with a rotary volume encoder. Celadon and Nocturne variants.",
+      "description": "A direct-drive tape player rebuilt from the ground up. Abyssal cypress hardware meets a mineral celadon listening chamber across a diagonal seam: an articulated vinyl platter with tonearm, synced lyrics on the deck, a 3D queue vortex you can spin, and a machined transport dock with a rotary volume encoder. Celadon and Nocturne variants.",
       "tags": [
         "analog",
         "custom-ui",
@@ -1007,7 +1007,7 @@
       ],
       "updatedAt": "2026-12-09",
       "repo": "bordoypoldaniel-max/capstan-theme",
-      "commit": "e0766ec429f8bae7b61f9c27a96856e111c93733",
+      "commit": "07049aa1918c3eecaa2aa450526826238ae2c79a",
       "subpath": "",
       "stars": 0
     },
