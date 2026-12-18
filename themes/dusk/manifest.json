@@ -2,14 +2,24 @@
   "id": "dusk",
   "name": "Dusk",
   "type": "theme",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "apiVersion": 1,
   "minAppVersion": "3.0.0",
   "author": {
     "name": "Arshpreet Singh",
     "github": "arshsaini04"
   },
-  "description": "Smoked-glass redesign with a Dusk sunset backdrop that takes on the playing track's artwork, floating top navigation and player dock, an open Home led by an artwork-lit \"For you\" card, a clean Library track table, LastWave's own Now Playing (Spotify Canvas and music video) plus a fullscreen Dusk stage with synced lyrics, and Slate, Sage, and Bone Well variants.",
+  "authors": [
+    {
+      "name": "Arshpreet Singh",
+      "github": "arshsaini04"
+    },
+    {
+      "name": "Roshan Kumar",
+      "github": "roshank944"
+    }
+  ],
+  "description": "Smoked-glass Dusk theme with an artwork-lit sunset backdrop, floating navigation and player dock, open Home and Library, and LastWave Now Playing plus a fullscreen stage with synced lyrics. Includes Slate, Sage, Bone Well, and Red Streak variants with dock-aware video lyrics and a variant-aware animated seekbar.",
   "tags": [
     "dark",
     "light",
@@ -21,14 +31,20 @@
     "apricot",
     "top-nav",
     "floating-dock",
-    "accessible"
+    "accessible",
+    "lyrics",
+    "music-video",
+    "animated-seekbar",
+    "red-streak"
   ],
   "previews": [
     "previews/home.png",
     "previews/now-playing.png",
     "previews/stage.png",
     "previews/library.png",
-    "previews/search.png"
+    "previews/search.png",
+    "previews/now-playing-video-lyrics.png",
+    "previews/now-playing-video-lyrics-fullscreen.png"
   ],
   "swatch": [
     "#0e1017",
@@ -63,9 +79,18 @@
         "#fffdfb",
         "#3e4999"
       ]
+    },
+    {
+      "id": "red-streak",
+      "name": "Red Streak",
+      "swatch": [
+        "#0e1017",
+        "#171a23",
+        "#850318"
+      ]
     }
   ],
-  "updatedAt": "2026-12-09",
+  "updatedAt": "2026-12-18",
   "entry": "theme.css",
   "script": "theme.js"
 }
