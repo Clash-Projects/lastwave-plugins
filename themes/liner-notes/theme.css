@@ -1463,7 +1463,7 @@ img {
 }
 
 /* Share and more sit at the head's top right, level with the kicker */
-.ln-article > .lw-player-controls {
+.ln-article > .lw-player-controls.right-\[20px\] {
   top: 2px !important;
   right: var(--ln-art-x) !important;
 }
@@ -1488,5 +1488,36 @@ img {
 }
 
 :root.ln-immersive .ln-article-kicker {
+  margin-left: 30px;
+}
+
+/* Minimal as an article: the same head, the centred cover as the lead photo (its own title and
+   artist are in the headline now), the lyrics as copy beside it. */
+.ln-article-min > .relative.z-10 {
+  padding-top: calc(var(--ln-art-head) + 4px) !important;
+  padding-bottom: 24px !important;
+}
+
+:root.ln-immersive .ln-article-min > .relative.z-10 {
+  padding-bottom: 96px !important;
+}
+
+.ln-article-min > .relative.z-10 .flex-col.items-center > h1,
+.ln-article-min > .relative.z-10 .flex-col.items-center > p,
+.ln-article-min > .ln-article-cap {
+  display: none !important;
+}
+
+.ln-article-min > .relative.z-10 .flex-col.items-center > .w-full.overflow-hidden {
+  border: 1px solid var(--ln-ink);
+  box-shadow: 4px 4px 0 0 var(--ln-offset) !important;
+}
+
+/* The back button rides level with the kicker (which steps aside for it) instead of on the headline */
+.ln-article > .lw-player-controls.left-\[20px\] {
+  top: 2px !important;
+}
+
+.ln-article > .lw-player-controls.left-\[20px\] ~ .ln-article-head .ln-article-kicker {
   margin-left: 30px;
 }

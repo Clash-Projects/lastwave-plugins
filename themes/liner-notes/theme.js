@@ -219,17 +219,20 @@ const fillArticle = (box) => {
   q('ln-article-date').textContent = new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
   q('ln-article-cap').textContent = t.title ? `${t.album || t.title}. Cover art${t.artist ? `, ${t.artist}` : ''}.` : '';
 };
-// Minimal shares the same stage, so only a stage holding Full Bleed's right-hand lyrics column
-// counts, and the head comes off again if the layout is switched in place.
+// Full Bleed and Minimal share the same stage. Each gets its own modifier class (Full Bleed has
+// the right-hand lyrics column, Minimal the centred z-10 row); any other layout loses the head.
 const dropArticle = (box) => {
-  box.classList.remove(ARTICLE);
+  box.classList.remove(ARTICLE, 'ln-article-bleed', 'ln-article-min');
   box.querySelectorAll(':scope > .ln-article-head, :scope > .ln-article-cap').forEach((n) => n.remove());
 };
 const ensureArticle = () => {
   const box = document.querySelector('[data-lw="now-playing"] > .relative.h-full.w-full.overflow-hidden');
   if (!box) return;
   const bleed = !!box.querySelector(':scope > .absolute.top-0.right-0.bottom-0');
-  if (!bleed) { if (box.classList.contains(ARTICLE)) dropArticle(box); return; }
+  const min = !bleed && !!box.querySelector(':scope > .relative.z-10.flex');
+  if (!bleed && !min) { if (box.classList.contains(ARTICLE)) dropArticle(box); return; }
+  box.classList.toggle('ln-article-bleed', bleed);
+  box.classList.toggle('ln-article-min', min);
   if (box.querySelector(':scope > .ln-article-head')) return;
   box.classList.add(ARTICLE);
   const head = document.createElement('header');
@@ -251,7 +254,7 @@ const mastObserver = new MutationObserver(() => {
     ensureNpTitle();
     ensureArticle();
     document.documentElement.classList.toggle('ln-immersive', !!document.querySelector('[data-lw="immersive-player-dock"]'));
-    document.documentElement.classList.toggle('ln-article-on', !!document.querySelector('.' + ARTICLE));
+    document.documentElement.classList.toggle('ln-article-on', !!document.querySelector('.ln-article-bleed'));
   });
 });
 mastObserver.observe(document.body, { childList: true, subtree: true });
