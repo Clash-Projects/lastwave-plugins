@@ -241,9 +241,9 @@ div:has(> [data-lw="sidebar"]) {
   box-shadow: var(--lw-shadow-flyout) !important;
   backdrop-filter: none !important;
   overflow: hidden !important;
-  /* Above every page layer, sticky headers (z-30) included; still under menus and dialogs (z-40+)
-     so nothing in a page can slide over the strip */
-  z-index: 35 !important;
+  /* Above the page (its scroller and Now Playing are z-10 stacking contexts, so nothing inside
+     them can climb over), below the title bar's search dropdown (z-30), side panels and menus. */
+  z-index: 15 !important;
 }
 
 /* Room at the top of each page, inside its scroller so content slides under the strip.
@@ -253,6 +253,11 @@ div:has(> [data-lw="sidebar"]) {
   [data-lw="main-stage"] > * > .stage-scroll,
   [data-lw="now-playing"]
 ) {
+  padding-top: calc(var(--ln-nav-h) + 22px) !important;
+}
+
+/* Any other page layout: no known scroller, so the whole stage starts below the strip. */
+:root:not(:has([data-lw="immersive-player-dock"])) [data-lw="main-stage"]:not(:has(> .lw-scroll, > * > .stage-scroll, [data-lw="now-playing"])) {
   padding-top: calc(var(--ln-nav-h) + 22px) !important;
 }
 
