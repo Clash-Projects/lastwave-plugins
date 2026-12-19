@@ -202,6 +202,36 @@ const ensureNpTitle = () => {
   fillNpTitle(el);
   label.after(el);
 };
+// Full Bleed Now Playing reads as a newspaper article: kicker, headline, standfirst and byline over
+// a captioned lead photo, with the lyrics set as the body copy. The app draws no title in this
+// layout, so the head and the caption are added here and refilled on every track change.
+const ARTICLE = 'ln-article';
+const fmtTime = (sec) => (sec > 0 ? `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}` : '');
+const fillArticle = (box) => {
+  const t = LastWave.player.getCurrentTrack?.() || {};
+  const q = (c) => box.querySelector('.' + c);
+  q('ln-article-title').textContent = t.title || 'Between records';
+  q('ln-article-deck').textContent = t.artist
+    ? `${t.artist}${t.album && t.album !== t.title ? `, from ${t.album}` : ''}, in full on this page.`
+    : 'The needle is resting.';
+  q('ln-article-by').textContent = t.artist ? `By ${t.artist}` : '';
+  q('ln-article-run').textContent = fmtTime(t.durationSec) ? `Running time ${fmtTime(t.durationSec)}` : '';
+  q('ln-article-date').textContent = new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+  q('ln-article-cap').textContent = t.title ? `${t.album || t.title}. Cover art${t.artist ? `, ${t.artist}` : ''}.` : '';
+};
+const ensureArticle = () => {
+  const box = document.querySelector('[data-lw="now-playing"] > .relative.h-full.w-full.overflow-hidden');
+  if (!box || box.querySelector(':scope > .ln-article-head')) return;
+  box.classList.add(ARTICLE);
+  const head = document.createElement('header');
+  head.className = 'ln-article-head';
+  const by = document.createElement('div');
+  by.className = 'ln-article-byline';
+  by.append(span('ln-article-by', ''), span('ln-article-run', ''), span('ln-article-date', ''));
+  head.append(span('ln-article-kicker', 'Music · Now playing'), Object.assign(document.createElement('h1'), { className: 'ln-article-title' }), Object.assign(document.createElement('p'), { className: 'ln-article-deck' }), by);
+  box.append(head, Object.assign(document.createElement('p'), { className: 'ln-article-cap' }));
+  fillArticle(box);
+};
 let mastQueued = false;
 const mastObserver = new MutationObserver(() => {
   if (mastQueued) return;
@@ -210,6 +240,7 @@ const mastObserver = new MutationObserver(() => {
     mastQueued = false;
     ensureMast();
     ensureNpTitle();
+    ensureArticle();
     document.documentElement.classList.toggle('ln-immersive', !!document.querySelector('[data-lw="immersive-player-dock"]'));
   });
 });
@@ -217,6 +248,7 @@ mastObserver.observe(document.body, { childList: true, subtree: true });
 ensureMast();
 const refreshMast = () => {
   document.querySelectorAll('.' + NP_TITLE).forEach(fillNpTitle);
+  document.querySelectorAll('.' + ARTICLE).forEach(fillArticle);
   const m = mastText();
   document.querySelectorAll(`.${MAST_CLASS}`).forEach((el) => {
     el.querySelector('.ln-mast-playing').textContent = m.playing;
@@ -227,7 +259,8 @@ const offMastTrack = LastWave.events.on('trackChange', refreshMast);
 offs.push(() => {
   mastObserver.disconnect();
   if (typeof offMastTrack === 'function') offMastTrack();
-  document.querySelectorAll(`.${MAST_CLASS}, .${NP_TITLE}`).forEach((el) => el.remove());
+  document.querySelectorAll(`.${MAST_CLASS}, .${NP_TITLE}, .ln-article-head, .ln-article-cap`).forEach((el) => el.remove());
+  document.querySelectorAll('.' + ARTICLE).forEach((el) => el.classList.remove(ARTICLE));
   document.documentElement.classList.remove('ln-immersive');
 });
 
