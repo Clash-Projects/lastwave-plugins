@@ -202,54 +202,14 @@ const ensureNpTitle = () => {
   fillNpTitle(el);
   label.after(el);
 };
-// Floating nav: the strip lies over the page, so the page's own scroller gets room at its top
-// (inside the scroll, so content slides under the strip). Walk down from the stage while the
-// content starts with one tall block; stop at the first scroller, or pad where a fixed header begins.
-const padded = new Map(); // element -> its inline padding-top before we touched it
-const padTop = (el) => {
-  padded.set(el, el.style.getPropertyValue('padding-top'));
-  const own = parseFloat(getComputedStyle(el).paddingTop) || 0;
-  el.style.setProperty('padding-top', `calc(${own}px + var(--ln-nav-h) + 22px)`, 'important');
-};
-const unpad = (el) => {
-  const was = padded.get(el);
-  if (was) el.style.setProperty('padding-top', was); else el.style.removeProperty('padding-top');
-  padded.delete(el);
-};
-const inFlow = (el) => !['absolute', 'fixed'].includes(getComputedStyle(el).position);
-const navTarget = () => {
-  const stage = document.querySelector('[data-lw="main-stage"]');
-  if (!stage || document.querySelector('[data-lw="immersive-player-dock"]')) return null;
-  let n = [...stage.children].find(inFlow);
-  for (let depth = 0; n && depth < 8; depth++) {
-    const oy = getComputedStyle(n).overflowY;
-    if (oy === 'auto' || oy === 'scroll' || n.matches('[data-lw="now-playing"]')) return n;
-    const first = [...n.children].find(inFlow);
-    if (!first || first.offsetHeight < n.clientHeight * 0.6) return n;
-    n = first;
-  }
-  return n;
-};
-const fitNav = () => {
-  const t = navTarget();
-  for (const el of [...padded.keys()]) if (el !== t || !el.isConnected) unpad(el);
-  if (t && !padded.has(t)) padTop(t);
-};
-window.addEventListener('resize', fitNav);
-offs.push(() => {
-  window.removeEventListener('resize', fitNav);
-  [...padded.keys()].forEach(unpad);
-});
-
 let mastQueued = false;
 const mastObserver = new MutationObserver(() => {
   if (mastQueued) return;
   mastQueued = true;
-  requestAnimationFrame(() => { mastQueued = false; ensureMast(); ensureNpTitle(); fitNav(); });
+  requestAnimationFrame(() => { mastQueued = false; ensureMast(); ensureNpTitle(); });
 });
 mastObserver.observe(document.body, { childList: true, subtree: true });
 ensureMast();
-fitNav();
 const refreshMast = () => {
   document.querySelectorAll('.' + NP_TITLE).forEach(fillNpTitle);
   const m = mastText();

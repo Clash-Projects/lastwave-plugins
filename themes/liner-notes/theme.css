@@ -241,12 +241,20 @@ div:has(> [data-lw="sidebar"]) {
   box-shadow: var(--lw-shadow-flyout) !important;
   backdrop-filter: none !important;
   overflow: hidden !important;
-  /* Above every page layer (Now Playing stacks its own layers up to ~z-20), still under the
-     title bar (z-30) and menus and dialogs (z-40+) */
-  z-index: 25 !important;
+  /* Above every page layer, sticky headers (z-30) included; still under menus and dialogs (z-40+)
+     so nothing in a page can slide over the strip */
+  z-index: 35 !important;
 }
 
-/* Room at the top of each page comes from theme.js (fitNav), inside the page's own scroller. */
+/* Room at the top of each page, inside its scroller so content slides under the strip.
+   Home scrolls in a bare .lw-scroll; other routes in .stage-scroll one wrapper down. */
+:root:not(:has([data-lw="immersive-player-dock"])) :is(
+  [data-lw="main-stage"] > .lw-scroll,
+  [data-lw="main-stage"] > * > .stage-scroll,
+  [data-lw="now-playing"]
+) {
+  padding-top: calc(var(--ln-nav-h) + 22px) !important;
+}
 
 /* Fullscreen Now Playing owns the whole window */
 :root:has([data-lw="immersive-player-dock"]) [data-lw="sidebar"] {
