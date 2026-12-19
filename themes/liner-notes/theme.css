@@ -123,8 +123,8 @@ body {
   outline-offset: 2px;
 }
 
-/* Paper is cut square: no corner anywhere is rounded, not even avatars, the play button or the
-   Sleeve stamp. !important beats the app's inline radii too. */
+/* Paper is cut square: no corner anywhere is rounded, not even avatars or the play button.
+   !important beats the app's inline radii too. The Sleeve's rubber stamp alone stays round. */
 *, *::before, *::after {
   border-radius: 0 !important;
 }
@@ -739,6 +739,8 @@ div:has(> [data-lw="sidebar"]) {
   height: 104px;
   padding: 0 14px;
   box-sizing: border-box;
+  /* The one round thing in the theme: a rubber stamp */
+  border-radius: 50% !important;
   border: 3px solid var(--ln-stamp);
   box-shadow: inset 0 0 0 4px var(--ln-sheet), inset 0 0 0 6px var(--ln-stamp), 3px 3px 0 0 var(--ln-rule);
   /* Solid paper behind the ink: over dark artwork a translucent stamp vanishes */
