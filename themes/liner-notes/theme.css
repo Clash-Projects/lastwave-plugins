@@ -182,8 +182,19 @@ h1, h2, h3 {
   background: var(--ln-tex) var(--ln-ox, 0) var(--ln-oy, 0) / var(--ln-tex-size) repeat local, var(--ln-paper) !important;
 }
 
+/* Performance Mode: plain paper colours, no grain, no ink masks or blends (theme.js skips the bake) */
 :root[data-performance="true"] {
   --ln-tex: none !important;
+  --ln-tex-bond: none !important;
+  --ln-tex-laid: none !important;
+  --ln-tex-board: none !important;
+  --ln-tex-ink: none !important;
+  --ln-ink-mask: none !important;
+}
+
+:root[data-performance="true"] img {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
 }
 
 [data-lw="main-stage"],
@@ -246,23 +257,23 @@ div:has(> [data-lw="sidebar"]) {
   z-index: 15 !important;
 }
 
-/* Room at the top of each page, inside its scroller so content slides under the strip.
-   Home scrolls in a bare .lw-scroll; other routes in .stage-scroll one wrapper down. */
-:root:not(:has([data-lw="immersive-player-dock"])) :is(
+/* Room at the top of each page so nothing starts under the strip. Where the page scrolls in a
+   known scroller the room goes inside it, so content slides under the strip:
+   Home is a bare .lw-scroll, most routes a .stage-scroll one wrapper down. Any other route
+   (Library: a wrapper holding a fixed header and its own scroller) starts below the strip.
+   Overlays (Now Playing's absolute wrapper) are padded on the Now Playing sheet itself.
+   .ln-immersive is set by theme.js while fullscreen Now Playing is open (cheaper than :has). */
+:root:not(.ln-immersive) :is(
   [data-lw="main-stage"] > .lw-scroll,
   [data-lw="main-stage"] > * > .stage-scroll,
+  [data-lw="main-stage"] > :not(.lw-scroll, .absolute, :has(> .stage-scroll)),
   [data-lw="now-playing"]
 ) {
   padding-top: calc(var(--ln-nav-h) + 22px) !important;
 }
 
-/* Any other page layout: no known scroller, so the whole stage starts below the strip. */
-:root:not(:has([data-lw="immersive-player-dock"])) [data-lw="main-stage"]:not(:has(> .lw-scroll, > * > .stage-scroll, [data-lw="now-playing"])) {
-  padding-top: calc(var(--ln-nav-h) + 22px) !important;
-}
-
 /* Fullscreen Now Playing owns the whole window */
-:root:has([data-lw="immersive-player-dock"]) [data-lw="sidebar"] {
+:root.ln-immersive [data-lw="sidebar"] {
   display: none !important;
 }
 

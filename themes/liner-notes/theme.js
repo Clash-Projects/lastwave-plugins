@@ -206,7 +206,12 @@ let mastQueued = false;
 const mastObserver = new MutationObserver(() => {
   if (mastQueued) return;
   mastQueued = true;
-  requestAnimationFrame(() => { mastQueued = false; ensureMast(); ensureNpTitle(); });
+  requestAnimationFrame(() => {
+    mastQueued = false;
+    ensureMast();
+    ensureNpTitle();
+    document.documentElement.classList.toggle('ln-immersive', !!document.querySelector('[data-lw="immersive-player-dock"]'));
+  });
 });
 mastObserver.observe(document.body, { childList: true, subtree: true });
 ensureMast();
@@ -223,6 +228,7 @@ offs.push(() => {
   mastObserver.disconnect();
   if (typeof offMastTrack === 'function') offMastTrack();
   document.querySelectorAll(`.${MAST_CLASS}, .${NP_TITLE}`).forEach((el) => el.remove());
+  document.documentElement.classList.remove('ln-immersive');
 });
 
 /* Paper stocks: Paper Shaders' paper texture is rendered once per stock off-screen, its edges are
@@ -412,11 +418,16 @@ const loadPaper = async (edition) => {
   }
 };
 
+// Performance Mode shows plain paper (theme.css), so skip the GPU bake until it is turned off.
+const perfMode = () => root.getAttribute('data-performance') === 'true';
 let edition = getEdition();
-loadPaper(edition);
+let baked = false;
+const startPaper = () => { if (!baked && !perfMode()) { baked = true; loadPaper(edition); } };
+startPaper();
 const onEdition = () => {
   const next = getEdition();
-  if (next !== edition) loadPaper((edition = next));
+  if (next !== edition) { edition = next; if (baked) loadPaper(edition); }
+  startPaper();
 };
 try {
   const off = LastWave.theme?.onVariantChange?.(onEdition);
@@ -424,7 +435,7 @@ try {
 } catch {}
 // The variant also lands on <html>; watch it in case the API above is missing.
 const editionObserver = new MutationObserver(onEdition);
-editionObserver.observe(root, { attributes: true, attributeFilter: ['data-lw-theme-variant'] });
+editionObserver.observe(root, { attributes: true, attributeFilter: ['data-lw-theme-variant', 'data-performance'] });
 offs.push(() => editionObserver.disconnect());
 
 // Scrolling panes carry their own copy of the paper (background-attachment: local), lined up
