@@ -1327,7 +1327,7 @@
       "name": "WinterWave",
       "type": "theme",
       "source": "external",
-      "version": "2.1.0",
+      "version": "2.1.1",
       "apiVersion": 1,
       "minAppVersion": "3.0.0",
       "author": {
@@ -1363,12 +1363,12 @@
         "#F8C24A",
         "#0E1F44"
       ],
-      "updatedAt": "2026-12-17",
+      "updatedAt": "2026-12-18",
       "featured": false,
       "staffPick": false,
       "stars": 0,
       "repo": "pinakiroy695-boop/winterwave",
-      "commit": "1b8abdfe4d6dd7a6d4d7664a52bbf036f7f1dc05",
+      "commit": "16c8c28dc8eb3bea702e24bd2ba2c532cc762a19",
       "subpath": "",
       "variants": [
         {
