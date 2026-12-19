@@ -1390,6 +1390,46 @@
           ]
         }
       ]
+    },
+    {
+      "id": "pixel-night",
+      "name": "Pixel Night",
+      "type": "theme",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "Arshpreet Singh",
+        "github": "arshsaini04"
+      },
+      "description": "An 8-bit night world: a pixel town under the stars behind every page, RPG dialog-box frames, a game-menu bar with a blinking cursor, stepped sunset headers, XP-bar progress, bitmap icons and a pixel pointer.",
+      "tags": [
+        "pixel",
+        "8-bit",
+        "retro",
+        "night",
+        "game",
+        "dark",
+        "icon-pack"
+      ],
+      "previews": [
+        "previews/now-playing.jpg",
+        "previews/full-bleed.jpg",
+        "previews/stats.jpg"
+      ],
+      "swatch": [
+        "#12152a",
+        "#222645",
+        "#ffc38f"
+      ],
+      "updatedAt": "2026-12-19",
+      "featured": false,
+      "staffPick": false,
+      "stars": 0,
+      "source": "official",
+      "path": "themes/pixel-night",
+      "entry": "theme.css",
+      "script": "theme.js"
     }
   ]
 }
