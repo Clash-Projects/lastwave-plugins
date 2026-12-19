@@ -242,6 +242,7 @@ const mastObserver = new MutationObserver(() => {
     ensureNpTitle();
     ensureArticle();
     document.documentElement.classList.toggle('ln-immersive', !!document.querySelector('[data-lw="immersive-player-dock"]'));
+    document.documentElement.classList.toggle('ln-article-on', !!document.querySelector('.' + ARTICLE));
   });
 });
 mastObserver.observe(document.body, { childList: true, subtree: true });
@@ -261,7 +262,7 @@ offs.push(() => {
   if (typeof offMastTrack === 'function') offMastTrack();
   document.querySelectorAll(`.${MAST_CLASS}, .${NP_TITLE}, .ln-article-head, .ln-article-cap`).forEach((el) => el.remove());
   document.querySelectorAll('.' + ARTICLE).forEach((el) => el.classList.remove(ARTICLE));
-  document.documentElement.classList.remove('ln-immersive');
+  document.documentElement.classList.remove('ln-immersive', 'ln-article-on');
 });
 
 /* Paper stocks: Paper Shaders' paper texture is rendered once per stock off-screen, its edges are

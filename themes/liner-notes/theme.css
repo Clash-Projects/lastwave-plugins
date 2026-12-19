@@ -1467,3 +1467,26 @@ img {
   top: 2px !important;
   right: var(--ln-art-x) !important;
 }
+
+/* Fullscreen + Full Bleed: the transport sits at the foot of the body column, under the lyrics,
+   instead of across the photo; the back button keeps the top-left corner clear of the kicker. */
+:root.ln-immersive.ln-article-on [data-lw="now-playing"] .absolute.inset-x-0.bottom-5 {
+  justify-content: flex-start !important;
+  padding-left: calc(40px + 42% + 28px) !important;
+  padding-right: 40px !important;
+}
+
+:root.ln-immersive.ln-article-on [data-lw="immersive-player-dock"] {
+  justify-content: flex-start !important;
+  width: 100% !important;
+  padding-top: 10px !important;
+  border-top: 1px solid var(--ln-rule) !important;
+}
+
+:root.ln-immersive .ln-article > .absolute.top-0.right-0.bottom-0.z-10 {
+  bottom: 96px !important;
+}
+
+:root.ln-immersive .ln-article-kicker {
+  margin-left: 30px;
+}
