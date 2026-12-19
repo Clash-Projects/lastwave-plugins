@@ -1521,3 +1521,18 @@ img {
 .ln-article > .lw-player-controls.left-\[20px\] ~ .ln-article-head .ln-article-kicker {
   margin-left: 30px;
 }
+
+/* Fullscreen: the corner buttons hide until the mouse moves (.ln-wake, set by theme.js). Full Bleed and
+   Minimal keep them in absolute corner clusters, the classic layout in its header's .now-actions. */
+:root.ln-immersive :is([data-lw="now-playing"] .lw-player-controls.absolute.top-\[18px\], [data-lw="now-playing"] .now-actions) {
+  transition: opacity 200ms ease, visibility 0s linear 200ms;
+}
+
+:root.ln-immersive:not(.ln-wake) :is([data-lw="now-playing"] .lw-player-controls.absolute.top-\[18px\], [data-lw="now-playing"] .now-actions):not(:hover, :focus-within) {
+  opacity: 0;
+  visibility: hidden;
+}
+
+:root.ln-immersive.ln-wake :is([data-lw="now-playing"] .lw-player-controls.absolute.top-\[18px\], [data-lw="now-playing"] .now-actions) {
+  transition: opacity 120ms ease;
+}

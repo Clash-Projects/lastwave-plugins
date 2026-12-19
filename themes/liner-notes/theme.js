@@ -244,6 +244,21 @@ const ensureArticle = () => {
   box.append(head, Object.assign(document.createElement('p'), { className: 'ln-article-cap' }));
   fillArticle(box);
 };
+// Fullscreen: the corner buttons (back, share, more) fade out until the mouse moves, then fade
+// again after a short rest. theme.css keeps them shown while hovered or holding focus.
+let wakeTimer = 0;
+const onWake = () => {
+  if (!document.documentElement.classList.contains('ln-immersive')) return;
+  document.documentElement.classList.add('ln-wake');
+  clearTimeout(wakeTimer);
+  wakeTimer = setTimeout(() => document.documentElement.classList.remove('ln-wake'), 2500);
+};
+document.addEventListener('pointermove', onWake, { passive: true });
+offs.push(() => {
+  document.removeEventListener('pointermove', onWake);
+  clearTimeout(wakeTimer);
+  document.documentElement.classList.remove('ln-wake');
+});
 let mastQueued = false;
 const mastObserver = new MutationObserver(() => {
   if (mastQueued) return;
