@@ -246,10 +246,7 @@ div:has(> [data-lw="sidebar"]) {
   z-index: 25 !important;
 }
 
-/* Room at the top of every page so nothing starts hidden under the strip */
-:root:not(:has([data-lw="immersive-player-dock"])) [data-lw="main-stage"] > * {
-  padding-top: calc(var(--ln-nav-h) + 22px) !important;
-}
+/* Room at the top of each page comes from theme.js (fitNav), inside the page's own scroller. */
 
 /* Fullscreen Now Playing owns the whole window */
 :root:has([data-lw="immersive-player-dock"]) [data-lw="sidebar"] {
