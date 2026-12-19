@@ -1,0 +1,1264 @@
+/* Liner Notes — a printed record booklet for LastWave 3.0 (apiVersion: 1)
+ * One look only: paper is never black. Fonts are loaded by theme.js;
+ * every stack falls back to fonts Windows already has. */
+
+/* ==========================================================================
+   1. Tokens
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Paper */
+  --ln-paper: #e8e8e6;
+  --ln-paper-deep: #dbdbd9;
+  --ln-sheet: #f4f4f3;
+  --ln-card: #ededeb;
+
+  /* The paper itself. theme.js sets --ln-tex to a seamless embossed tile; each surface lays it under
+     its own colour veil, so cards stay lighter than the page and everything scrolls with its pane. */
+  /* Stocks: page = cold-press, sheet = bond, card = laid, board = grey board (bars), menus = bond.
+     Ink is multiplied over solid colours; the ink mask prints images into the grain. */
+  --ln-tex: none;
+  --ln-tex-bond: none;
+  --ln-tex-laid: none;
+  --ln-tex-board: none;
+  --ln-tex-ink: none;
+  --ln-ink-mask: none;
+  --ln-tex-size: 768px;
+  --ln-paper-bg: var(--ln-tex) 0 0 / var(--ln-tex-size) repeat, var(--ln-paper);
+  --ln-sheet-bg: var(--ln-tex-bond) 0 0 / 512px repeat, var(--ln-sheet);
+  --ln-card-bg: var(--ln-tex-laid) 0 0 / 512px repeat, var(--ln-card);
+  --ln-board-bg: var(--ln-tex-board) 0 0 / 512px repeat, var(--ln-paper);
+  --ln-ink: #15171c;
+  --ln-ink-2: #4c5059;
+  --ln-ink-3: #7f838b;
+  --ln-rule: rgb(21 23 28 / 0.16);
+  --ln-rule-soft: rgb(21 23 28 / 0.08);
+  --ln-stamp: #2742c4;
+  --ln-stamp-ink: #1f37a6;
+  --ln-on-stamp: #f4f4f0;
+  --ln-wash: rgb(21 23 28 / 0.05);
+  --ln-wash-2: rgb(21 23 28 / 0.09);
+  --ln-offset: rgb(21 23 28 / 0.42);
+
+  --ln-headline: "Old Standard TT", "Fraunces", Georgia, serif;
+  --ln-news: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --ln-serif: "Fraunces", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --ln-sans: "IBM Plex Sans", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --ln-mono: "IBM Plex Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
+
+  --lw-font-family: var(--ln-sans);
+  --lw-font-display: var(--ln-serif);
+
+  --lw-rail-collapsed: 64px;
+  --lw-rail-expanded: 224px;
+  --lw-dock-h: 84px;
+  --lw-track-row-h: 50px;
+  --lw-track-art: 36px;
+
+  --lw-bg-deep: var(--ln-paper-deep);
+  --lw-bg: var(--ln-paper);
+  --lw-bg-base: var(--ln-paper);
+  --lw-surface: var(--ln-card);
+  --lw-surface-raised: var(--ln-sheet);
+  --lw-bg-elevated: var(--ln-sheet);
+  --lw-surface-overlay: var(--ln-sheet);
+  --lw-panel-translucent: var(--ln-sheet);
+  --lw-dock-translucent: var(--ln-sheet);
+  --lw-rail-translucent: var(--ln-paper);
+
+  --lw-outline: var(--ln-rule);
+  --lw-outline-soft: var(--ln-rule-soft);
+  --lw-divider: var(--ln-rule-soft);
+
+  --lw-text-primary: var(--ln-ink);
+  --lw-text-secondary: var(--ln-ink-2);
+  --lw-text-tertiary: var(--ln-ink-3);
+  --lw-lyric-ink: var(--ln-ink);
+
+  --lw-accent: var(--ln-stamp);
+  --lw-accent-ink: var(--ln-stamp-ink);
+  --lw-on-accent: var(--ln-on-stamp);
+  --lw-accent-subtle: color-mix(in srgb, var(--ln-stamp) 12%, transparent);
+  --lw-focus-ring: var(--ln-stamp);
+
+  --lw-wash-hover: var(--ln-wash);
+  --lw-wash-pressed: var(--ln-wash-2);
+  --lw-scrollbar-thumb: var(--ln-rule);
+  --lw-scrim: rgb(21 23 28 / 0.4);
+  --lw-success: #3f7d4e;
+  --lw-warn: #b7791f;
+  --lw-warning: #b7791f;
+  --lw-danger: #b3261e;
+
+  /* Print has no glow: flat sheets and one hard offset shadow for floating things */
+  --lw-shadow-lift: none;
+  --lw-shadow-panel: none;
+  --lw-shadow-transport: none;
+  --lw-shadow-artwork: 4px 4px 0 0 var(--ln-offset);
+  --lw-shadow-flyout: 4px 4px 0 0 var(--ln-offset);
+  --lw-shadow-modal: 6px 6px 0 0 var(--ln-offset);
+}
+
+/* ==========================================================================
+   2. Base
+   ========================================================================== */
+
+html,
+body {
+  font-family: var(--lw-font-family);
+  color: var(--lw-text-primary);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--ln-stamp);
+  color: var(--ln-on-stamp);
+}
+
+*:focus-visible {
+  outline: 2px solid var(--lw-focus-ring) !important;
+  outline-offset: 2px;
+}
+
+/* Paper is cut square: no corner anywhere is rounded, not even avatars, the play button or the
+   Sleeve stamp. !important beats the app's inline radii too. */
+*, *::before, *::after {
+  border-radius: 0 !important;
+}
+
+h1, h2, h3 {
+  font-family: var(--ln-serif);
+  font-optical-sizing: auto;
+  letter-spacing: -0.01em;
+}
+
+/* ==========================================================================
+   3. Shell: textured paper (grain, fibres, pulp mottling)
+   ========================================================================== */
+
+[data-lw="app-shell"] {
+  background: var(--ln-paper-bg) !important;
+  position: relative;
+}
+
+/* The main stage's scroll area (Home uses a bare .lw-scroll, other pages .stage-scroll) always
+   carries the paper with its content. */
+[data-lw="main-stage"] > .lw-scroll,
+[data-lw="main-stage"] .stage-scroll {
+  background: var(--ln-tex) 0 0 / var(--ln-tex-size) repeat local, var(--ln-paper) !important;
+}
+
+/* Scrolling panes (tagged by theme.js on first scroll) carry the paper with their content. */
+.ln-scroller {
+  background: var(--ln-tex) var(--ln-ox, 0) var(--ln-oy, 0) / var(--ln-tex-size) repeat local, var(--ln-paper) !important;
+}
+
+:root[data-performance="true"] {
+  --ln-tex: none !important;
+}
+
+[data-lw="main-stage"],
+[data-lw="home-page"] {
+  background: transparent !important;
+}
+
+[data-lw="title-bar"] {
+  background: var(--ln-board-bg) !important;
+  border-bottom: 1px solid var(--ln-rule) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+[data-lw="title-search"] {
+  background: var(--ln-sheet-bg) !important;
+  border: 1px solid var(--ln-rule) !important;
+  color: var(--ln-ink) !important;
+  font-family: var(--ln-mono) !important;
+  font-size: 12.5px !important;
+}
+
+/* ==========================================================================
+   4. Navigation: a masthead strip across the top, like a newspaper's section bar
+   ========================================================================== */
+
+/* The rail and the page share one flex row; stacking it puts the rail on top
+   and the page keeps its real size, so no page needs extra padding. */
+:root {
+  --lw-rail-collapsed: 0px;
+  --lw-rail-expanded: 0px;
+  --ln-nav-h: 42px;
+}
+
+div:has(> [data-lw="sidebar"]) {
+  flex-direction: column !important;
+}
+
+[data-lw="sidebar"],
+[data-lw="sidebar"].rail {
+  /* Floating strip: a slip of paper laid over the page; the page scrolls under it */
+  position: absolute !important;
+  inset: 8px 48px auto 48px !important;
+  transform: none !important;
+  flex: none !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: var(--ln-nav-h) !important;
+  margin: 0 !important;
+  padding: 0 12px !important;
+  /* Laid stock, the same paper as the Store and Settings cards */
+  background: var(--ln-card-bg) !important;
+  border: 1px solid var(--ln-ink) !important;
+  box-shadow: var(--lw-shadow-flyout) !important;
+  backdrop-filter: none !important;
+  overflow: hidden !important;
+  /* Just above the page (positioned, z auto); menus and dialogs (z-30+) still cover it */
+  z-index: 2 !important;
+}
+
+/* Room at the top of every page so nothing starts hidden under the strip */
+:root:not(:has([data-lw="immersive-player-dock"])) [data-lw="main-stage"] > * {
+  padding-top: calc(var(--ln-nav-h) + 22px) !important;
+}
+
+/* Fullscreen Now Playing owns the whole window */
+:root:has([data-lw="immersive-player-dock"]) [data-lw="sidebar"] {
+  display: none !important;
+}
+
+[data-lw="sidebar"] .rail-nav,
+[data-lw="sidebar"] .rail-scroll,
+[data-lw="sidebar"] .rail-group {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 2px !important;
+  overflow: visible !important;
+}
+
+[data-lw="sidebar"] .rail-nav {
+  width: 100% !important;
+}
+
+/* Store, Jam and Settings sit at the right end, like a masthead's small print */
+[data-lw="sidebar"] .rail-nav > .rail-group:last-child {
+  margin-left: auto !important;
+}
+
+[data-lw="sidebar"] .rail-sep,
+[data-lw="sidebar"] .rail-bottom-sep {
+  display: block !important;
+  flex: 0 0 1px !important;
+  width: 1px !important;
+  height: 16px !important;
+  min-height: 16px !important;
+  margin: 0 10px !important;
+  background: var(--ln-rule) !important;
+}
+
+[data-lw="sidebar"] .rail-bottom-sep {
+  display: none !important;
+}
+
+[data-lw="sidebar"] .rail-icon {
+  width: 16px !important;
+  min-width: 16px !important;
+  justify-content: center !important;
+}
+
+[data-lw="sidebar"] .rail-label {
+  display: inline !important;
+  position: static !important;
+  width: auto !important;
+  opacity: 1 !important;
+  transform: none !important;
+  font-size: 13px !important;
+  white-space: nowrap !important;
+}
+
+/* Nothing to collapse any more */
+[data-lw="title-bar"] button[aria-label="Toggle navigation"] {
+  display: none !important;
+}
+
+[data-lw="sidebar-item"],
+[data-lw="sidebar"] .rail-item {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  height: 30px !important;
+  margin: 0 !important;
+  padding: 0 10px !important;
+  gap: 7px !important;
+  border-radius: 0 !important;
+  color: var(--ln-ink-2) !important;
+  box-shadow: inset 0 -2px 0 transparent;
+  transition: color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
+}
+
+[data-lw="sidebar-item"]:hover {
+  background: var(--ln-wash) !important;
+  color: var(--ln-ink) !important;
+}
+
+[data-lw="sidebar-item"][data-active="true"] {
+  background: transparent !important;
+  color: var(--ln-ink) !important;
+  font-family: var(--ln-serif);
+  font-style: italic;
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--ln-stamp) !important;
+}
+
+[data-lw="sidebar-item"][data-active="true"] :is(svg, .lw-glyph, .rail-icon) {
+  color: var(--ln-stamp) !important;
+}
+
+/* ==========================================================================
+   5. Headers, shelves and cards
+   ========================================================================== */
+
+[data-lw="hero-header"] {
+  background: transparent !important;
+  border-bottom: 3px double var(--ln-rule) !important;
+}
+
+[data-lw="hero-header"] h1 {
+  font-family: var(--ln-serif) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.025em !important;
+  color: var(--ln-ink) !important;
+  text-shadow: none !important;
+}
+
+[data-lw="shelf"] h2,
+[data-lw="shelf"] h3 {
+  font-family: var(--ln-serif) !important;
+  font-style: italic;
+  font-weight: 500 !important;
+  color: var(--ln-ink) !important;
+}
+
+[data-lw="shelf"] > :first-child {
+  border-bottom: 1px solid var(--ln-rule);
+  padding-bottom: 6px;
+}
+
+[data-lw="artwork"] {
+  outline: 1px solid var(--ln-ink);
+  outline-offset: -1px;
+  box-shadow: var(--lw-shadow-artwork) !important;
+}
+
+[data-lw="plugin-store-card"],
+[data-lw="stats-card"],
+[data-lw="stats-tile"],
+[data-lw="settings-page"] .lw-settings-group {
+  background: var(--ln-sheet-bg) !important;
+  border: 1px solid var(--ln-ink) !important;
+  box-shadow: var(--lw-shadow-flyout) !important;
+  backdrop-filter: none !important;
+}
+
+[data-lw="plugin-store-card"]:hover {
+  box-shadow: 6px 6px 0 0 var(--ln-offset) !important;
+  transform: translate(-2px, -2px);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+[data-lw="stats-tile-value"] {
+  font-family: var(--ln-serif) !important;
+  font-weight: 600 !important;
+  color: var(--ln-ink) !important;
+}
+
+[data-lw="stats-bar"],
+[data-lw="stats-rank-bar"],
+[data-lw="stats-genre-bar"],
+[data-lw="stats-persona-meter"] {
+  border-radius: 0 !important;
+}
+
+/* ==========================================================================
+   6. Track list: a credits page
+   ========================================================================== */
+
+[data-lw="track-table"] {
+  background: transparent !important;
+}
+
+[data-lw="track-row"] {
+  border-radius: 0 !important;
+  border-bottom: 1px dotted var(--ln-rule) !important;
+  transition: background-color 120ms ease;
+}
+
+[data-lw="track-row"]:hover {
+  background: var(--ln-wash) !important;
+}
+
+[data-lw="track-row"][data-active="true"] {
+  background: var(--lw-accent-subtle) !important;
+}
+
+[data-lw="track-row"][data-active="true"] * {
+  color: var(--ln-stamp-ink) !important;
+}
+
+[data-lw="track-row"] [data-lw="artwork"] {
+  box-shadow: none !important;
+}
+
+[data-lw="track-album"],
+[data-lw="track-row"] time,
+[data-lw="track-row"] .tabular-nums {
+  font-family: var(--ln-mono) !important;
+  font-size: 12px !important;
+  color: var(--ln-ink-3) !important;
+}
+
+/* ==========================================================================
+   7. Player bar, seekbar, queue
+   ========================================================================== */
+
+[data-lw="player-bar"],
+[data-lw="immersive-player-dock"] {
+  background: var(--ln-board-bg) !important;
+  border-top: 3px double var(--ln-rule) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+[data-lw="player-bar"] [data-lw="artwork"] {
+  box-shadow: 3px 3px 0 0 var(--ln-rule) !important;
+}
+
+[data-lw="player-controls"] button {
+  color: var(--ln-ink) !important;
+}
+
+/* The big play button reads as a square rubber stamp */
+[data-lw="player-controls"] button[aria-label*="Play" i],
+[data-lw="player-controls"] button[aria-label*="Pause" i] {
+  background: var(--ln-stamp) !important;
+  color: var(--ln-on-stamp) !important;
+  box-shadow: inset 0 0 0 2px var(--ln-sheet), inset 0 0 0 3px color-mix(in srgb, var(--ln-on-stamp) 45%, transparent) !important;
+}
+
+[data-lw="player-seekbar"] {
+  font-family: var(--ln-mono) !important;
+  font-size: 11.5px !important;
+  color: var(--ln-ink-3) !important;
+}
+
+[data-lw="player-seekbar"] .lw-slider,
+.lw-slider {
+  --lw-slider-track: var(--ln-rule);
+  --lw-slider-fill: var(--ln-ink);
+}
+
+[data-lw="queue-panel"],
+[data-lw="equalizer-panel"] {
+  background: var(--ln-sheet-bg) !important;
+  border-left: 1px solid var(--ln-rule) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+[data-lw="mini-player"] {
+  background: var(--ln-board-bg) !important;
+  border: 1px solid var(--ln-ink) !important;
+  box-shadow: var(--lw-shadow-flyout) !important;
+}
+
+/* ==========================================================================
+   8. Now Playing and lyrics: the printed lyric sheet
+   ========================================================================== */
+
+[data-lw="now-playing"] {
+  background: var(--ln-paper-bg) !important;
+}
+
+/* The album-colour backdrop lives in ambient-stage's children; a printed sheet has none */
+[data-lw="ambient-stage"] {
+  opacity: 0 !important;
+}
+
+[data-lw="glass-stage"] {
+  background: transparent !important;
+  backdrop-filter: none !important;
+}
+
+/* The cover (image or music video) sits in a wrapper with an inline 18px radius */
+
+/* One paper backing, on the cover itself, so it lines up for both shapes */
+[data-lw="now-playing"] .now-cover {
+  box-shadow: var(--lw-shadow-artwork) !important;
+}
+
+[data-lw="now-playing"] .now-cover [data-lw="artwork"] {
+  box-shadow: none !important;
+  outline: none;
+}
+
+[data-lw="lyrics-view"] {
+  font-family: var(--ln-serif) !important;
+}
+
+[data-lw="lyrics-line"] .lw-lyric-main {
+  font-family: var(--ln-serif) !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.01em;
+  transition: color 240ms ease, opacity 240ms ease;
+}
+
+[data-lw="lyrics-line"]:not([data-active="true"]) .lw-lyric-main {
+  color: var(--ln-ink-3) !important;
+  filter: none !important;
+  text-shadow: none !important;
+}
+
+[data-lw="lyrics-line"][data-active="true"] .lw-lyric-main,
+[data-lw="lyrics-line"][data-active="true"] .lw-lyric-main > span {
+  color: var(--ln-ink) !important;
+  font-style: italic;
+  text-shadow: none !important;
+}
+
+/* Animation styles (Kinetic Pop etc.) write a dark glow inline on every word; print has no glow */
+[data-lw="lyrics-view"] .lw-syl,
+[data-lw="lyrics-view"] .lw-syl span,
+[data-lw="lyrics-view"] .lyric-word {
+  text-shadow: none !important;
+  filter: none !important;
+}
+
+[data-lw="mini-player-lyrics"] {
+  font-family: var(--ln-serif) !important;
+}
+
+/* ==========================================================================
+   9. Menus, popovers, palette
+   ========================================================================== */
+
+[data-lw="context-menu"],
+[data-lw="command-palette"],
+.lw-popover,
+.lw-flyout-surface {
+  background: var(--ln-sheet-bg) !important;
+  border: 1px solid var(--ln-ink) !important;
+  box-shadow: var(--lw-shadow-flyout) !important;
+  backdrop-filter: none !important;
+}
+
+/* Menus and popovers get a dark "haze" layer from a pseudo-element; print them on plain paper */
+.lw-popover::before,
+.lw-popover::after,
+.lw-flyout-surface::before,
+.lw-flyout-surface::after {
+  background: var(--ln-sheet-bg) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+}
+
+[data-lw="command-palette"] {
+  box-shadow: var(--lw-shadow-modal) !important;
+}
+
+.lw-menu-row {
+  border-radius: 0 !important;
+}
+
+.lw-menu-row:hover {
+  background: var(--ln-stamp) !important;
+  color: var(--ln-on-stamp) !important;
+}
+
+.lw-menu-hint,
+.lw-tooltip {
+  font-family: var(--ln-mono) !important;
+}
+
+.lw-tooltip {
+  background: var(--ln-ink) !important;
+  color: var(--ln-paper) !important;
+  border-radius: 0 !important;
+}
+
+.lw-menu-sep {
+  background: var(--ln-rule) !important;
+}
+
+.lw-text-field {
+  background: var(--ln-sheet-bg) !important;
+  border: 1px solid var(--ln-rule) !important;
+  color: var(--ln-ink) !important;
+}
+
+/* The app draws many controls in translucent white, made for its dark stage.
+   On paper that is invisible, so they become ink washes. */
+[class*="bg-white/"] {
+  background-color: var(--ln-wash) !important;
+}
+
+[class*="bg-white/16"],
+[class*="bg-white/20"],
+[class*="bg-white/25"] {
+  background-color: var(--ln-sheet) !important;
+  box-shadow: 0 0 0 1px var(--ln-ink) !important;
+}
+
+[class*="border-white/"] {
+  border-color: var(--ln-rule) !important;
+}
+
+.np-more-btn,
+.np-quick-btn,
+.np-tile {
+  box-shadow: inset 0 0 0 1px var(--ln-rule) !important;
+}
+
+.np-more-btn,
+.lw-fluent-control,
+.lw-select-trigger {
+  background-color: var(--ln-wash) !important;
+}
+
+.lw-fluent-control,
+.lw-select-trigger {
+  box-shadow: inset 0 0 0 1px var(--ln-rule) !important;
+}
+
+.lw-switch-track {
+  box-shadow: inset 0 0 0 1px var(--ln-ink-3) !important;
+}
+
+/* Settings: the card is square, so its header and body must be too */
+.lw-settings-group-head,
+.lw-settings-group-body {
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+.lw-settings-group-head {
+  border-bottom: 1px solid var(--ln-rule-soft) !important;
+}
+
+/* Like hearts in track lists use the danger colour; ink them with the stamp instead */
+[data-lw="track-row"] [class*="text-[var(--lw-danger)]"] {
+  color: var(--ln-stamp) !important;
+}
+
+
+/* ==========================================================================
+   10. Sleeve page (built by theme.js)
+   ========================================================================== */
+
+.ln-sleeve-page {
+  height: 100%;
+  overflow-y: auto;
+  padding: 40px 32px 56px;
+  box-sizing: border-box;
+}
+
+.ln-sleeve {
+  position: relative;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 28px 36px 24px;
+  background: var(--ln-sheet-bg);
+  border: 1px solid var(--ln-rule);
+  box-shadow: 8px 8px 0 -1px var(--ln-paper-deep), 8px 8px 0 0 var(--ln-rule);
+  color: var(--ln-ink);
+}
+
+.ln-sleeve-head,
+.ln-sleeve-foot,
+.ln-sleeve-tech,
+.ln-side .ln-no,
+.ln-side .ln-dur {
+  font-family: var(--ln-mono);
+  font-size: 11.5px;
+  color: var(--ln-ink-3);
+}
+
+.ln-sleeve-head {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 3px double var(--ln-rule);
+}
+
+.ln-sleeve-top {
+  display: grid;
+  grid-template-columns: minmax(180px, 300px) 1fr;
+  gap: 32px;
+  align-items: end;
+  padding: 28px 0;
+  border-bottom: 1px solid var(--ln-rule);
+}
+
+.ln-sleeve-cover {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 1;
+  background: var(--ln-card-bg);
+  outline: 1px solid var(--ln-rule);
+  outline-offset: -1px;
+  box-shadow: var(--lw-shadow-artwork);
+}
+
+.ln-sleeve-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A round rubber stamp, slightly crooked, inked over the cover's corner */
+.ln-stamp {
+  position: absolute;
+  right: -22px;
+  bottom: -18px;
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  padding: 0 14px;
+  box-sizing: border-box;
+  border: 3px solid var(--ln-stamp);
+  box-shadow: inset 0 0 0 4px var(--ln-sheet), inset 0 0 0 6px var(--ln-stamp), 3px 3px 0 0 var(--ln-rule);
+  /* Solid paper behind the ink: over dark artwork a translucent stamp vanishes */
+  background: var(--ln-sheet-bg);
+  color: var(--ln-stamp);
+  font: 600 12px/1.2 var(--ln-mono);
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+  transform: rotate(-14deg);
+}
+
+.ln-sleeve-meta h1 {
+  margin: 0;
+  font: 600 clamp(32px, 4.4vw, 56px) / 1.02 var(--ln-serif);
+  letter-spacing: -0.03em;
+}
+
+.ln-sleeve-artist {
+  margin: 10px 0 0;
+  font: italic 500 20px var(--ln-serif);
+  color: var(--ln-ink-2);
+}
+
+.ln-sleeve-album {
+  margin: 4px 0 0;
+  color: var(--ln-ink-2);
+}
+
+.ln-sleeve-tech {
+  margin: 14px 0 0;
+}
+
+.ln-sleeve-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  padding: 20px 0 8px;
+}
+
+.ln-side h2 {
+  margin: 0 0 8px;
+  font: italic 600 18px var(--ln-serif);
+}
+
+.ln-side ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ln-side button {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  grid-template-areas: "no title dur" "no artist dur";
+  column-gap: 8px;
+  width: 100%;
+  padding: 7px 4px;
+  border: 0;
+  border-bottom: 1px dotted var(--ln-rule);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ln-side button:hover {
+  background: var(--ln-wash);
+}
+
+.ln-side .ln-no { grid-area: no; padding-top: 2px; }
+.ln-side .ln-dur { grid-area: dur; padding-top: 2px; }
+
+.ln-side .ln-title,
+.ln-side .ln-artist {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ln-side .ln-title { grid-area: title; font-weight: 500; }
+.ln-side .ln-artist { grid-area: artist; font-size: 12.5px; color: var(--ln-ink-2); }
+
+.ln-side .is-current .ln-title,
+.ln-side .is-current .ln-no {
+  color: var(--ln-stamp);
+}
+
+.ln-side .is-current .ln-title {
+  font-family: var(--ln-serif);
+  font-style: italic;
+  font-weight: 600;
+}
+
+.ln-sleeve-foot {
+  margin-top: 16px;
+  padding-top: 10px;
+  border-top: 3px double var(--ln-rule);
+  text-align: center;
+}
+
+.ln-sleeve-empty {
+  margin: 40px 0;
+  font: italic 20px var(--ln-serif);
+  color: var(--ln-ink-2);
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .ln-sleeve-top,
+  .ln-sleeve-sides {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   11. Motion
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  [data-lw="plugin-store-card"]:hover {
+    transform: none;
+  }
+}
+
+/* ==========================================================================
+   12. Everything is paper
+   Surfaces the app paints with its own tokens get a stock too; solid colours are ink pressed
+   into stock; images are printed into the grain. Video and canvas are left alone.
+   ========================================================================== */
+
+/* Wrappers the app paints with the plain page colour get the page paper. */
+:is([class^="bg-[var(--lw-bg)]"], [class*=" bg-[var(--lw-bg)]"]):not([data-lw="app-shell"]) {
+  background: var(--ln-paper-bg) !important;
+}
+
+:is([class^="bg-[var(--lw-surface)]"], [class*=" bg-[var(--lw-surface)]"]) {
+  background: var(--ln-card-bg) !important;
+}
+
+:is(
+  [class^="bg-[var(--lw-surface-raised)]"], [class*=" bg-[var(--lw-surface-raised)]"],
+  [class^="bg-[var(--lw-surface-overlay)]"], [class*=" bg-[var(--lw-surface-overlay)]"],
+  [class^="bg-[var(--lw-panel-translucent)]"], [class*=" bg-[var(--lw-panel-translucent)]"]
+) {
+  background: var(--ln-sheet-bg) !important;
+}
+
+[data-lw="player-controls"] button[aria-label*="Play" i],
+[data-lw="player-controls"] button[aria-label*="Pause" i],
+.lw-menu-row:hover,
+.lw-tooltip,
+.ln-stamp,
+:is([class^="bg-[var(--lw-accent)]"], [class*=" bg-[var(--lw-accent)]"]) {
+  background-image: var(--ln-tex-ink) !important;
+  background-size: 384px !important;
+  background-blend-mode: multiply !important;
+}
+
+img {
+  -webkit-mask-image: var(--ln-ink-mask);
+  mask-image: var(--ln-ink-mask);
+  -webkit-mask-size: 384px;
+  mask-size: 384px;
+}
+
+/* ==========================================================================
+   13. Home as a front page: The LastWave
+   ========================================================================== */
+
+.ln-masthead {
+  margin: 0 0 22px;
+  padding: 6px 0 0;
+  color: var(--ln-ink);
+  text-align: center;
+}
+
+.ln-mast-ears,
+.ln-mast-dateline {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  font-family: var(--ln-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ln-ink-2);
+}
+
+.ln-mast-ears > :first-child,
+.ln-mast-dateline > :first-child {
+  text-align: left;
+}
+
+.ln-mast-ears > :last-child,
+.ln-mast-dateline > :last-child {
+  text-align: right;
+}
+
+.ln-mast-motto {
+  font-family: var(--ln-serif);
+  font-style: italic;
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.ln-mast-title {
+  margin: 4px 0 8px !important;
+  font-family: "UnifrakturMaguntia", "Old English Text MT", var(--ln-serif) !important;
+  font-weight: 400 !important;
+  font-size: clamp(44px, 7.5vw, 104px) !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+  color: var(--ln-ink) !important;
+}
+
+.ln-mast-dateline {
+  padding: 6px 0;
+  border-top: 3px double var(--ln-ink);
+  border-bottom: 1px solid var(--ln-ink);
+}
+
+.ln-mast-playing {
+  max-width: 52ch;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ln-ink);
+}
+
+@media (max-width: 760px) {
+  .ln-mast-motto,
+  .ln-mast-playing {
+    display: none;
+  }
+  .ln-mast-ears,
+  .ln-mast-dateline {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Every sheet of paper is cut out: an ink edge and a hard offset shadow, like the menus.
+   Pills and round controls stay flat. */
+:is(
+  [class^="bg-[var(--lw-surface"], [class*=" bg-[var(--lw-surface"],
+  [class^="bg-[var(--lw-panel"], [class*=" bg-[var(--lw-panel"],
+  [data-lw="queue-panel"], [data-lw="equalizer-panel"], [data-lw="mini-player"],
+  .lw-text-field, .ln-sleeve-cover
+):not([class*="rounded-full"]) {
+  border: 1px solid var(--ln-ink) !important;
+  box-shadow: var(--lw-shadow-flyout) !important;
+}
+
+/* Smaller cut-outs: chips, tiles and buttons that paint their own ground */
+.recent-search-row,
+.mood-tile,
+.np-tile,
+.np-quick-btn,
+.np-more-btn,
+.lw-fluent-control,
+.lw-select-trigger,
+.lw-btn-label[class*="bg-[var(--lw-surface)]"],
+.lw-btn-label[class*="bg-[var(--lw-accent)]"],
+[class*="bg-[var(--lw-accent-subtle)]"],
+[class*="bg-white/8"]:not([class*="rounded-full"]) {
+  border: 1px solid var(--ln-ink) !important;
+  box-shadow: 3px 3px 0 0 var(--ln-offset) !important;
+}
+
+/* ==========================================================================
+   14. Home: the front page
+   A three-column news grid. The lead story and the carousels run across the page; quick-pick
+   lists become narrow news columns, packed side by side with column rules between them.
+   ========================================================================== */
+
+[data-lw="home-page"] {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: row dense;
+  column-gap: 40px;
+  row-gap: 26px;
+  overflow-x: clip;
+  font-family: var(--ln-news) !important;
+}
+
+[data-lw="home-page"] > * {
+  grid-column: 1 / -1;
+  margin: 0 !important;
+  min-width: 0;
+}
+
+/* News columns */
+[data-lw="home-page"] > .lw-enter:has(.quick-picks-grid) {
+  grid-column: auto;
+  position: relative;
+}
+
+[data-lw="home-page"] > .lw-enter:has(.quick-picks-grid)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -20px;
+  border-left: 1px solid var(--ln-rule);
+}
+
+[data-lw="home-page"] .quick-picks-grid {
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 0 !important;
+}
+
+[data-lw="home-page"] .quick-picks-grid > * {
+  border-bottom: 1px dotted var(--ln-rule) !important;
+}
+
+/* Section heads: a heavy rule, an all-caps headline, a thin rule. */
+[data-lw="home-page"] section:not(.ln-masthead) > :first-child:not(:only-child) {
+  border-top: 3px solid var(--ln-ink);
+  border-bottom: 1px solid var(--ln-ink);
+  padding: 6px 0 5px !important;
+  margin-bottom: 12px !important;
+}
+
+[data-lw="home-page"] :is(h1, h2, h3) {
+  font-family: var(--ln-headline) !important;
+  font-style: normal !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  color: var(--ln-ink) !important;
+}
+
+[data-lw="home-page"] section > :first-child :is(h2, h3) {
+  font-size: 19px !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em !important;
+}
+
+[data-lw="home-page"] :is(p, span, a, button, div) {
+  font-family: inherit;
+}
+
+/* The lead story: no card, a full-width story under the masthead with its own rules. */
+[data-lw="home-page"] > .lw-enter > section[class*="bg-[var(--lw-surface)]"] {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 3px double var(--ln-ink) !important;
+  box-shadow: none !important;
+  padding: 4px 0 22px !important;
+}
+
+[data-lw="home-page"] > .lw-enter > section[class*="bg-[var(--lw-surface)]"] [class*="blur-3xl"] {
+  display: none !important;
+}
+
+[data-lw="home-page"] > .lw-enter > section[class*="bg-[var(--lw-surface)]"] :is(h1, h2, h3) {
+  font-size: clamp(34px, 3.6vw, 54px) !important;
+  line-height: 1.02 !important;
+}
+
+[data-lw="home-page"] > .lw-enter > section[class*="bg-[var(--lw-surface)]"] .lg\:flex-row > :last-child {
+  border-left: 1px solid var(--ln-rule);
+  padding-left: 24px;
+}
+
+[data-lw="home-page"] [data-lw="hero-header"] h1 {
+  font-size: clamp(24px, 2.4vw, 34px) !important;
+  font-style: italic !important;
+  font-weight: 400 !important;
+}
+
+@media (max-width: 1100px) {
+  [data-lw="home-page"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  [data-lw="home-page"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-lw="home-page"] > .lw-enter:has(.quick-picks-grid)::before {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   15. Bars and the fullscreen dock
+   ========================================================================== */
+
+/* The player bar and title bar paint a flat inner layer over their board paper. */
+[data-lw="player-bar"] .dock-backdrop,
+[data-lw="title-bar"] .title-bar {
+  background: transparent !important;
+  backdrop-filter: none !important;
+}
+
+/* Fullscreen: just the controls on the page, no container around them. */
+[data-lw="immersive-player-dock"],
+[data-lw="immersive-player-dock"]::before,
+[data-lw="immersive-player-dock"]::after {
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Fullscreen: no thumbnail in the controls; the title sits top-left beside "Now playing". */
+[data-lw="immersive-player-dock"] [data-lw="artwork"] {
+  display: none !important;
+}
+
+[data-lw="immersive-player-dock"] .immersive-dock-left > .min-w-0 {
+  display: none !important;
+}
+
+/* The title, written by theme.js beside the "Now playing" label. */
+.ln-np-title {
+  margin-left: 14px;
+  padding-left: 14px;
+  border-left: 1px solid var(--ln-rule);
+  font-family: var(--ln-headline);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ln-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 50vw;
+}
+
+.ln-np-title .ln-np-artist {
+  margin-left: 8px;
+  font-family: var(--ln-news);
+  font-weight: 400;
+  font-style: italic;
+  color: var(--ln-ink-2);
+}
+
+/* Equal, narrow side columns keep the transport centred and the like button and volume close by. */
+[data-lw="immersive-player-dock"] .immersive-dock-left,
+[data-lw="immersive-player-dock"] .immersive-dock-right {
+  flex: 0 0 116px !important;
+  min-width: 0;
+  width: auto !important;
+}
+
+[data-lw="immersive-player-dock"] .immersive-dock-left {
+  justify-content: flex-start;
+}
+
+[data-lw="immersive-player-dock"] .immersive-dock-right {
+  justify-content: flex-end;
+}
+
+[data-lw="immersive-player-dock"] .immersive-dock-center {
+  flex: 0 0 auto !important;
+}
+
+[data-lw="immersive-player-dock"] {
+  justify-content: center !important;
+  column-gap: 18px !important;
+}
+
+/* Fullscreen volume: hidden until the speaker is hovered (or the slider focused), then it stands
+   up above the speaker as a small vertical card. Rotating the horizontal slider keeps the app's
+   own control working: min at the bottom, max at the top. */
+[data-lw="immersive-player-dock"] .immersive-dock-right {
+  position: relative;
+}
+
+[data-lw="immersive-player-dock"] .immersive-dock-right > [class*="w-[74px]"] {
+  /* 120x34 card, centred over the speaker (x=102 of the 116px column) and resting on its top
+     edge once turned upright, so the pointer never crosses a gap between icon and slider. */
+  position: absolute;
+  left: 42px;
+  top: -77px;
+  width: 120px !important;
+  height: 34px;
+  padding: 7px 14px;
+  box-sizing: border-box;
+  transform: rotate(-90deg);
+  background: var(--ln-sheet-bg);
+  border: 1px solid var(--ln-ink);
+  box-shadow: -4px 4px 0 0 var(--ln-offset); /* reads as 4px 4px once rotated */
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 120ms ease, visibility 0s linear 120ms;
+  z-index: 5;
+}
+
+[data-lw="immersive-player-dock"] .immersive-dock-right:is(:hover, :focus-within) > [class*="w-[74px]"] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 120ms ease;
+}
+
+/* Selected filter chips (Store tabs and the like): a solid cobalt stamp, not a washed-out pill */
+.lw-btn-label[aria-pressed="true"],
+.lw-btn-label[aria-selected="true"] {
+  background: var(--ln-tex-ink) 0 0 / 384px repeat, var(--ln-stamp) !important;
+  background-blend-mode: multiply !important;
+  color: var(--ln-on-stamp) !important;
+  border: 1px solid var(--ln-ink) !important;
+  box-shadow: 3px 3px 0 0 var(--ln-offset) !important;
+  filter: none !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+
+.lw-btn-label[aria-pressed="true"] *,
+.lw-btn-label[aria-selected="true"] * {
+  color: inherit !important;
+}
+
+/* Segmented pickers (Stats time range and the like): a pill that holds buttons becomes a
+   square ruled box, cut out like the rest. */
+[class*="rounded-full"]:has(> button + button) {
+  border: 1px solid var(--ln-ink) !important;
+  box-shadow: 3px 3px 0 0 var(--ln-offset) !important;
+}
