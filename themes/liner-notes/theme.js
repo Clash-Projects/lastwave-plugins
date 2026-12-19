@@ -229,18 +229,20 @@ offs.push(() => {
  * cross-faded so it tiles without seams, and each tile becomes a CSS variable (--ln-tex-<stock>)
  * that theme.css lays under a surface's content, so the paper scrolls with it and never tints art.
  * --ln-ink-mask is derived from the ink stock and prints images into the grain.
- * Baked tiles are cached in IndexedDB, so only the first launch (or a change to STOCKS) pays for the bake.
+ * The Night Edition variant bakes the same stocks as carbon paper. Tiles are cached in IndexedDB per
+ * edition, so only the first launch of each (or a change to STOCKS) pays for the bake.
  * Until a tile is ready, surfaces show their plain paper colour. Video and canvas are never touched. */
 const root = document.documentElement;
+let paperGen = 0; // bumped per load; a bake that sees a newer number stops
 let paperGone = false;
 const tileUrls = [];
 const STOCK_VARS = ['--ln-tex', '--ln-tex-bond', '--ln-tex-laid', '--ln-tex-board', '--ln-tex-ink', '--ln-ink-mask'];
-offs.push(() => {
-  paperGone = true;
-  tileUrls.forEach((u) => URL.revokeObjectURL(u));
+const clearPaper = () => {
+  tileUrls.splice(0).forEach((u) => URL.revokeObjectURL(u));
   STOCK_VARS.forEach((v) => root.style.removeProperty(v));
   root.classList.remove('ln-paper-live');
-});
+};
+offs.push(() => { paperGone = true; clearPaper(); });
 
 // Each stock: tile size and bump size in css px, colours, and shader settings over BASE.
 const BASE = {
@@ -304,9 +306,23 @@ const useTile = (v, blob) => {
   if (v === '--ln-tex') root.classList.add('ln-paper-live');
 };
 
-// Tile cache: one IndexedDB record of { var: Blob }, keyed by the stock recipe and pixel ratio.
+// Night Edition: the same stocks as carbon paper. The ink stock stays white, it is multiplied.
+const NIGHT = {
+  '--ln-tex': { paper: '#2a2b2e', shadow: '#111214' },
+  '--ln-tex-bond': { paper: '#313236', shadow: '#1a1b1e' },
+  '--ln-tex-laid': { paper: '#2d2e32', shadow: '#17181b' },
+  '--ln-tex-board': { paper: '#26272a', shadow: '#0e0f11' },
+};
+const stocksFor = (edition) => (edition === 'night' ? STOCKS.map((s) => ({ ...s, ...NIGHT[s.v] })) : STOCKS);
+const getEdition = () => {
+  let v = null;
+  try { v = LastWave.theme?.getVariant?.(); } catch {}
+  return (v || root.getAttribute('data-lw-theme-variant')) === 'night' ? 'night' : 'day';
+};
+
+// Tile cache: one IndexedDB record of { var: Blob } per edition, keyed by recipe and pixel ratio.
 const DPR = Math.min(devicePixelRatio || 1, 2);
-const CACHE_KEY = `v1|${DPR}|${JSON.stringify(STOCKS)}`;
+const cacheKey = (stocks) => `v1|${DPR}|${JSON.stringify(stocks)}`;
 const idb = (mode, fn) => new Promise((resolve, reject) => {
   const open = indexedDB.open('liner-notes-paper', 1);
   open.onupgradeneeded = () => open.result.createObjectStore('tiles');
@@ -319,9 +335,9 @@ const idb = (mode, fn) => new Promise((resolve, reject) => {
     tx.onerror = tx.onabort = () => { db.close(); reject(tx.error); };
   };
 });
-const readCache = () => idb('readonly', (st) => st.get('stocks'))
-  .then((rec) => (rec && rec.key === CACHE_KEY ? rec.tiles : null)).catch(() => null);
-const writeCache = (tiles) => idb('readwrite', (st) => st.put({ key: CACHE_KEY, tiles }, 'stocks')).catch(() => {});
+const readCache = (id, key) => idb('readonly', (st) => st.get(id))
+  .then((rec) => (rec && rec.key === key ? rec.tiles : null)).catch(() => null);
+const writeCache = (id, key, tiles) => idb('readwrite', (st) => st.put({ key, tiles }, id)).catch(() => {});
 
 const bake = async (P, noise, s) => {
   const host = document.createElement('div');
@@ -350,10 +366,16 @@ const bake = async (P, noise, s) => {
   }
 };
 
-(async () => {
+const loadPaper = async (edition) => {
+  const gen = ++paperGen;
+  const stale = () => paperGone || gen !== paperGen;
+  clearPaper(); // plain colour of the new edition until its tiles are ready, never the old edition's
+  const stocks = stocksFor(edition);
+  const id = `stocks-${edition}`;
+  const key = cacheKey(stocks);
   try {
-    const cached = await readCache();
-    if (paperGone) return;
+    const cached = await readCache(id, key);
+    if (stale()) return;
     if (cached) {
       STOCK_VARS.forEach((v) => cached[v] && useTile(v, cached[v]));
       return;
@@ -362,11 +384,13 @@ const bake = async (P, noise, s) => {
     const P = loadPaperShaders();
     const noise = P.getShaderNoiseTexture();
     await noise.decode();
-    for (const s of STOCKS) {
-      if (paperGone) return;
+    for (const s of stocks) {
+      if (stale()) return;
       const { canvas, img } = await bake(P, noise, s);
-      if (paperGone) return;
-      useTile(s.v, tiles[s.v] = await toBlob(canvas));
+      if (stale()) return;
+      const blob = await toBlob(canvas);
+      if (stale()) return;
+      useTile(s.v, tiles[s.v] = blob);
       if (s.v === '--ln-tex-ink') {
         // Ink mask: full opacity on the paper's crowns, up to ~14% paper showing through in the pits.
         const d = img.data;
@@ -377,14 +401,31 @@ const bake = async (P, noise, s) => {
         }
         const ctx = canvas.getContext('2d');
         ctx.putImageData(img, 0, 0);
-        useTile('--ln-ink-mask', tiles['--ln-ink-mask'] = await toBlob(canvas));
+        const mask = await toBlob(canvas);
+        if (stale()) return;
+        useTile('--ln-ink-mask', tiles['--ln-ink-mask'] = mask);
       }
     }
-    writeCache(tiles);
+    writeCache(id, key, tiles);
   } catch (err) {
     console.warn('[liner-notes] paper shader unavailable, surfaces stay plain paper', err);
   }
-})();
+};
+
+let edition = getEdition();
+loadPaper(edition);
+const onEdition = () => {
+  const next = getEdition();
+  if (next !== edition) loadPaper((edition = next));
+};
+try {
+  const off = LastWave.theme?.onVariantChange?.(onEdition);
+  if (typeof off === 'function') offs.push(off);
+} catch {}
+// The variant also lands on <html>; watch it in case the API above is missing.
+const editionObserver = new MutationObserver(onEdition);
+editionObserver.observe(root, { attributes: true, attributeFilter: ['data-lw-theme-variant'] });
+offs.push(() => editionObserver.disconnect());
 
 // Scrolling panes carry their own copy of the paper (background-attachment: local), lined up
 // with the window so nothing jumps when a pane is first tagged.

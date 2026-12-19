@@ -1,5 +1,5 @@
 /* Liner Notes — a printed record booklet for LastWave 3.0 (apiVersion: 1)
- * One look only: paper is never black. Fonts are loaded by theme.js;
+ * Day Edition on white stock, Night Edition (variant) on carbon paper. Fonts are loaded by theme.js;
  * every stack falls back to fonts Windows already has. */
 
 /* ==========================================================================
@@ -99,6 +99,32 @@
   --lw-shadow-artwork: 4px 4px 0 0 var(--ln-offset);
   --lw-shadow-flyout: 4px 4px 0 0 var(--ln-offset);
   --lw-shadow-modal: 6px 6px 0 0 var(--ln-offset);
+}
+
+/* Night Edition (variant "night"): the same booklet printed on carbon paper in chalk-white ink.
+   theme.js bakes dark stocks to match; everything below reads these tokens. */
+:root[data-lw-theme-variant="night"] {
+  color-scheme: dark;
+  --ln-paper: #232427;
+  --ln-paper-deep: #1a1b1d;
+  --ln-sheet: #2b2c30;
+  --ln-card: #27282c;
+  --ln-ink: #ebeae4;
+  --ln-ink-2: #b8b9bc;
+  --ln-ink-3: #8a8c91;
+  --ln-rule: rgb(235 234 228 / 0.2);
+  --ln-rule-soft: rgb(235 234 228 / 0.1);
+  --ln-stamp: #7489ff;
+  --ln-stamp-ink: #9cabff;
+  --ln-on-stamp: #0e1120;
+  --ln-wash: rgb(235 234 228 / 0.06);
+  --ln-wash-2: rgb(235 234 228 / 0.11);
+  --ln-offset: rgb(0 0 0 / 0.62);
+  --lw-scrim: rgb(0 0 0 / 0.55);
+  --lw-success: #74c487;
+  --lw-warn: #e3a94f;
+  --lw-warning: #e3a94f;
+  --lw-danger: #ff7a6e;
 }
 
 /* ==========================================================================

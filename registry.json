@@ -1410,18 +1410,40 @@
         "print",
         "light",
         "texture",
-        "minimal"
+        "minimal",
+        "dark"
       ],
       "previews": [
         "previews/home.png",
         "previews/stats.png",
         "previews/sleeve.png",
-        "previews/store.png"
+        "previews/store.png",
+        "previews/night.png"
       ],
       "swatch": [
         "#e8e8e6",
         "#f4f4f3",
         "#2742c4"
+      ],
+      "variants": [
+        {
+          "id": "day",
+          "name": "Day Edition",
+          "swatch": [
+            "#e8e8e6",
+            "#f4f4f3",
+            "#2742c4"
+          ]
+        },
+        {
+          "id": "night",
+          "name": "Night Edition",
+          "swatch": [
+            "#232427",
+            "#2b2c30",
+            "#7489ff"
+          ]
+        }
       ],
       "updatedAt": "2026-12-19",
       "featured": false,
