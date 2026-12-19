@@ -241,8 +241,9 @@ div:has(> [data-lw="sidebar"]) {
   box-shadow: var(--lw-shadow-flyout) !important;
   backdrop-filter: none !important;
   overflow: hidden !important;
-  /* Just above the page (positioned, z auto); menus and dialogs (z-30+) still cover it */
-  z-index: 2 !important;
+  /* Above every page layer (Now Playing stacks its own layers up to ~z-20), still under the
+     title bar (z-30) and menus and dialogs (z-40+) */
+  z-index: 25 !important;
 }
 
 /* Room at the top of every page so nothing starts hidden under the strip */
