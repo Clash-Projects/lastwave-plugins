@@ -219,9 +219,18 @@ const fillArticle = (box) => {
   q('ln-article-date').textContent = new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
   q('ln-article-cap').textContent = t.title ? `${t.album || t.title}. Cover art${t.artist ? `, ${t.artist}` : ''}.` : '';
 };
+// Minimal shares the same stage, so only a stage holding Full Bleed's right-hand lyrics column
+// counts, and the head comes off again if the layout is switched in place.
+const dropArticle = (box) => {
+  box.classList.remove(ARTICLE);
+  box.querySelectorAll(':scope > .ln-article-head, :scope > .ln-article-cap').forEach((n) => n.remove());
+};
 const ensureArticle = () => {
   const box = document.querySelector('[data-lw="now-playing"] > .relative.h-full.w-full.overflow-hidden');
-  if (!box || box.querySelector(':scope > .ln-article-head')) return;
+  if (!box) return;
+  const bleed = !!box.querySelector(':scope > .absolute.top-0.right-0.bottom-0');
+  if (!bleed) { if (box.classList.contains(ARTICLE)) dropArticle(box); return; }
+  if (box.querySelector(':scope > .ln-article-head')) return;
   box.classList.add(ARTICLE);
   const head = document.createElement('header');
   head.className = 'ln-article-head';
