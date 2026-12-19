@@ -10,7 +10,7 @@ LastWave as a printed record booklet and a morning newspaper (`apiVersion: 1`).
 - **Day and Night Editions.** Pick a variant on the Store page. Night prints the same booklet on charcoal carbon paper in chalk-white ink with a lighter cobalt. Each edition's paper is baked and cached separately.
 - **Sleeve page.** A new sidebar page prints the current song and your queue as the back of a record.
 - **Now Playing as an article.** In the Full Bleed and Minimal layouts the song is set like a newspaper story: a kicker, the title as the headline, a standfirst and a ruled byline, the cover as a framed and captioned lead photo, and the lyrics as the body copy.
-- **Quiet fullscreen.** Fullscreen keeps the controls under the lyrics and hides the corner buttons until the mouse moves. In the classic layout the title sits next to "Now playing" and volume pops up vertically on hover.
+- **Quiet fullscreen.** In fullscreen, Full Bleed keeps the controls under the lyrics, and every layout hides the corner buttons until the mouse moves. In the classic layout the title sits next to "Now playing" and volume pops up vertically on hover.
 
 ## Install locally
 
