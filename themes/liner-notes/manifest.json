@@ -1,0 +1,52 @@
+{
+  "id": "liner-notes",
+  "name": "Liner Notes",
+  "type": "theme",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "minAppVersion": "3.0.0",
+  "author": {
+    "name": "Arshpreet Singh",
+    "github": "arshsaini04"
+  },
+  "description": "The app as a record's printed booklet: textured newsprint with fibres and grain, Fraunces serif headings, typewriter-mono credits, hairline double rules and a cobalt ink-stamp accent, plus a Sleeve page that prints the current song and your queue as the back of a record.",
+  "tags": [
+    "editorial",
+    "paper",
+    "serif",
+    "print",
+    "texture",
+    "minimal",
+    "light",
+    "dark"
+  ],
+  "previews": [],
+  "swatch": [
+    "#e8e8e6",
+    "#f4f4f3",
+    "#2742c4"
+  ],
+  "variants": [
+    {
+      "id": "day",
+      "name": "Day Edition",
+      "swatch": [
+        "#e8e8e6",
+        "#f4f4f3",
+        "#2742c4"
+      ]
+    },
+    {
+      "id": "night",
+      "name": "Night Edition",
+      "swatch": [
+        "#232427",
+        "#2b2c30",
+        "#7489ff"
+      ]
+    }
+  ],
+  "updatedAt": "2026-12-19",
+  "entry": "theme.css",
+  "script": "theme.js"
+}
