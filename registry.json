@@ -874,7 +874,7 @@
       "id": "dusk",
       "name": "Dusk",
       "type": "theme",
-      "version": "2.1.0",
+      "version": "2.1.1",
       "apiVersion": 1,
       "minAppVersion": "3.0.0",
       "author": {
@@ -1390,6 +1390,70 @@
           ]
         }
       ]
+    },
+    {
+      "id": "liner-notes",
+      "name": "Liner Notes",
+      "type": "theme",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "Arshpreet Singh",
+        "github": "arshsaini04"
+      },
+      "description": "The app as a record's printed booklet and a morning newspaper: real paper stocks baked with Paper Shaders that scroll with the page, square ink-cut corners and hard offset shadows everywhere, a front-page Home titled The LastWave, a floating paper nav strip, a cobalt ink-stamp accent, and a Sleeve page that prints the current song and your queue as the back of a record.",
+      "tags": [
+        "editorial",
+        "paper",
+        "serif",
+        "print",
+        "light",
+        "texture",
+        "minimal",
+        "dark"
+      ],
+      "previews": [
+        "previews/home.png",
+        "previews/article.png",
+        "previews/stats.png",
+        "previews/sleeve.png",
+        "previews/store.png",
+        "previews/night.png"
+      ],
+      "swatch": [
+        "#e8e8e6",
+        "#f4f4f3",
+        "#2742c4"
+      ],
+      "variants": [
+        {
+          "id": "day",
+          "name": "Day Edition",
+          "swatch": [
+            "#e8e8e6",
+            "#f4f4f3",
+            "#2742c4"
+          ]
+        },
+        {
+          "id": "night",
+          "name": "Night Edition",
+          "swatch": [
+            "#232427",
+            "#2b2c30",
+            "#7489ff"
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-19",
+      "featured": false,
+      "staffPick": false,
+      "stars": 0,
+      "source": "official",
+      "path": "themes/liner-notes",
+      "entry": "theme.css",
+      "script": "theme.js"
     },
     {
       "id": "pixel-night",

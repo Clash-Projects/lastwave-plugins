@@ -2178,8 +2178,104 @@ function queueStageAlignThrottled() {
     queueStageAlign();
   }, wait);
 }
+// Only a landscape video (a music video) fills the window; a portrait Spotify
+// Canvas or motion-art loop stays in the cover. The CSS keys off this flag.
+function markWideVideo() {
+  const np = document.querySelector('[data-lw="now-playing"]');
+  if (!np) return;
+  const v = np.querySelector('video');
+  // A video still loading has no size yet: keep the last answer, or a layout
+  // switch (which rebuilds the video) would drop the video layout mid-load.
+  if (v && !v.videoWidth) return;
+  const wide = !!v && v.videoWidth > v.videoHeight;
+  if ((np.dataset.dkVideo === 'wide') !== wide) {
+    if (wide) np.dataset.dkVideo = 'wide';
+    else delete np.dataset.dkVideo;
+  }
+}
+// Size is known only once metadata loads; media events don't bubble, so capture.
+document.addEventListener('loadedmetadata', markWideVideo, true);
+document.addEventListener('emptied', markWideVideo, true);
+cleanups.push(() => {
+  document.removeEventListener('loadedmetadata', markWideVideo, true);
+  document.removeEventListener('emptied', markWideVideo, true);
+  for (const el of document.querySelectorAll('[data-dk-video]')) delete el.dataset.dkVideo;
+});
+
+// Picking a Now Playing layout makes the app throw its <video> away and load a
+// new one, black for ~0.7s. Hold the last frame on a canvas over that gap and
+// fade it out as the new video starts.
+const GHOST_CLS = 'dk-video-ghost';
+let ghostWatch = null;
+function dropVideoGhost(ghost, fade) {
+  if (ghostWatch) document.removeEventListener('canplay', ghostWatch, true);
+  ghostWatch = null;
+  if (!fade) return ghost.remove();
+  ghost.style.opacity = '0';
+  setTimeout(() => ghost.remove(), 420);
+}
+function holdVideoFrame() {
+  const np = document.querySelector('[data-lw="now-playing"]');
+  const v = np?.querySelector('video');
+  if (!v || v.readyState < 2 || np.dataset.dkVideo !== 'wide') return;
+  for (const old of document.querySelectorAll(`.${GHOST_CLS}`)) old.remove();
+  const ghost = dkEl('canvas', { cls: GHOST_CLS, attrs: { 'aria-hidden': 'true' } });
+  ghost.width = v.videoWidth;
+  ghost.height = v.videoHeight;
+  try {
+    ghost.getContext('2d').drawImage(v, 0, 0);
+  } catch (_) {
+    return;
+  }
+  np.append(ghost);
+  const giveUp = setTimeout(() => dropVideoGhost(ghost, true), 3000);
+  ghostWatch = (e) => {
+    const nv = e.target;
+    if (nv === v || !nv.closest?.('[data-lw="now-playing"]')) return;
+    document.removeEventListener('canplay', ghostWatch, true);
+    ghostWatch = null;
+    // The app fades the new video in; fade the frame only once it's fully
+    // shown underneath, so the two never dip to black together.
+    const waitShown = () => {
+      if (!ghost.isConnected) return;
+      if (nv.isConnected && Number(getComputedStyle(nv).opacity) < 0.99) {
+        requestAnimationFrame(waitShown);
+        return;
+      }
+      clearTimeout(giveUp);
+      dropVideoGhost(ghost, true);
+    };
+    waitShown();
+  };
+  document.addEventListener('canplay', ghostWatch, true);
+  // Clicking the layout already chosen rebuilds nothing: don't freeze the video.
+  setTimeout(() => {
+    if (v.isConnected && ghost.isConnected) {
+      clearTimeout(giveUp);
+      dropVideoGhost(ghost, false);
+    }
+  }, 250);
+}
+const onLayoutPick = (e) => {
+  const btn = e.target.closest?.('[data-lw="now-playing"] button');
+  if (!btn || !/^(Full Bleed|Minimal|Old)$/.test(btn.textContent.trim())) return;
+  holdVideoFrame();
+  // The app keeps the options menu open after a pick, and never hides its
+  // controls (or, through them, Dusk's nav and dock) while it is open.
+  setTimeout(() => {
+    document.querySelector('[data-lw="now-playing"] .np-more-btn[aria-expanded="true"]')?.click();
+  }, 300);
+};
+document.addEventListener('click', onLayoutPick, true);
+cleanups.push(() => {
+  document.removeEventListener('click', onLayoutPick, true);
+  if (ghostWatch) document.removeEventListener('canplay', ghostWatch, true);
+  for (const el of document.querySelectorAll(`.${GHOST_CLS}`)) el.remove();
+});
+
 function placeStageButton() {
   appNpRaf = 0;
+  markWideVideo();
   // Leaving Now Playing any other way also closes the stage.
   if (stageHost && !document.querySelector('[data-lw="now-playing"]')) closeDuskStage();
   // Sit beside the app's top-right controls, not inside them: the app turns

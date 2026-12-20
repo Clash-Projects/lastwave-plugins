@@ -73,7 +73,7 @@
   --lw-rail-collapsed: 0px;
   --lw-rail-expanded: 0px;
   --lw-titlebar-h: 40px;
-  --lw-dock-h: 80px;
+  --lw-dock-h: 66px;
   --lw-track-row-h: 52px;
   --lw-track-art: 38px;
 
@@ -84,7 +84,7 @@
   --dk-video-lyrics-gap: 8px;
   --dk-video-lyrics-clearance: calc(var(--lw-dock-h) + var(--dk-dock-bottom) + var(--dk-video-lyrics-gap));
   --dk-bottom-clearance: calc(var(--lw-dock-h) + var(--dk-dock-bottom) + 14px);
-  --dk-dock-max-w: 940px;
+  --dk-dock-max-w: 1180px;
   --dk-stage-max-w: 1120px;
   --dk-stage-gutter: max(clamp(20px, 3vw, 40px), calc((100% - var(--dk-stage-max-w)) / 2));
 }
@@ -443,6 +443,11 @@ body {
   border-color: var(--lw-accent) !important;
   box-shadow: 0 0 0 3px var(--dk-accent-ring) !important;
   outline: none !important;
+}
+
+/* 26px leaves 7px of breathing room above and below in the 40px title bar. */
+[data-lw="title-bar"] [data-lw="title-search"] {
+  height: 26px !important;
 }
 
 [data-lw="title-search"] .title-search-input:focus-visible,
@@ -1520,25 +1525,22 @@ body {
   -webkit-backdrop-filter: none !important;
 }
 
+/* Left and right share the space equally, so the transport stays centred;
+   the right side never shrinks below its buttons (it used to spill over the
+   transport), and the dock is wide enough for both sides to match. */
 [data-lw="player-bar"] .dock-left {
   flex: 1 1 0 !important;
   min-width: 0 !important;
-  max-width: 280px;
 }
 
 [data-lw="player-bar"] .dock-center {
-  flex: 1.4 1 0 !important;
+  flex: 0 1 360px !important;
   min-width: 0 !important;
-}
-
-[data-lw="player-bar"] .dock-progress {
-  position: relative;
-  top: 4px;
 }
 
 [data-lw="player-bar"] .dock-right {
   flex: 1 1 0 !important;
-  min-width: 0 !important;
+  min-width: max-content !important;
   justify-content: flex-end;
 }
 
@@ -1639,8 +1641,6 @@ body {
 }
 
 [data-lw="player-bar"] .dock-quality-badge {
-  position: relative;
-  top: 5px;
   max-width: none;
   overflow: visible;
   text-overflow: clip;
@@ -1727,7 +1727,9 @@ body {
 [data-lw="player-bar"] [data-lw="player-seekbar"] .dock-slider-thumb::after {
   position: absolute;
   content: "";
-  height: 12px;
+  /* Only ~9px sits between the seekbar and the transport buttons; at its
+     1.32x swell a 6px wave (~8px) stays clear of them. */
+  height: 6px;
   pointer-events: none;
   transform-origin: left bottom;
   opacity: 0.7;
@@ -1893,12 +1895,12 @@ body {
   overflow: hidden;
 }
 
-[data-lw="now-playing"]:has(video) {
+[data-lw="now-playing"][data-dk-video="wide"] {
   isolation: isolate;
   padding-inline: 6px !important;
 }
 
-[data-lw="now-playing"] .now-cover:has(video) {
+[data-lw="now-playing"][data-dk-video="wide"] .now-cover:has(video) {
   position: fixed !important;
   inset: var(--lw-titlebar-h, 40px) 0 0 !important;
   z-index: -1;
@@ -1912,7 +1914,7 @@ body {
   box-shadow: none !important;
 }
 
-[data-lw="now-playing"] video {
+[data-lw="now-playing"][data-dk-video="wide"] video {
   position: fixed !important;
   top: var(--lw-titlebar-h, 40px) !important;
   right: auto !important;
@@ -1930,21 +1932,21 @@ body {
   z-index: -1;
 }
 
-[data-lw="now-playing"]:has([data-lw="immersive-player-dock"]) .now-cover:has(video),
-:root:fullscreen [data-lw="now-playing"] .now-cover:has(video) {
+[data-lw="now-playing"][data-dk-video="wide"]:has([data-lw="immersive-player-dock"]) .now-cover:has(video),
+:root:fullscreen [data-lw="now-playing"][data-dk-video="wide"] .now-cover:has(video) {
   inset: 0 !important;
 }
 
-[data-lw="now-playing"]:has([data-lw="immersive-player-dock"]) video,
-:root:fullscreen [data-lw="now-playing"] video {
+[data-lw="now-playing"][data-dk-video="wide"]:has([data-lw="immersive-player-dock"]) video,
+:root:fullscreen [data-lw="now-playing"][data-dk-video="wide"] video {
   top: 0 !important;
   height: 100vh !important;
   height: 100dvh !important;
 }
 
-[data-lw="now-playing"]:has(video) .now-lyrics,
-[data-lw="now-playing"]:has(video) *:has(video),
-[data-lw="now-playing"]:has(video) *:has(.now-lyrics) {
+[data-lw="now-playing"][data-dk-video="wide"] .now-lyrics,
+[data-lw="now-playing"][data-dk-video="wide"] *:has(video),
+[data-lw="now-playing"][data-dk-video="wide"] *:has(.now-lyrics) {
   background: transparent !important;
   background-image: none !important;
   backdrop-filter: none !important;
@@ -1964,20 +1966,52 @@ body {
   padding-inline: 0 !important;
 }
 
-.lw-dark-stage [data-lw="lyrics-view"].over-video .lw-karaoke-scroll {
+/* Over a music video, synced lyrics show one line at a time. Synced lines can
+   be clicked to seek (cursor-pointer); plain, untimed lyrics can't, and keep
+   the app's normal list, since there is no current line to show. */
+:is(.lw-dark-stage [data-lw="lyrics-view"].over-video, [data-dk-video="wide"]:not(:has(.now-stage)) [data-lw="lyrics-view"]):has(.lw-lyric-btn.cursor-pointer) .lw-karaoke-scroll {
   position: fixed !important;
   right: 0;
   bottom: var(--dk-video-lyrics-clearance) !important;
   left: 0;
-  height: clamp(180px, 10vh, 300px) !important;
+  height: clamp(180px, 30vh, 300px) !important;
   padding: 0 !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
 }
 
-[data-lw="now-playing"]:has([data-lw="immersive-player-dock"][data-idle="true"]) {
-  --dk-video-lyrics-clearance: 8px;
+/* The app scrolls the active line to a different spot in that box each time,
+   so pin the one visible line instead: just above the dock, gliding down
+   when the dock hides and back up when it returns. */
+:is(.lw-dark-stage [data-lw="lyrics-view"].over-video, [data-dk-video="wide"]:not(:has(.now-stage)) [data-lw="lyrics-view"]):has(.lw-lyric-btn.cursor-pointer) [data-lw="lyrics-line"][data-active="true"] {
+  position: fixed !important;
+  right: 0;
+  bottom: var(--dk-video-lyrics-clearance) !important;
+  left: 0;
+  margin: 0 !important;
+  padding-inline: clamp(20px, 6vw, 96px);
+  transition: bottom 360ms var(--dk-ease-out);
 }
 
-.lw-dark-stage [data-lw="lyrics-view"].over-video [data-lw="lyrics-line"] {
+[data-lw="now-playing"]:has([data-lw="immersive-player-dock"][data-idle="true"]),
+[data-lw="now-playing"][data-dk-video="wide"][style*="cursor: none"] {
+  --dk-video-lyrics-clearance: 32px;
+}
+
+/* Windowed, the app's only idle signal is hiding the cursor on Now Playing
+   (it fades its own controls then). Over a music video Dusk's nav and dock
+   fade with them, and return on the next mouse move. */
+:root:has([data-lw="now-playing"][data-dk-video="wide"]) :is([data-lw="sidebar"], [data-lw="player-bar"]) {
+  transition: opacity 320ms var(--dk-ease-out) !important;
+}
+
+:root:has([data-lw="now-playing"][data-dk-video="wide"][style*="cursor: none"]):not(:has(:is([data-lw="sidebar"], [data-lw="player-bar"]):is(:hover, :focus-within))) :is([data-lw="sidebar"], [data-lw="player-bar"]),
+[data-lw="now-playing"][data-dk-video="wide"][style*="cursor: none"] .dk-np-return:not(:focus-visible) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+:is(.lw-dark-stage [data-lw="lyrics-view"].over-video, [data-dk-video="wide"]:not(:has(.now-stage)) [data-lw="lyrics-view"]):has(.lw-lyric-btn.cursor-pointer) [data-lw="lyrics-line"] {
   width: 100% !important;
   align-items: center !important;
   text-align: center !important;
@@ -1985,60 +2019,112 @@ body {
   pointer-events: none;
 }
 
-.lw-dark-stage [data-lw="lyrics-view"].over-video [data-lw="lyrics-line"][data-active="true"] {
+:is(.lw-dark-stage [data-lw="lyrics-view"].over-video, [data-dk-video="wide"]:not(:has(.now-stage)) [data-lw="lyrics-view"]):has(.lw-lyric-btn.cursor-pointer) [data-lw="lyrics-line"][data-active="true"] {
   opacity: 1 !important;
   pointer-events: auto;
 }
 
-.lw-dark-stage [data-lw="lyrics-view"].over-video:not(:has([data-lw="lyrics-line"][data-active="true"])) [data-lw="lyrics-line"]:first-child {
-  opacity: 1 !important;
-  pointer-events: auto;
-}
-
-.lw-dark-stage [data-lw="lyrics-view"].over-video [data-lw="lyrics-line"] > div:not(.lyric-break-collapse) {
+:is(.lw-dark-stage [data-lw="lyrics-view"].over-video, [data-dk-video="wide"]:not(:has(.now-stage)) [data-lw="lyrics-view"]):has(.lw-lyric-btn.cursor-pointer) [data-lw="lyrics-line"] > div:not(.lyric-break-collapse) {
   width: 100% !important;
 }
 
-.lw-dark-stage [data-lw="lyrics-view"].over-video .lw-lyric-btn {
+:is(.lw-dark-stage [data-lw="lyrics-view"].over-video, [data-dk-video="wide"]:not(:has(.now-stage)) [data-lw="lyrics-view"]):has(.lw-lyric-btn.cursor-pointer) .lw-lyric-btn {
   width: 100% !important;
   text-align: center !important;
   transform: none !important;
   transform-origin: center center !important;
 }
 
-.lw-dark-stage [data-lw="lyrics-view"].over-video .lw-lyric-reactor,
-.lw-dark-stage [data-lw="lyrics-view"].over-video .lw-lyric-main,
-.lw-dark-stage [data-lw="lyrics-view"].over-video .lw-lyric-sub {
+:is(.lw-dark-stage [data-lw="lyrics-view"].over-video, [data-dk-video="wide"]:not(:has(.now-stage)) [data-lw="lyrics-view"]):has(.lw-lyric-btn.cursor-pointer) .lw-lyric-reactor,
+:is(.lw-dark-stage [data-lw="lyrics-view"].over-video, [data-dk-video="wide"]:not(:has(.now-stage)) [data-lw="lyrics-view"]):has(.lw-lyric-btn.cursor-pointer) .lw-lyric-main,
+:is(.lw-dark-stage [data-lw="lyrics-view"].over-video, [data-dk-video="wide"]:not(:has(.now-stage)) [data-lw="lyrics-view"]):has(.lw-lyric-btn.cursor-pointer) .lw-lyric-sub {
   text-align: center !important;
 }
 
-.lw-dark-stage [data-lw="lyrics-view"].over-video .lw-lyric-reactor {
+:is(.lw-dark-stage [data-lw="lyrics-view"].over-video, [data-dk-video="wide"]:not(:has(.now-stage)) [data-lw="lyrics-view"]):has(.lw-lyric-btn.cursor-pointer) .lw-lyric-reactor {
   transform: none !important;
   transform-origin: center center !important;
 }
 
-.lw-dark-stage [data-lw="lyrics-view"].over-video .lw-lyric-sub {
+:is(.lw-dark-stage [data-lw="lyrics-view"].over-video, [data-dk-video="wide"]:not(:has(.now-stage)) [data-lw="lyrics-view"]):has(.lw-lyric-btn.cursor-pointer) .lw-lyric-sub {
   border-inline: 0 !important;
   padding-inline: 0 !important;
 }
 
-.lw-dark-stage [data-lw="lyrics-view"].over-video [data-lw="lyrics-line"][data-active="true"] {
-  animation: dk-video-lyric-rise 420ms var(--dk-ease-out) both;
+:is(.lw-dark-stage [data-lw="lyrics-view"].over-video, [data-dk-video="wide"]:not(:has(.now-stage)) [data-lw="lyrics-view"]):has(.lw-lyric-btn.cursor-pointer) [data-lw="lyrics-line"][data-active="true"] .lw-lyric-btn {
+  animation: dk-video-lyric-rise 240ms var(--dk-ease-out) both;
 }
 
-.lw-dark-stage [data-lw="lyrics-view"].over-video.reduce-motion [data-lw="lyrics-line"][data-active="true"] {
+:is(.lw-dark-stage [data-lw="lyrics-view"].over-video, [data-dk-video="wide"]:not(:has(.now-stage)) [data-lw="lyrics-view"]):has(.lw-lyric-btn.cursor-pointer).reduce-motion [data-lw="lyrics-line"][data-active="true"] .lw-lyric-btn {
   animation: none;
 }
 
 @keyframes dk-video-lyric-rise {
   from {
     opacity: 0;
-    transform: translateY(22px);
+    translate: 0 22px;
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    translate: 0 0;
   }
+}
+
+/* Old layout over a music video: the scrolling lyrics move to one centred
+   column (the title column leaves the grid; the dock still names the track)
+   and the video dims behind them so they stay readable. */
+[data-lw="now-playing"][data-dk-video="wide"] .now-stage.with-lyrics {
+  grid-template-columns: minmax(0, 760px) !important;
+  justify-content: center !important;
+  gap: 0 !important;
+}
+
+[data-lw="now-playing"][data-dk-video="wide"] .now-stage .now-track {
+  position: absolute !important;
+}
+
+/* Over a music video no layout shows the title (Old's meta, Minimal's title
+   and artist); the dock already names the track. */
+[data-lw="now-playing"][data-dk-video="wide"] :is(.now-stage .now-meta, h1, h1 ~ p) {
+  display: none !important;
+}
+
+[data-lw="now-playing"][data-dk-video="wide"]:has(.now-stage) :is(video, .dk-video-ghost) {
+  filter: brightness(0.6);
+}
+
+/* Last frame held by theme.js while a layout switch reloads the video. */
+[data-lw="now-playing"] .dk-video-ghost {
+  position: fixed;
+  top: var(--lw-titlebar-h, 40px);
+  left: 0;
+  z-index: -1;
+  width: 100vw;
+  height: calc(100vh - var(--lw-titlebar-h, 40px));
+  object-fit: cover;
+  pointer-events: none;
+  transition: opacity 400ms var(--dk-ease-out);
+}
+
+[data-lw="now-playing"]:has([data-lw="immersive-player-dock"]) .dk-video-ghost,
+:root:fullscreen [data-lw="now-playing"] .dk-video-ghost {
+  top: 0;
+  height: 100dvh;
+}
+
+[data-lw="now-playing"][data-dk-video="wide"] .now-lyrics [data-lw="lyrics-line"] {
+  align-items: center !important;
+  text-align: center !important;
+}
+
+[data-lw="now-playing"][data-dk-video="wide"] .now-lyrics :is(.lw-lyric-btn, .lw-lyric-reactor, .lw-lyric-main, .lw-lyric-sub) {
+  text-align: center !important;
+  transform-origin: center center !important;
+}
+
+[data-lw="now-playing"][data-dk-video="wide"] .now-lyrics .lw-lyric-sub {
+  border-inline: 0 !important;
+  padding-inline: 0 !important;
 }
 
 /* Immersive fullscreen mode drops the top bar while keeping bottom dock clearance */
@@ -2058,7 +2144,7 @@ body {
   border-radius: inherit;
 }
 
-[data-lw="now-playing"]:has(video) [data-lw="ambient-stage"] {
+[data-lw="now-playing"][data-dk-video="wide"] [data-lw="ambient-stage"] {
   display: none !important;
 }
 
