@@ -1456,6 +1456,109 @@
       "script": "theme.js"
     },
     {
+      "id": "bubblegum-360",
+      "name": "BUBBLEGUM 360",
+      "type": "theme",
+      "source": "official",
+      "version": "1.7.0",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "pinakiroy695-boop",
+        "github": "pinakiroy695-boop"
+      },
+      "description": "Glossy digital-pop desktop experience for LastWave built around an interactive 3D-flippable 360° song card, with 360° rotating album card and rotating vinyl record modes, artwork-sampled dynamic gradients, 48-band beat-reactive floating bubbles, sculpted asymmetric island layouts with non-uniform silhouettes, a custom glossy playback console, and the 360° Studio (/app/bubblegum-360) across Cherry Pop, Sugar Blush, Midnight Fizz, Lavender Haze, Blue Raspberry, and Mint Fizz variants.",
+      "tags": [
+        "bubblegum",
+        "pink",
+        "red",
+        "glossy",
+        "360",
+        "reactive",
+        "visualizer",
+        "custom-ui",
+        "vinyl",
+        "icon-pack",
+        "dark",
+        "light"
+      ],
+      "previews": [
+        "previews/home.png",
+        "previews/vinyl.png",
+        "previews/studio.png",
+        "previews/stats.png"
+      ],
+      "swatch": [
+        "#12060E",
+        "#FF6B9D",
+        "#FF1744",
+        "#FFF0F5"
+      ],
+      "updatedAt": "2026-12-20",
+      "featured": false,
+      "staffPick": false,
+      "stars": 0,
+      "path": "themes/bubblegum-360",
+      "entry": "theme.css",
+      "script": "theme.js",
+      "variants": [
+        {
+          "id": "cherry-pop",
+          "name": "Cherry Pop (Dark Plum)",
+          "swatch": [
+            "#12060E",
+            "#240C1C",
+            "#FF2E7E"
+          ]
+        },
+        {
+          "id": "sugar-blush",
+          "name": "Sugar Blush (Light Cream)",
+          "swatch": [
+            "#FFF2F6",
+            "#FFFFFF",
+            "#E11D48"
+          ]
+        },
+        {
+          "id": "midnight-fizz",
+          "name": "Midnight Fizz (Neon Berry)",
+          "swatch": [
+            "#0B0409",
+            "#1B0A15",
+            "#FF1744"
+          ]
+        },
+        {
+          "id": "lavender-haze",
+          "name": "Lavender Haze (Deep Violet)",
+          "swatch": [
+            "#0E0819",
+            "#1F1433",
+            "#A855F7"
+          ]
+        },
+        {
+          "id": "blue-raspberry",
+          "name": "Blue Raspberry (Ocean Blue)",
+          "swatch": [
+            "#050B18",
+            "#0D1C36",
+            "#38BDF8"
+          ]
+        },
+        {
+          "id": "mint-fizz",
+          "name": "Mint Fizz (Deep Emerald)",
+          "swatch": [
+            "#04120E",
+            "#0B281F",
+            "#34D399"
+          ]
+        }
+      ]
+    },
+    {
       "id": "pixel-night",
       "name": "Pixel Night",
       "type": "theme",
