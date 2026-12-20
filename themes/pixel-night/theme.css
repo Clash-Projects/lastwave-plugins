@@ -1,0 +1,964 @@
+/* Pixel Night — 8-bit LastWave theme (apiVersion: 1)
+ * A night-time pixel world: a generated pixel landscape behind every page,
+ * RPG dialog-box frames, a game-menu navigation bar with a blinking cursor,
+ * stepped sunset banding, XP-bar progress, bitmap icons and a pixel pointer.
+ * theme.js sets --pn-scene and --pn-pointer and registers the icons. */
+
+/* ==========================================================================
+   1. Tokens
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* The night palette */
+  --pn-ink: #05060a;          /* frame outline */
+  --pn-sky-0: #0b0d1a;
+  --pn-sky-1: #12152a;
+  --pn-sky-2: #1b1d3a;
+  --pn-dusk-1: #2d2350;
+  --pn-dusk-2: #4a2c5e;
+  --pn-dusk-3: #7a3a63;
+  --pn-dusk-4: #c4566a;
+  --pn-sun: #ffb36b;
+  --pn-ember: #ffc38f;
+  --pn-mint: #8affc1;
+  --pn-sky: #5ec8ff;
+
+  --px: 3px;
+
+  /* Dialog box: notched outline (corner pixels stay empty) + inner bevel */
+  --pn-outline:
+    0 calc(var(--px) * -1) 0 var(--pn-ink),
+    0 var(--px) 0 var(--pn-ink),
+    calc(var(--px) * -1) 0 0 var(--pn-ink),
+    var(--px) 0 0 var(--pn-ink);
+  --pn-bevel:
+    inset var(--px) var(--px) 0 rgba(255, 255, 255, 0.07),
+    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 rgba(0, 0, 0, 0.35);
+  --pn-drop: calc(var(--px) * 2) calc(var(--px) * 2) 0 rgba(0, 0, 0, 0.55);
+  --pn-box: var(--pn-outline), var(--pn-bevel), var(--pn-drop);
+  --pn-box-flat: var(--pn-outline), var(--pn-bevel);
+
+  /* Light-edged frame used for the "selected" state */
+  --pn-glow-frame:
+    0 calc(var(--px) * -1) 0 var(--pn-sky),
+    0 var(--px) 0 var(--pn-sky),
+    calc(var(--px) * -1) 0 0 var(--pn-sky),
+    var(--px) 0 0 var(--pn-sky);
+
+  /* 2x2 checker dither, used to fake transparency the 8-bit way */
+  --pn-dither: repeating-conic-gradient(rgba(255, 255, 255, 0.04) 0 25%, transparent 0 50%) 0 0 / 4px 4px;
+
+  /* Blinking menu cursor */
+  --pn-cursor-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 7' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffc38f' d='M0 0h1v7H0zM1 1h1v5H1zM2 2h1v3H2zM3 3h1v1H3z'/%3E%3C/svg%3E");
+
+  /* LastWave tokens */
+  --lw-bg-deep: var(--pn-sky-0);
+  --lw-bg: var(--pn-sky-1);
+  --lw-bg-base: var(--pn-sky-1);
+  --lw-surface: #191c33;
+  --lw-surface-raised: #222645;
+  --lw-bg-elevated: #222645;
+  --lw-surface-overlay: #2a2e52;
+  --lw-panel-translucent: #191c33;
+  --lw-dock-translucent: #10122a;
+  --lw-rail-translucent: #10122a;
+
+  --lw-text-primary: #f4f1ff;
+  --lw-text-secondary: #b3b0d6;
+  --lw-text-tertiary: #7c79a6;
+
+  --lw-accent: var(--pn-sky);
+  --lw-on-accent: #061420;
+  --lw-accent-subtle: rgba(94, 200, 255, 0.16);
+  --lw-accent-ink: #8fdcff;
+  --lw-focus-ring: var(--pn-ember);
+
+  --lw-outline: var(--pn-ink);
+  --lw-outline-soft: rgba(255, 255, 255, 0.08);
+  --lw-divider: rgba(255, 255, 255, 0.08);
+
+  --lw-wash-hover: rgba(255, 255, 255, 0.07);
+  --lw-wash-pressed: rgba(255, 255, 255, 0.12);
+  --lw-success: var(--pn-mint);
+  --lw-warn: var(--pn-sun);
+  --lw-danger: #ff6b7f;
+
+  --lw-font-family: "Pixelify Sans", ui-monospace, monospace;
+  --lw-font-display: "Silkscreen", "Pixelify Sans", ui-monospace, monospace;
+
+  --lw-titlebar-h: 40px;
+  --lw-dock-h: 84px;
+  --lw-track-row-h: 54px;
+
+  --lw-shadow-lift: var(--pn-drop);
+  --lw-shadow-artwork: var(--pn-box);
+  --lw-shadow-panel: var(--pn-box);
+  --lw-shadow-flyout: var(--pn-box);
+  --lw-shadow-modal: var(--pn-box);
+  --lw-shadow-transport: none;
+}
+
+@keyframes pn-blink { 50% { opacity: 0; } }
+@keyframes pn-hop { 50% { transform: translateY(-4px); } }
+@keyframes pn-twinkle { 50% { opacity: 0.55; } }
+
+/* ==========================================================================
+   2. Global pixel rules
+   ========================================================================== */
+
+[data-lw="app-shell"],
+[data-lw="app-shell"] *,
+[data-lw="mini-player"],
+[data-lw="mini-player"] *,
+[data-lw="context-menu"],
+[data-lw="context-menu"] *,
+[data-lw="command-palette"],
+[data-lw="command-palette"] * {
+  border-radius: 0 !important;
+}
+
+[data-lw="app-shell"],
+[data-lw="mini-player"],
+[data-lw="context-menu"],
+[data-lw="command-palette"] {
+  font-family: var(--lw-font-family) !important;
+  -webkit-font-smoothing: none;
+  cursor: var(--pn-pointer, auto);
+}
+
+:is([data-lw="app-shell"], [data-lw="context-menu"], [data-lw="command-palette"]) :is(button, input, select, textarea) {
+  font-family: inherit !important;
+}
+
+:is([data-lw="app-shell"], [data-lw="context-menu"]) :is(button, a, [role="button"]) {
+  cursor: var(--pn-pointer, pointer);
+}
+
+/* Big titles: blocky caps with a stacked drop shadow */
+[data-lw="main-stage"] h1,
+[data-lw="hero-header"] h1 {
+  font-family: var(--lw-font-display) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.02em !important;
+  text-shadow: 3px 3px 0 var(--pn-dusk-3), 6px 6px 0 var(--pn-ink);
+}
+
+[data-lw="main-stage"] h2,
+[data-lw="main-stage"] h3 {
+  font-family: var(--lw-font-display) !important;
+  font-weight: 400 !important;
+  text-shadow: 2px 2px 0 var(--pn-ink);
+}
+
+/* No blur anywhere: everything is flat pixels */
+:is([data-lw="title-bar"], [data-lw="sidebar"], [data-lw="player-bar"], [data-lw="queue-panel"],
+    [data-lw="equalizer-panel"], [data-lw="canvas-panel"], [data-lw="immersive-player-dock"],
+    [data-lw="context-menu"], [data-lw="command-palette"], [data-lw="glass-stage"]) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+[data-lw="artwork"],
+[data-lw="artwork"] img {
+  image-rendering: pixelated;
+}
+
+/* Sprite-style motion: moves in frames, not smoothly */
+[data-lw="app-shell"] :is(button, [data-lw="artwork"], [data-lw="track-row"], [data-lw="sidebar-item"], [data-lw="plugin-store-card"]) {
+  transition-timing-function: steps(2, end) !important;
+  transition-duration: 120ms !important;
+}
+
+:focus-visible {
+  outline: var(--px) solid var(--pn-ember) !important;
+  outline-offset: 3px !important;
+}
+
+/* ==========================================================================
+   3. Title bar: a thin "HUD" strip
+   ========================================================================== */
+
+[data-lw="title-bar"] {
+  background:
+    linear-gradient(var(--pn-ink), var(--pn-ink)) bottom / 100% var(--px) no-repeat,
+    var(--pn-sky-0) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+[data-lw="title-search"],
+[data-lw="title-bar"] input {
+  background: var(--pn-sky-1) !important;
+  color: var(--lw-text-primary) !important;
+  border: none !important;
+  box-shadow: var(--pn-outline), inset 3px 3px 0 rgba(0, 0, 0, 0.4) !important;
+}
+
+[data-lw="title-bar"] input::placeholder {
+  color: var(--lw-text-tertiary) !important;
+}
+
+/* ==========================================================================
+   4. Navigation: a game menu bar (top bar) with a blinking cursor
+   ========================================================================== */
+
+/* The left rail becomes a framed menu bar floating under the title bar.
+   Rail widths go to 0 so the page uses the full window width. */
+:root {
+  --lw-rail-collapsed: 0px;
+  --lw-rail-expanded: 0px;
+  --pn-nav-h: 44px;
+  --pn-nav-top: 10px;
+  --pn-top-clearance: calc(var(--pn-nav-h) + var(--pn-nav-top) + 16px);
+}
+
+[data-lw="sidebar"],
+[data-lw="sidebar"].rail {
+  position: fixed !important;
+  top: calc(var(--lw-titlebar-h, 40px) + var(--pn-nav-top)) !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translateX(-50%) !important;
+  z-index: 40 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  width: fit-content !important;
+  min-width: 0 !important;
+  max-width: calc(100% - 40px) !important;
+  height: var(--pn-nav-h) !important;
+  margin: 0 !important;
+  padding: 0 8px !important;
+  background: var(--pn-dither), #10122a !important;
+  border: none !important;
+  box-shadow: var(--pn-box) !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scrollbar-width: none;
+}
+
+[data-lw="sidebar"]::-webkit-scrollbar { display: none; }
+
+[data-lw="sidebar"] > *,
+[data-lw="sidebar"] .rail-scroll,
+[data-lw="sidebar"] .rail-nav,
+[data-lw="sidebar"] .rail-group {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 2px !important;
+  overflow: visible !important;
+}
+
+/* Separators become a pixel "|" */
+[data-lw="sidebar"] :is(.rail-sep, .rail-bottom-sep) {
+  display: block !important;
+  flex: 0 0 auto !important;
+  width: var(--px) !important;
+  height: 18px !important;
+  min-height: 18px !important;
+  margin: 0 8px !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* Title bar above the menu bar, so its search dropdown opens over it */
+[data-lw="title-bar"] {
+  z-index: 60 !important;
+}
+
+/* The collapse toggle has nothing to collapse now */
+[data-lw="title-bar"] button[aria-label="Toggle navigation"] {
+  display: none !important;
+}
+
+[data-lw="sidebar"] .rail-icon {
+  width: 18px !important;
+  min-width: 18px !important;
+  justify-content: center !important;
+}
+
+[data-lw="sidebar"] .rail-label {
+  display: inline !important;
+  width: auto !important;
+  opacity: 1 !important;
+  transform: none !important;
+  font-size: 13px !important;
+  white-space: nowrap !important;
+}
+
+/* Clear room under the menu bar on every page */
+[data-lw="main-stage"] > .lw-scroll,
+[data-lw="main-stage"] > div:has(> .lw-scroll) > .lw-scroll,
+[data-lw="main-stage"] > div:has(.library-page),
+[data-lw="settings-page"],
+[data-lw="custom-app-view"] {
+  padding-top: var(--pn-top-clearance) !important;
+  scroll-padding-top: calc(var(--pn-top-clearance) + 12px);
+}
+
+[data-lw="now-playing"] {
+  padding-top: var(--pn-top-clearance) !important;
+}
+
+/* Full Bleed layout (its art panel fills the stage): no top gap, the art goes under the menu bar */
+[data-lw="now-playing"]:has(.pointer-events-none.absolute.overflow-hidden > .relative.overflow-hidden [data-lw="artwork"]) {
+  padding-top: 0 !important;
+}
+
+[data-lw="now-playing"] .absolute.top-0.right-0.bottom-0.z-10:has([data-lw="lyrics-view"]) {
+  padding-top: var(--pn-top-clearance) !important;
+}
+
+[data-lw="now-playing"] .pointer-events-none.absolute.overflow-hidden:has(> .relative.overflow-hidden [data-lw="artwork"])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.26) 0 2px, transparent 2px 4px),
+    rgba(8, 10, 24, 0.28); /* keeps lyrics readable over busy video */
+}
+
+[data-lw="sidebar-item"],
+[data-lw="sidebar"] .rail-item {
+  position: relative;
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  height: 32px !important;
+  margin: 0 !important;
+  padding: 0 12px 0 20px !important;
+  gap: 8px !important;
+  color: var(--lw-text-secondary) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: transparent !important;
+}
+
+[data-lw="sidebar-item"]:hover {
+  color: var(--lw-text-primary) !important;
+  background: var(--lw-wash-hover) !important;
+}
+
+[data-lw="sidebar-item"][data-active="true"] {
+  color: var(--pn-ember) !important;
+  background: rgba(255, 195, 143, 0.1) !important;
+  box-shadow: inset 0 calc(var(--px) * -1) 0 var(--pn-ember) !important;
+}
+
+[data-lw="sidebar-item"][data-active="true"] * {
+  color: var(--pn-ember) !important;
+}
+
+/* The ▶ cursor that blinks next to the selected menu entry */
+[data-lw="sidebar-item"][data-active="true"]::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  left: 6px;
+  top: 50%;
+  width: 8px !important;
+  height: 14px !important;
+  margin-top: -7px;
+  background: var(--pn-cursor-img) center / contain no-repeat !important;
+  image-rendering: pixelated;
+  animation: pn-blink 1s steps(1, end) infinite;
+  opacity: 1 !important;
+}
+
+/* ==========================================================================
+   5. Main stage: the pixel night world
+   ========================================================================== */
+
+[data-lw="main-stage"] {
+  background-color: var(--pn-sky-0) !important;
+  background-image: var(--pn-scene, none) !important;
+  background-repeat: no-repeat !important;
+  background-position: center bottom !important;
+  background-size: cover !important;
+  background-attachment: fixed !important;
+  image-rendering: pixelated;
+}
+
+/* Hero header: a dialog box over a stepped 8-bit sunset (hard colour bands) */
+[data-lw="hero-header"] {
+  background:
+    linear-gradient(180deg,
+      var(--pn-sky-1) 0 22%,
+      var(--pn-sky-2) 22% 40%,
+      var(--pn-dusk-1) 40% 56%,
+      var(--pn-dusk-2) 56% 70%,
+      var(--pn-dusk-3) 70% 82%,
+      var(--pn-dusk-4) 82% 92%,
+      var(--pn-sun) 92% 100%) !important;
+  box-shadow: var(--pn-box) !important;
+  margin: calc(var(--px) * 2);
+}
+
+[data-lw="hero-header"] :is(p, span, div) {
+  text-shadow: 2px 2px 0 var(--pn-ink);
+}
+
+/* Artwork: inventory-slot frames */
+[data-lw="artwork"] {
+  box-shadow: var(--pn-box) !important;
+}
+
+[data-lw="shelf"] [data-lw="artwork"]:hover,
+[data-lw="plugin-store-card"]:hover {
+  animation: pn-hop 240ms steps(2, end) 1;
+  box-shadow: var(--pn-glow-frame), var(--pn-drop) !important;
+}
+
+/* Shelf labels sit on the night sky, so give them a pixel shadow */
+[data-lw="shelf"] :is(p, span, div) {
+  text-shadow: 2px 2px 0 var(--pn-ink);
+}
+
+/* Track list: an RPG item menu */
+[data-lw="track-table"] {
+  background: var(--pn-dither), rgba(16, 18, 42, 0.94) !important;
+  box-shadow: var(--pn-box) !important;
+  padding: 6px 4px;
+}
+
+[data-lw="track-row"] {
+  position: relative;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.06) !important;
+}
+
+[data-lw="track-row"]:hover {
+  background: var(--lw-wash-hover) !important;
+}
+
+[data-lw="track-row"][data-active="true"] {
+  background: var(--lw-accent-subtle) !important;
+  color: var(--lw-accent) !important;
+}
+
+[data-lw="track-row"][data-active="true"]::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 50%;
+  width: 8px;
+  height: 14px;
+  margin-top: -7px;
+  background: var(--pn-cursor-img) center / contain no-repeat;
+  image-rendering: pixelated;
+  animation: pn-blink 1s steps(1, end) infinite;
+}
+
+[data-lw="track-row"] [data-lw="artwork"] {
+  box-shadow: var(--pn-outline) !important;
+}
+
+/* Buttons on pages: chunky arcade keys that press down */
+:is([data-lw="hero-header"], [data-lw="settings-page"], [data-lw="plugin-detail-view"], [data-lw="plugin-store-card"], [data-lw="plugin-store-header"]) button {
+  box-shadow: var(--pn-outline), inset 0 calc(var(--px) * -1) 0 rgba(0, 0, 0, 0.35), 0 var(--px) 0 var(--pn-ink) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+:is([data-lw="hero-header"], [data-lw="settings-page"], [data-lw="plugin-detail-view"], [data-lw="plugin-store-card"], [data-lw="plugin-store-header"]) button:active {
+  transform: translateY(var(--px));
+  box-shadow: var(--pn-outline) !important;
+}
+
+/* ==========================================================================
+   6. Player bar: a game HUD
+   ========================================================================== */
+
+[data-lw="player-bar"] {
+  background:
+    linear-gradient(var(--pn-ink), var(--pn-ink)) top / 100% var(--px) no-repeat,
+    var(--pn-dither),
+    #10122a !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+[data-lw="player-bar"] [data-lw="artwork"] {
+  box-shadow: var(--pn-outline) !important;
+}
+
+[data-lw="player-controls"] button {
+  color: var(--lw-text-secondary) !important;
+}
+
+[data-lw="player-controls"] button:hover {
+  color: var(--pn-ember) !important;
+  background: transparent !important;
+}
+
+/* Seek bar = XP bar: blocky segmented track, square thumb */
+[data-lw="player-seekbar"] {
+  font-variant-numeric: tabular-nums;
+  color: var(--lw-text-secondary) !important;
+}
+
+/* The app's sliders are .dock-slider-track / -fill / -thumb (seek and volume) */
+:is([data-lw="player-bar"], [data-lw="immersive-player-dock"], [data-lw="player-seekbar"]) .dock-slider-track {
+  height: 10px !important;
+  background: var(--pn-sky-2) !important;
+  box-shadow: var(--pn-outline) !important;
+}
+
+/* The app stretches the fill to show progress, so stripes drawn on the fill stretch and shimmer.
+   Keep the fill a flat colour and draw the block gaps once, on a still layer over the whole track. */
+:is([data-lw="player-bar"], [data-lw="immersive-player-dock"], [data-lw="player-seekbar"]) .dock-slider-fill {
+  background: var(--pn-mint) !important;
+}
+
+:is([data-lw="player-bar"], [data-lw="immersive-player-dock"]) .dock-vol-slider .dock-slider-fill {
+  background: var(--pn-ember) !important;
+}
+
+:is([data-lw="player-bar"], [data-lw="immersive-player-dock"], [data-lw="player-seekbar"]) .dock-slider-track::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg, transparent 0 6px, var(--pn-ink) 6px 8px);
+}
+
+:is([data-lw="player-bar"], [data-lw="immersive-player-dock"], [data-lw="player-seekbar"]) .dock-slider-thumb {
+  width: 10px !important;
+  height: 16px !important;
+  z-index: 2 !important; /* above the block-gap layer */
+  background: var(--pn-ember) !important;
+  border: none !important;
+  box-shadow: var(--pn-outline) !important;
+}
+
+[data-lw="player-bar"] .dock-seek-tooltip,
+.lw-tooltip {
+  background: #14163a !important;
+  border: 2px solid var(--lw-text-primary) !important;
+  box-shadow: var(--pn-drop) !important;
+  font-family: var(--lw-font-family) !important;
+}
+
+/* ==========================================================================
+   7. Now Playing: art turns into a pixel mosaic behind scanlines
+   ========================================================================== */
+
+/* The stage: album-tinted sky, CRT scanlines, and a checkerboard floor */
+[data-lw="ambient-stage"] {
+  filter: saturate(1.4) contrast(1.2) brightness(0.7) !important;
+}
+
+[data-lw="glass-stage"] {
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.28) 0 2px, transparent 2px 4px),
+    linear-gradient(rgba(11, 13, 26, 0.45), rgba(11, 13, 26, 0.2)) !important;
+}
+
+/* A checkerboard stage floor along the bottom of the view */
+[data-lw="now-playing"]:has(.now-cover) [data-lw="ambient-stage"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 78px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--pn-ember), var(--pn-ember)) left top / 100% 3px no-repeat,
+    linear-gradient(var(--pn-ink), var(--pn-ink)) left 0 top 3px / 100% 3px no-repeat,
+    repeating-conic-gradient(var(--pn-dusk-2) 0 25%, var(--pn-dusk-1) 0 50%) left 0 top 6px / 24px 24px repeat-x,
+    repeating-conic-gradient(var(--pn-dusk-1) 0 25%, var(--pn-sky-1) 0 50%) left bottom / 48px 48px repeat-x;
+}
+
+/* Header: an ON AIR light */
+[data-lw="now-playing"] .now-label {
+  font-family: var(--lw-font-display) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--pn-ember) !important;
+  text-shadow: 2px 2px 0 var(--pn-ink);
+}
+
+[data-lw="now-playing"] .now-label::after {
+  content: "\25CF ON AIR";
+  margin-left: 10px;
+  color: #ff6b8b;
+  animation: pn-blink 1.6s steps(1, end) infinite;
+}
+
+[data-lw="now-playing"] .now-track {
+  width: min(100%, clamp(160px, 34vh, 400px)) !important;
+}
+
+/* Cover: a chunky CRT television — bezel, chin, scanlines, power light, knobs */
+[data-lw="now-playing"] .now-cover {
+  position: relative;
+  overflow: visible !important;
+  border-radius: 0 !important;
+  margin-bottom: 110px !important; /* room for the TV chin and the equalizer under it */
+  box-shadow:
+    0 0 0 3px var(--pn-ink),
+    0 0 0 15px #2b2e52,
+    0 0 0 18px var(--pn-ink),
+    0 22px 0 15px #2b2e52,
+    0 22px 0 18px var(--pn-ink),
+    12px 34px 0 18px rgba(0, 0, 0, 0.5) !important;
+}
+
+[data-lw="now-playing"] .now-cover [data-lw="artwork"],
+[data-lw="now-playing"] .now-cover img,
+[data-lw="now-playing"] .now-cover video,
+[data-lw="now-playing"] .now-cover canvas {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Scanlines + phosphor glow over the picture */
+[data-lw="now-playing"] .now-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0 2px, transparent 2px 4px),
+    radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.45) 100%);
+}
+
+/* Power light (blinks mint) and two knobs, sitting on the chin */
+[data-lw="now-playing"] .now-cover::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  right: 4px;
+  bottom: -26px;
+  width: 9px;
+  height: 9px;
+  background: var(--pn-mint);
+  box-shadow:
+    0 0 0 2px var(--pn-ink),
+    -24px 0 0 0 var(--pn-dusk-2), -24px 0 0 2px var(--pn-ink),
+    -40px 0 0 0 var(--pn-dusk-2), -40px 0 0 2px var(--pn-ink);
+  animation: pn-blink 2.4s steps(1, end) infinite;
+}
+
+/* The equalizer canvas drawn by theme.js */
+[data-lw="now-playing"] .pn-eq {
+  position: absolute;
+  z-index: 1;
+  height: 56px;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+/* Title as an arcade marquee */
+[data-lw="now-playing"] .now-meta h1 {
+  font-family: var(--lw-font-display) !important;
+  color: #ffffff !important;
+  text-transform: uppercase;
+  text-shadow: 3px 3px 0 var(--pn-dusk-4), 6px 6px 0 var(--pn-ink) !important;
+}
+
+[data-lw="now-playing"] .now-meta p {
+  color: var(--pn-mint) !important;
+  text-shadow: 2px 2px 0 var(--pn-ink);
+}
+
+[data-lw="now-playing"] .now-meta .now-next {
+  display: inline-flex;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 6px 12px;
+  background: #14163a !important;
+  border: 2px solid #e8e6ff;
+  box-shadow: var(--pn-outline), var(--pn-drop);
+}
+
+[data-lw="now-playing"] .now-next strong {
+  color: var(--pn-ember) !important;
+  text-transform: uppercase;
+}
+
+[data-lw="now-playing"] .now-next strong::after {
+  content: " \25B6";
+}
+
+/* Minimal layout: the cover is a framed game cartridge, the title a nameplate under it */
+[data-lw="now-playing"]:not(:has(.now-cover)) .flex.shrink-0.flex-col.items-center::before {
+  content: "\25C6  PLAYER 1  \25C6";
+  margin-bottom: 16px;
+  font-family: var(--lw-font-display);
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--pn-ember);
+  text-shadow: 2px 2px 0 var(--pn-ink);
+}
+
+[data-lw="now-playing"]:not(:has(.now-cover)) .flex.shrink-0.flex-col.items-center > .w-full.overflow-hidden {
+  position: relative;
+  border-radius: 0 !important;
+  box-shadow:
+    0 0 0 3px var(--pn-ink),
+    0 0 0 9px #2b2e52,
+    0 0 0 12px var(--pn-ink),
+    12px 12px 0 12px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* scanlines over the art, video or canvas */
+[data-lw="now-playing"]:not(:has(.now-cover)) .flex.shrink-0.flex-col.items-center > .w-full.overflow-hidden::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0 2px, transparent 2px 4px);
+}
+
+[data-lw="now-playing"]:not(:has(.now-cover)) .flex.shrink-0.flex-col.items-center > h1 {
+  margin-top: 30px !important;
+  padding: 6px 14px;
+  font-family: var(--lw-font-display) !important;
+  text-transform: uppercase;
+  color: #ffffff !important;
+  background: #14163a;
+  border: 2px solid #e8e6ff;
+  box-shadow: var(--pn-outline), var(--pn-drop);
+  text-shadow: 2px 2px 0 var(--pn-dusk-4);
+}
+
+[data-lw="now-playing"]:not(:has(.now-cover)) .flex.shrink-0.flex-col.items-center > p {
+  margin-top: 10px !important;
+  color: var(--pn-mint) !important;
+  text-shadow: 2px 2px 0 var(--pn-ink);
+}
+
+/* Lyrics: an RPG dialog box with the bouncing "more" arrow */
+[data-lw="now-playing"] .now-lyrics {
+  padding: 20px 18px 34px 34px !important;
+  margin-bottom: 24px !important;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 4' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffc38f' d='M0 0h7v1H0zM1 1h5v1H1zM2 2h3v1H2zM3 3h1v1H3z'/%3E%3C/svg%3E") right 18px bottom 16px / 14px 8px no-repeat,
+    var(--pn-dither),
+    rgba(14, 16, 40, 0.97) !important;
+  border: var(--px) solid #e8e6ff !important;
+  box-shadow: var(--pn-outline), var(--pn-drop), inset 0 0 0 3px var(--pn-ink) !important;
+}
+
+[data-lw="lyrics-line"] {
+  position: relative;
+  font-family: var(--lw-font-family) !important;
+  color: #8a86c4 !important;
+}
+
+[data-lw="lyrics-line"][data-active="true"] {
+  color: #ffffff !important;
+  text-shadow: 3px 3px 0 var(--pn-dusk-3), 6px 6px 0 var(--pn-ink) !important;
+}
+
+[data-lw="lyrics-line"] .lw-lyric-main {
+  position: relative;
+}
+
+/* Lyrics keep the app's own motion; only the look is pixel: square highlight,
+   hard pixel shadows instead of soft glows. */
+[data-lw="lyrics-view"] .lw-lyric-btn {
+  border-radius: 0 !important;
+}
+
+[data-lw="lyrics-view"] .lw-syl > span,
+[data-lw="lyrics-view"] .lw-lyric-main > span {
+  text-shadow: inherit !important;
+}
+
+[data-lw="lyrics-view"] .break-dot {
+  border-radius: 0 !important;
+}
+
+/* A static green terminal prompt on the line being sung */
+[data-lw="lyrics-line"][data-active="true"] .lw-lyric-main::before {
+  content: ">";
+  position: absolute;
+  left: -32px;
+  top: 0;
+  color: var(--pn-mint);
+  text-shadow: 2px 2px 0 var(--pn-ink);
+}
+
+[data-lw="immersive-player-dock"] {
+  background: var(--pn-dither), rgba(16, 18, 42, 0.94) !important;
+  box-shadow: var(--pn-box) !important;
+  border: none !important;
+}
+
+[data-lw="mini-player"] {
+  box-shadow: var(--pn-outline) !important;
+}
+
+[data-lw="mini-player-lyrics"] {
+  text-shadow: 2px 2px 0 var(--pn-ink);
+}
+
+/* ==========================================================================
+   8. Panels and overlays: dialog boxes
+   ========================================================================== */
+
+[data-lw="queue-panel"],
+[data-lw="equalizer-panel"],
+[data-lw="canvas-panel"] {
+  background: var(--pn-dither), #14163a !important;
+  border: none !important;
+  box-shadow: var(--pn-box) !important;
+}
+
+/* The double-border RPG dialog box */
+[data-lw="context-menu"],
+[data-lw="command-palette"] {
+  background: #14163a !important;
+  border: var(--px) solid var(--lw-text-primary) !important;
+  box-shadow: var(--pn-outline), var(--pn-drop) !important;
+  padding: 6px !important;
+}
+
+/* Menu rows (.lw-menu-row) get a ▶ cursor instead of a highlight */
+:is([data-lw="context-menu"] :is(button, [role="menuitem"]), .lw-menu-row) {
+  position: relative;
+  padding-left: 22px !important;
+  border-radius: 0 !important;
+}
+
+:is([data-lw="context-menu"] :is(button, [role="menuitem"]), .lw-menu-row):is(:hover, :focus-visible) {
+  background: transparent !important;
+  color: var(--pn-ember) !important;
+}
+
+.lw-menu-sep {
+  height: var(--px) !important;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.2) 0 3px, transparent 3px 6px) !important;
+}
+
+:is([data-lw="context-menu"] :is(button, [role="menuitem"]), .lw-menu-row):is(:hover, :focus-visible)::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  width: 8px;
+  height: 14px;
+  margin-top: -7px;
+  background: var(--pn-cursor-img) center / contain no-repeat;
+  animation: pn-blink 1s steps(1, end) infinite;
+}
+
+[data-lw="infobar-host"] > * {
+  background: #14163a !important;
+  border: var(--px) solid var(--lw-text-primary) !important;
+  box-shadow: var(--pn-outline), var(--pn-drop) !important;
+}
+
+/* ==========================================================================
+   9. Statistics: a high-score screen
+   ========================================================================== */
+
+[data-lw="stats-card"],
+[data-lw="stats-tile"],
+[data-lw="stats-persona"] {
+  background: var(--pn-dither), rgba(16, 18, 42, 0.94) !important;
+  border: none !important;
+  box-shadow: var(--pn-box) !important;
+}
+
+[data-lw="stats-tile-value"] {
+  font-family: var(--lw-font-display) !important;
+  color: var(--pn-ember) !important;
+  text-shadow: 3px 3px 0 var(--pn-dusk-3), 6px 6px 0 var(--pn-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-lw="stats-bar"] {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 6px, rgba(0, 0, 0, 0.35) 6px 8px),
+    var(--pn-sky) !important;
+}
+
+[data-lw="stats-bar"].today { background-color: var(--pn-ember) !important; background-image: repeating-linear-gradient(0deg, transparent 0 6px, rgba(0, 0, 0, 0.35) 6px 8px) !important; }
+[data-lw="stats-bar"].selected { background-color: var(--pn-mint) !important; background-image: repeating-linear-gradient(0deg, transparent 0 6px, rgba(0, 0, 0, 0.35) 6px 8px) !important; }
+[data-lw="stats-bar"].empty {
+  background: transparent !important;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.1) !important;
+}
+
+/* XP bars */
+[data-lw="stats-rank-bar"],
+[data-lw="stats-genre-bar"],
+[data-lw="stats-persona-meter"] {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 6px, var(--pn-ink) 6px 8px),
+    linear-gradient(90deg, var(--pn-mint), var(--pn-sky)) !important;
+  box-shadow: var(--pn-outline) !important;
+}
+
+[data-lw="stats-genre-bar"].other {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 6px, var(--pn-ink) 6px 8px),
+    var(--lw-text-tertiary) !important;
+}
+
+[data-lw="stats-persona"][data-lead="true"] {
+  box-shadow: var(--pn-glow-frame), var(--pn-drop) !important;
+}
+
+[data-lw="stats-cal-cell"][data-level="0"] { background: var(--pn-sky-2) !important; }
+[data-lw="stats-cal-cell"][data-level="1"] { background: var(--pn-dusk-1) !important; }
+[data-lw="stats-cal-cell"][data-level="2"] { background: var(--pn-dusk-3) !important; }
+[data-lw="stats-cal-cell"][data-level="3"] { background: var(--pn-dusk-4) !important; }
+[data-lw="stats-cal-cell"][data-level="4"] { background: var(--pn-sun) !important; }
+
+/* ==========================================================================
+   10. Settings and Store
+   ========================================================================== */
+
+[data-lw="settings-page"] section,
+[data-lw="plugin-store-card"],
+[data-lw="plugin-detail-view"] {
+  background: var(--pn-dither), rgba(16, 18, 42, 0.94) !important;
+  border: none !important;
+  box-shadow: var(--pn-box) !important;
+}
+
+/* ==========================================================================
+   11. Respect the user's settings
+   ========================================================================== */
+
+:root[data-performance="true"] [data-lw="main-stage"] {
+  background-image: none !important;
+  background-attachment: scroll !important;
+}
+
+:root[data-performance="true"] [data-lw="glass-stage"] {
+  background: rgba(11, 13, 26, 0.6) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-lw="app-shell"] *,
+  [data-lw="app-shell"] *::before,
+  [data-lw="app-shell"] *::after,
+  [data-lw="context-menu"] *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+:root[data-reduced-motion] [data-lw="app-shell"] :is(*, *::before, *::after) {
+  animation: none !important;
+}
