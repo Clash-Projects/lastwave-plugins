@@ -1275,7 +1275,7 @@
     },
     {
       "id": "one-piece-gear5-liberation",
-      "name": "One Piece — Gear 5 Liberation",
+      "name": "One Piece â€” Gear 5 Liberation",
       "type": "theme",
       "source": "external",
       "version": "7.0.0",
@@ -1467,7 +1467,7 @@
         "name": "pinakiroy695-boop",
         "github": "pinakiroy695-boop"
       },
-      "description": "Glossy digital-pop desktop experience for LastWave built around an interactive 3D-flippable 360° song card, with 360° rotating album card and rotating vinyl record modes, artwork-sampled dynamic gradients, 48-band beat-reactive floating bubbles, sculpted asymmetric island layouts with non-uniform silhouettes, a custom glossy playback console, and the 360° Studio (/app/bubblegum-360) across Cherry Pop, Sugar Blush, Midnight Fizz, Lavender Haze, Blue Raspberry, and Mint Fizz variants.",
+      "description": "Glossy digital-pop desktop experience for LastWave built around an interactive 3D-flippable 360Â° song card, with 360Â° rotating album card and rotating vinyl record modes, artwork-sampled dynamic gradients, 48-band beat-reactive floating bubbles, sculpted asymmetric island layouts with non-uniform silhouettes, a custom glossy playback console, and the 360Â° Studio (/app/bubblegum-360) across Cherry Pop, Sugar Blush, Midnight Fizz, Lavender Haze, Blue Raspberry, and Mint Fizz variants.",
       "tags": [
         "bubblegum",
         "pink",
@@ -1597,6 +1597,85 @@
       "path": "themes/pixel-night",
       "entry": "theme.css",
       "script": "theme.js"
+    }
+,
+    {
+      "id": "saturday-toon",
+      "name": "Saturday Toon",
+      "type": "theme",
+      "source": "external",
+      "version": "2.6.6",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "pinakiroy695-boop",
+        "github": "pinakiroy695-boop"
+      },
+      "description": "Hand-inked 90s Saturday-morning cartoon theme in black, white and newsprint: Bowlby One SC / Bangers / Kalam / Space Mono lettering, a baked doodle wallpaper, a comic-book masthead, ticker and Toon-O-Vision TV card on Home with test card and film-leader countdown, a Toon Stage page (/app/saturday-toon) with a TV-guide queue and 48-band ink equalizer, a centred film-strip player bar with a cartoon loading animation, a like button on Now Playing, a pocket-TV mini player, hand-drawn icons, hand-inked custom cursors and three paper stocks. Covers keep their original colours; only the TV broadcast is black and white.",
+      "tags": [
+        "90s",
+        "cartoon",
+        "hand-drawn",
+        "monochrome",
+        "black-and-white",
+        "paper",
+        "comic",
+        "tv",
+        "visualizer",
+        "custom-ui",
+        "icon-pack",
+        "mini-player",
+        "queue",
+        "light",
+        "dark"
+      ],
+      "previews": [
+        "previews/home.png",
+        "previews/now-playing.png",
+        "previews/stats.png",
+        "previews/toon-stage.png"
+      ],
+      "swatch": [
+        "#F2EAD6",
+        "#FBF6E8",
+        "#17130F",
+        "#3C332B"
+      ],
+      "updatedAt": "2026-12-21",
+      "stars": 0,
+      "script": "theme.js",
+      "variants": [
+        {
+          "id": "ink-paper",
+          "name": "Ink on Paper (Cream)",
+          "swatch": [
+            "#F2EAD6",
+            "#FBF6E8",
+            "#17130F"
+          ]
+        },
+        {
+          "id": "night-reel",
+          "name": "Night Reel (Dark)",
+          "swatch": [
+            "#0F0E0C",
+            "#181613",
+            "#F1EBDB"
+          ]
+        },
+        {
+          "id": "newsprint",
+          "name": "Newsprint (Grey Stock)",
+          "swatch": [
+            "#CFCBC0",
+            "#E2DED3",
+            "#161514"
+          ]
+        }
+      ],
+      "repo": "pinakiroy695-boop/lastwave-saturday-toon",
+      "commit": "16018cdbe720fee0830d331b8f7dc9b584c2f4d7",
+      "subpath": ""
     }
   ]
 }
