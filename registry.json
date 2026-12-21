@@ -1,1 +1,1681 @@
-$(cat /tmp/scratchpad/registry.json)
+{
+  "version": 1,
+  "plugins": [
+    {
+      "id": "firebird-legacy-ember",
+      "name": "Firebird Legacy \u00b7 Ember",
+      "type": "theme",
+      "source": "external",
+      "version": "0.2.1",
+      "apiVersion": 1,
+      "minAppVersion": "2.6.0",
+      "author": {
+        "name": "NONDEADER",
+        "github": "NONDEADER"
+      },
+      "description": "Charcoal surfaces, warm ivory type, and ember accents. A quiet, native identity for Firebird.",
+      "tags": [
+        "firebird",
+        "ember",
+        "warm",
+        "dark",
+        "minimal",
+        "native",
+        "icon-pack"
+      ],
+      "previews": [
+        "previews/library.png",
+        "previews/settings.png",
+        "previews/store.png"
+      ],
+      "swatch": [
+        "#1b1715",
+        "#f28a49",
+        "#f2c078"
+      ],
+      "updatedAt": "2026-12-04",
+      "repo": "NONDEADER/firebird-legacy-ember",
+      "commit": "12360a6e80a0279e672c81f61a56adcceb7abc93",
+      "subpath": "",
+      "stars": 0
+    },
+    {
+      "id": "catppuccin-companion",
+      "name": "Catppuccin Companion",
+      "type": "widget",
+      "source": "external",
+      "version": "0.1.0",
+      "apiVersion": 1,
+      "minAppVersion": "2.6.0",
+      "author": {
+        "name": "NONDEADER",
+        "github": "NONDEADER"
+      },
+      "description": "A Mocha pixel cat that dances while music plays, rests when paused, and keeps time with a terminal progress bar.",
+      "tags": [
+        "catppuccin",
+        "mocha",
+        "cat",
+        "terminal",
+        "now-playing",
+        "pixel-art"
+      ],
+      "previews": [
+        "previews/companion.png"
+      ],
+      "swatch": [
+        "#1e1e2e",
+        "#181825",
+        "#cba6f7"
+      ],
+      "updatedAt": "2026-12-03",
+      "repo": "NONDEADER/lastwave-catppuccin-companion",
+      "commit": "4757dcfd4aec614ac825411e478518e19fa2afe1",
+      "subpath": "",
+      "stars": 0
+    },
+    {
+      "id": "gta-vi-vice-dusk",
+      "name": "GTA VI \u2014 Vice Dusk",
+      "type": "palette",
+      "version": "1.1.0",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "Clash Projects Community",
+        "github": "Clash-Projects"
+      },
+      "description": "Leonida sunset gradient blending midnight violet, magenta plum, and warm Vice City coral glow.",
+      "tags": [
+        "gta-vi",
+        "vice-city",
+        "gradient",
+        "neon",
+        "dark",
+        "purple"
+      ],
+      "previews": ["preview.jpg"],
+      "swatch": [
+        "#120721",
+        "#441450",
+        "#ff4fa3",
+        "#ff7a59"
+      ],
+      "updatedAt": "2026-11-27",
+      "featured": true,
+      "staffPick": false,
+      "stars": 0,
+      "source": "official",
+      "path": "palettes/gta-vi-vice-dusk",
+      "entry": "theme.css"
+    },
+    {
+      "id": "retro-winamp-98",
+      "name": "Retro Winamp 98",
+      "type": "theme",
+      "version": "3.1.1",
+      "apiVersion": 1,
+      "minAppVersion": "2.6.0",
+      "author": {
+        "name": "Clash Projects Community",
+        "github": "Clash-Projects"
+      },
+      "description": "Win98 chrome with 5 colour variants (pick one in the Store), a working player bar and Retro Deck (spectrum/scope/VU, full playlist), an in-deck OPTIONS window (visualizer, CRT, font, bar buttons), retro synced lyrics and a 16-bit icon pack.",
+      "tags": [
+        "retro",
+        "winamp",
+        "win98",
+        "crt",
+        "visualizer",
+        "custom-ui",
+        "icon-pack"
+      ],
+      "previews": ["preview.jpg"],
+      "swatch": [
+        "#baaa94",
+        "#573316",
+        "#ffbf57",
+        "#261d17"
+      ],
+      "updatedAt": "2026-11-29",
+      "featured": false,
+      "staffPick": true,
+      "pin": 1,
+      "stars": 0,
+      "source": "official",
+      "path": "themes/retro-winamp-98",
+      "entry": "theme.css",
+      "script": "theme.js",
+      "variants": [
+        {
+          "id": "espresso",
+          "name": "Espresso",
+          "swatch": [
+            "#1c1510",
+            "#30241c",
+            "#e5a93c"
+          ]
+        },
+        {
+          "id": "classic",
+          "name": "Classic 98",
+          "swatch": [
+            "#1d2124",
+            "#2e3438",
+            "#4ba3ff"
+          ]
+        },
+        {
+          "id": "emerald",
+          "name": "Emerald",
+          "swatch": [
+            "#0e1712",
+            "#1b2b21",
+            "#3cff8a"
+          ]
+        },
+        {
+          "id": "amber",
+          "name": "Amber CRT",
+          "swatch": [
+            "#150d03",
+            "#281a07",
+            "#ffb000"
+          ]
+        },
+        {
+          "id": "midnight",
+          "name": "Midnight",
+          "swatch": [
+            "#0b1020",
+            "#18213b",
+            "#7cc4ff"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lgbtq-pride",
+      "name": "LGBTQ+ Theme",
+      "type": "palette",
+      "version": "2.1.0",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "Clash Projects Community",
+        "github": "Clash-Projects"
+      },
+      "description": "Full pride rainbow across the whole app (title bar, sidebar, player bar, seek bar, headings, icons, lyrics, rows, buttons) with every text colour passing WCAG AA contrast.",
+      "tags": [
+        "pride",
+        "lgbtq",
+        "rainbow",
+        "dark",
+        "colorful",
+        "accessible"
+      ],
+      "previews": ["preview.jpg"],
+      "swatch": [
+        "#100e15",
+        "#1f1b28",
+        "#c39bff",
+        "#ffe14d"
+      ],
+      "updatedAt": "2026-11-29",
+      "featured": false,
+      "staffPick": false,
+      "stars": 0,
+      "source": "official",
+      "path": "palettes/lgbtq-pride",
+      "entry": "theme.css"
+    },
+    {
+      "id": "trans-pride",
+      "name": "Trans Pride Theme",
+      "type": "palette",
+      "version": "1.1.0",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "Clash Projects Community",
+        "github": "Clash-Projects"
+      },
+      "description": "The transgender flag across the whole app: blue, pink and white stripes on the title bar, sidebar, player bar, seek bar, headings, icons, lyrics, rows and buttons, with every text colour passing WCAG AA contrast.",
+      "tags": [
+        "pride",
+        "trans",
+        "transgender",
+        "lgbtq",
+        "dark",
+        "colorful",
+        "accessible"
+      ],
+      "previews": ["preview.jpg"],
+      "swatch": [
+        "#0f1018",
+        "#1c1e2b",
+        "#5bcefa",
+        "#f5a9b8"
+      ],
+      "updatedAt": "2026-11-29",
+      "featured": false,
+      "staffPick": false,
+      "stars": 0,
+      "source": "official",
+      "path": "palettes/trans-pride",
+      "entry": "theme.css"
+    },
+    {
+      "id": "aura-theme",
+      "name": "Aura Theme",
+      "type": "theme",
+      "version": "2.1.4",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "Pol Daniel Bordoy",
+        "github": "bordoypoldaniel-max"
+      },
+      "description": "Atmospheric reactive glass theme with six skins and a draggable, resizable Orbit Deck. The Mini Player can now match any plugin-widget look (vinyl, cassette, terminal, pet, deck) with an on-card lyrics switch.",
+      "tags": [
+        "glass",
+        "dark",
+        "purple",
+        "reactive",
+        "visualizer",
+        "custom-ui",
+        "mini-player",
+        "widget",
+        "lyrics"
+      ],
+      "previews": [
+        "preview.jpg"
+      ],
+      "swatch": [
+        "#0b0914",
+        "#18132b",
+        "#9d6bff",
+        "#ff6b9d"
+      ],
+      "updatedAt": "2026-12-04",
+      "featured": false,
+      "staffPick": false,
+      "stars": 0,
+      "source": "official",
+      "path": "themes/aura-theme",
+      "entry": "theme.css",
+      "script": "theme.js",
+      "variants": [
+        {
+          "id": "nebula",
+          "name": "Nebula",
+          "swatch": [
+            "#0b0914",
+            "#18132b",
+            "#9d6bff"
+          ]
+        },
+        {
+          "id": "popout",
+          "name": "Pop-Out",
+          "swatch": [
+            "#120d18",
+            "#241930",
+            "#ff7a59"
+          ]
+        },
+        {
+          "id": "dusk",
+          "name": "Dusk",
+          "swatch": [
+            "#130e1d",
+            "#221733",
+            "#e056fd"
+          ]
+        },
+        {
+          "id": "cobalt",
+          "name": "Cobalt",
+          "swatch": [
+            "#060d17",
+            "#0f213b",
+            "#38bdf8"
+          ]
+        },
+        {
+          "id": "prism",
+          "name": "Prism",
+          "swatch": [
+            "#0c0a16",
+            "#1c1733",
+            "#9d6bff"
+          ]
+        },
+        {
+          "id": "obsidian",
+          "name": "Obsidian",
+          "swatch": [
+            "#000000",
+            "#0d0c14",
+            "#b185ff"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "monolith",
+      "name": "Monolith",
+      "type": "theme",
+      "source": "external",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "minAppVersion": "2.6.0",
+      "author": {
+        "name": "NONDEADER",
+        "github": "NONDEADER"
+      },
+      "description": "Pitch-black (#000000) brutalist minimal theme with 0px sharp corners everywhere, Geist Mono typography, apricot/peppermint accents, and a 114-icon sharp geometric SVG pack.",
+      "tags": [
+        "dark",
+        "amoled",
+        "minimal",
+        "monolith",
+        "monospace",
+        "sharp",
+        "icon-pack"
+      ],
+      "previews": [
+        "previews/preview_1.png",
+        "previews/preview_2.png",
+        "previews/preview_3.png"
+      ],
+      "swatch": [
+        "#000000",
+        "#080808",
+        "#ffc799",
+        "#99ffe4"
+      ],
+      "updatedAt": "2026-11-29",
+      "repo": "NONDEADER/lastwave-monolith",
+      "commit": "c8554a10c5022e5c9d80a606e3edfc72ab61be00",
+      "subpath": "",
+      "stars": 0
+    },
+    {
+      "id": "catppuccin-tui-mocha",
+      "name": "Catppuccin TUI \u00b7 Mocha",
+      "type": "theme",
+      "source": "external",
+      "version": "0.1.2",
+      "apiVersion": 1,
+      "minAppVersion": "2.6.0",
+      "author": {
+        "name": "NONDEADER",
+        "github": "NONDEADER"
+      },
+      "description": "A terminal-inspired Mocha theme with monospace type, outlined panels, mauve playback accents, and lavender focus states.",
+      "tags": [
+        "catppuccin",
+        "mocha",
+        "dark",
+        "terminal",
+        "monospace",
+        "minimal"
+      ],
+      "previews": [
+        "previews/library.png",
+        "previews/settings.png",
+        "previews/store.png"
+      ],
+      "swatch": [
+        "#1e1e2e",
+        "#181825",
+        "#cba6f7"
+      ],
+      "updatedAt": "2026-12-03",
+      "repo": "NONDEADER/lastwave-catppuccin-tui",
+      "commit": "eac58d96495d9224915a995e3c2a9e84d9ab64fc",
+      "subpath": "",
+      "stars": 0
+    },
+    {
+      "id": "crt-monitor",
+      "name": "CRT Monitor",
+      "type": "snippet",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "minAppVersion": "2.6.0",
+      "author": {
+        "name": "Clash Projects Community",
+        "github": "Clash-Projects"
+      },
+      "description": "Scanlines, curved-glass vignette, RGB phosphor mask and a slow rolling refresh bar over the whole app.",
+      "tags": [
+        "retro",
+        "crt",
+        "overlay",
+        "scanlines"
+      ],
+      "previews": ["preview.jpg"],
+      "swatch": [
+        "#0a0a0a",
+        "#1a1a1a",
+        "#39ff7a"
+      ],
+      "updatedAt": "2026-11-29",
+      "featured": false,
+      "staffPick": false,
+      "stars": 0,
+      "source": "official",
+      "path": "snippets/crt-monitor",
+      "entry": "snippet.css"
+    },
+    {
+      "id": "vinyl-artwork",
+      "name": "Vinyl Artwork",
+      "type": "snippet",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "minAppVersion": "2.6.0",
+      "author": {
+        "name": "Clash Projects Community",
+        "github": "Clash-Projects"
+      },
+      "description": "Turns Now Playing cover art into a spinning grooved record with a sheen and spindle hole.",
+      "tags": [
+        "vinyl",
+        "now-playing",
+        "animated",
+        "artwork"
+      ],
+      "previews": ["preview.jpg"],
+      "swatch": [
+        "#111111",
+        "#222222",
+        "#e5e5e5"
+      ],
+      "updatedAt": "2026-11-29",
+      "featured": false,
+      "staffPick": false,
+      "stars": 0,
+      "source": "official",
+      "path": "snippets/vinyl-artwork",
+      "entry": "snippet.css"
+    },
+    {
+      "id": "neon-lyrics",
+      "name": "Neon Lyrics",
+      "type": "snippet",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "minAppVersion": "2.6.0",
+      "author": {
+        "name": "Clash Projects Community",
+        "github": "Clash-Projects"
+      },
+      "description": "The line being sung becomes a pulsing neon tube in your accent colour, with an occasional tube flicker.",
+      "tags": [
+        "lyrics",
+        "neon",
+        "glow",
+        "karaoke"
+      ],
+      "previews": ["preview.jpg"],
+      "swatch": [
+        "#0b0614",
+        "#1a0f2a",
+        "#ff3df2"
+      ],
+      "updatedAt": "2026-11-29",
+      "featured": false,
+      "staffPick": false,
+      "stars": 0,
+      "source": "official",
+      "path": "snippets/neon-lyrics",
+      "entry": "snippet.css"
+    },
+    {
+      "id": "aurora-seekbar",
+      "name": "Aurora Seekbar",
+      "type": "snippet",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "minAppVersion": "2.6.0",
+      "author": {
+        "name": "Clash Projects Community",
+        "github": "Clash-Projects"
+      },
+      "description": "A flowing aurora progress bar (accent, violet, cyan, green) with a glowing playhead.",
+      "tags": [
+        "seekbar",
+        "aurora",
+        "gradient",
+        "animated"
+      ],
+      "previews": ["preview.jpg"],
+      "swatch": [
+        "#0d1020",
+        "#1a2040",
+        "#3ee6ff"
+      ],
+      "updatedAt": "2026-11-29",
+      "featured": false,
+      "staffPick": false,
+      "stars": 0,
+      "source": "official",
+      "path": "snippets/aurora-seekbar",
+      "entry": "snippet.css"
+    },
+    {
+      "id": "hyperstats",
+      "name": "Hyperstats",
+      "type": "snippet",
+      "version": "3.2.0",
+      "apiVersion": 1,
+      "minAppVersion": "2.6.0",
+      "author": {
+        "name": "Clash Projects Community",
+        "github": "Clash-Projects"
+      },
+      "description": "Turns Statistics into a premium editorial dashboard: a soft accent-lit backdrop, frosted cards with fine gradient edges, big tabular numbers, an accent podium for your top three, gradient charts and a highlighted lead personality. Follows your accent; no neon or looping motion.",
+      "tags": [
+        "statistics",
+        "dashboard",
+        "minimal",
+        "clean",
+        "professional"
+      ],
+      "previews": [],
+      "swatch": [
+        "#0b0f1e",
+        "#7c5cff",
+        "#3ee6ff"
+      ],
+      "updatedAt": "2026-12-02",
+      "featured": false,
+      "staffPick": false,
+      "stars": 0,
+      "source": "official",
+      "path": "snippets/hyperstats",
+      "entry": "snippet.css"
+    },
+    {
+      "id": "better-ui-lw",
+      "name": "Better UI",
+      "type": "theme",
+      "source": "external",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "m4shere",
+        "github": "m4shere"
+      },
+      "description": "Pure-black canvas, Apple Music iOS liquid glass morphism, and Spotify-clean three-pane desktop layout with dynamic artwork cover glow, crisp vector icons, and an inline appearance control center.",
+      "tags": [
+        "noir",
+        "liquid-glass",
+        "apple-music",
+        "spotify",
+        "dark",
+        "oled",
+        "glass",
+        "clean",
+        "custom-ui",
+        "icon-pack"
+      ],
+      "previews": ["@official/previews/better-ui-lw.jpg"],
+      "swatch": [
+        "#000000",
+        "#0d0d0f",
+        "#ffffff",
+        "#1c1c1e"
+      ],
+      "variants": [
+        {
+          "id": "noir",
+          "name": "Noir",
+          "swatch": [
+            "#000000",
+            "#0d0d0f",
+            "#ffffff"
+          ]
+        },
+        {
+          "id": "liquid",
+          "name": "Liquid Glass",
+          "swatch": [
+            "#060608",
+            "#16161b",
+            "#f5f5f7"
+          ]
+        },
+        {
+          "id": "spotify",
+          "name": "Spotify Studio",
+          "swatch": [
+            "#000000",
+            "#121212",
+            "#1ED760"
+          ]
+        },
+        {
+          "id": "obsidian",
+          "name": "OLED Pure",
+          "swatch": [
+            "#000000",
+            "#08080a",
+            "#ffffff"
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-04",
+      "repo": "m4shere/Better-UI-LW",
+      "commit": "f1e2a7f7999e3f311131f75b6eff61f00bf8dfe1",
+      "subpath": "",
+      "stars": 0
+    },
+    {
+      "id": "tahoe-liquid-glass",
+      "name": "Tahoe Liquid Glass",
+      "type": "theme",
+      "source": "official",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "jsjaggi",
+        "github": "jsjaggi"
+      },
+      "description": "macOS 26 Tahoe / iOS 26 Liquid Glass reimagining of LastWave: floating frosted sidebar, top transport and Now Playing capsules, artwork-tinted ambience, crimson accents and a 49-icon SF-style pack, in Tahoe Dark and Daylight Light variants.",
+      "tags": [
+        "glass",
+        "liquid-glass",
+        "apple",
+        "music",
+        "translucent",
+        "tahoe",
+        "dark",
+        "light",
+        "icon-pack"
+      ],
+      "previews": [
+        "preview.png"
+      ],
+      "swatch": [
+        "#161618",
+        "#242428",
+        "#FA243C"
+      ],
+      "updatedAt": "2026-12-05",
+      "featured": false,
+      "staffPick": false,
+      "stars": 0,
+      "path": "themes/tahoe-liquid-glass",
+      "entry": "theme.css",
+      "script": "theme.js",
+      "variants": [
+        {
+          "id": "tahoe",
+          "name": "Tahoe (Dark)",
+          "swatch": [
+            "#161618",
+            "#242428",
+            "#FA243C"
+          ]
+        },
+        {
+          "id": "daylight",
+          "name": "Daylight (Light)",
+          "swatch": [
+            "#F5F5F7",
+            "#FFFFFF",
+            "#FA243C"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lumen-glass-theme",
+      "name": "Lumen Glass",
+      "type": "theme",
+      "source": "external",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "Pol Daniel Bordoy",
+        "github": "bordoypoldaniel-max"
+      },
+      "description": "A Liquid Glass-inspired LastWave theme with adaptive colors and a refined custom interface.",
+      "tags": [
+        "glass",
+        "liquid-glass",
+        "material-you",
+        "custom-ui",
+        "dark"
+      ],
+      "previews": [
+        "preview.jpg"
+      ],
+      "updatedAt": "2026-12-05",
+      "repo": "bordoypoldaniel-max/Lumen-Glass-Theme",
+      "commit": "70c022d12962b7726830b35235c887b4abce369c",
+      "subpath": "",
+      "stars": 0
+    },
+    {
+      "id": "digimuziek-ai-spotter",
+      "name": "DigiMuziek AI Spotter",
+      "type": "snippet",
+      "source": "external",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "DigiMuziek",
+        "github": "HandMuse"
+      },
+      "description": "Alerts you when Deezer has flagged the current track as AI music. Sends artist, album and title to digimuziek.nl, which forwards the lookup to Deezer. Restart LastWave after installing or updating.",
+      "tags": [
+        "ai",
+        "detection",
+        "deezer"
+      ],
+      "previews": [
+        "previews/1.jpg",
+        "previews/2.jpg"
+      ],
+      "swatch": [
+        "#121212",
+        "#232323",
+        "#a238ff"
+      ],
+      "updatedAt": "2026-12-07",
+      "repo": "HandMuse/lastwave-ai-spotter",
+      "commit": "9bfe61defeb6ca0a85f4d8d8e253e7bb696c8093",
+      "subpath": "",
+      "stars": 0
+    },
+    {
+      "id": "material-3",
+      "name": "Material 3",
+      "type": "theme",
+      "source": "external",
+      "version": "2.0.0",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "Aarnav L.",
+        "github": "Aarnav-Tech"
+      },
+      "description": "Android-style Material 3 Expressive theme: a compact floating player with scalloped spinning artwork, live visualizer background, adaptive colour and a + menu for the extra controls. Dark, light and dynamic variants.",
+      "tags": [
+        "material",
+        "material-you",
+        "dark",
+        "light",
+        "google",
+        "custom-ui"
+      ],
+      "previews": [
+        "previews/1.png"
+      ],
+      "swatch": [
+        "#141218",
+        "#211F26",
+        "#D0BCFF"
+      ],
+      "variants": [
+        {
+          "id": "dark",
+          "name": "Dark",
+          "swatch": [
+            "#141218",
+            "#211F26",
+            "#D0BCFF"
+          ]
+        },
+        {
+          "id": "light",
+          "name": "Light",
+          "swatch": [
+            "#FEF7FF",
+            "#F3EDF7",
+            "#6750A4"
+          ]
+        },
+        {
+          "id": "dynamic-dark",
+          "name": "Dynamic Dark",
+          "swatch": [
+            "#101514",
+            "#1D2523",
+            "#7FD6C8"
+          ]
+        },
+        {
+          "id": "dynamic-light",
+          "name": "Dynamic Light",
+          "swatch": [
+            "#F6FAF8",
+            "#E9F0EE",
+            "#1F7A6E"
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-09",
+      "repo": "Aarnav-Tech/lastwave-material-3",
+      "commit": "fc511adf7b18d6359678798aa9416eefc2fa3f5e",
+      "subpath": "",
+      "stars": 0
+    },
+    {
+      "id": "dusk",
+      "name": "Dusk",
+      "type": "theme",
+      "version": "2.1.1",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "Arshpreet Singh",
+        "github": "arshsaini04"
+      },
+      "authors": [
+        {
+          "name": "Arshpreet Singh",
+          "github": "arshsaini04"
+        },
+        {
+          "name": "Roshan Kumar",
+          "github": "roshank944"
+        }
+      ],
+      "description": "Smoked-glass Dusk theme with an artwork-lit sunset backdrop, floating navigation and player dock, open Home and Library, and LastWave Now Playing plus a fullscreen stage with synced lyrics. Includes Slate, Sage, Bone Well, and Red Streak variants with dock-aware video lyrics and a variant-aware animated seekbar.",
+      "tags": [
+        "dark",
+        "light",
+        "glass",
+        "slate",
+        "minimal",
+        "calm",
+        "periwinkle",
+        "apricot",
+        "top-nav",
+        "floating-dock",
+        "accessible",
+        "lyrics",
+        "music-video",
+        "animated-seekbar",
+        "red-streak"
+      ],
+      "previews": [
+        "previews/home.png",
+        "previews/now-playing.png",
+        "previews/stage.png",
+        "previews/library.png",
+        "previews/search.png",
+        "previews/now-playing-video-lyrics.png",
+        "previews/now-playing-video-lyrics-fullscreen.png"
+      ],
+      "swatch": [
+        "#0e1017",
+        "#171a23",
+        "#a0b0f4",
+        "#f4ba87"
+      ],
+      "variants": [
+        {
+          "id": "slate",
+          "name": "Dusk (Slate)",
+          "swatch": [
+            "#0e1017",
+            "#171a23",
+            "#a0b0f4"
+          ]
+        },
+        {
+          "id": "sage",
+          "name": "Sage (Ridge)",
+          "swatch": [
+            "#0e1017",
+            "#171a23",
+            "#97ccae"
+          ]
+        },
+        {
+          "id": "well",
+          "name": "Bone Well (Light)",
+          "swatch": [
+            "#f3efea",
+            "#fffdfb",
+            "#3e4999"
+          ]
+        },
+        {
+          "id": "red-streak",
+          "name": "Red Streak",
+          "swatch": [
+            "#0e1017",
+            "#171a23",
+            "#850318"
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-18",
+      "featured": false,
+      "staffPick": true,
+      "pin": 3,
+      "stars": 0,
+      "source": "official",
+      "path": "themes/dusk",
+      "entry": "theme.css",
+      "script": "theme.js"
+    },
+    {
+      "id": "capstan-theme",
+      "name": "Capstan",
+      "type": "theme",
+      "source": "external",
+      "version": "6.2.0",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "Pol Daniel Bordoy",
+        "github": "bordoypoldaniel-max"
+      },
+      "description": "A direct-drive tape player rebuilt from the ground up. Abyssal cypress hardware meets a mineral celadon listening chamber across a diagonal seam: an articulated vinyl platter with tonearm, synced lyrics on the deck, a 3D queue vortex you can spin, and a machined transport dock with a rotary volume encoder. Celadon and Nocturne variants.",
+      "tags": [
+        "analog",
+        "custom-ui",
+        "cypress",
+        "celadon",
+        "dark",
+        "turntable",
+        "vinyl",
+        "split",
+        "3d",
+        "lyrics",
+        "floating-dock",
+        "accessible"
+      ],
+      "previews": [
+        "previews/home.png",
+        "previews/now-playing.png",
+        "previews/store.png"
+      ],
+      "swatch": [
+        "#0d1518",
+        "#142024",
+        "#f97316",
+        "#dce4dd"
+      ],
+      "variants": [
+        {
+          "id": "celadon",
+          "name": "Celadon Chamber",
+          "swatch": [
+            "#0d1518",
+            "#dce4dd",
+            "#f97316"
+          ]
+        },
+        {
+          "id": "nocturne",
+          "name": "Nocturne Chamber",
+          "swatch": [
+            "#0d1518",
+            "#091013",
+            "#14b8a6"
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-09",
+      "repo": "bordoypoldaniel-max/capstan-theme",
+      "commit": "07049aa1918c3eecaa2aa450526826238ae2c79a",
+      "subpath": "",
+      "stars": 0
+    },
+    {
+      "id": "audio-brutalism",
+      "name": "Audio Brutalism",
+      "type": "theme",
+      "source": "official",
+      "version": "1.7.1",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "pinakiroy695-boop",
+        "github": "pinakiroy695-boop"
+      },
+      "description": "Industrial neo-brutalism for LastWave: charcoal zinc surfaces, cream editorial type, electric orange transport, a live printed backdrop of the current cover, halftone and grain textures, six accent palettes, a squared 42-icon line pack, the Press Room deck with a segmented FFT analyser, a mini spectrum meter in the player bar, one brutalist masthead and card language across playlists, podcasts, library, search and stats, and one shared page frame: one side gutter, top and bottom spacing, title scale and display-face section headings on every route, with Home kept as the only centred column.",
+      "tags": [
+        "brutalism",
+        "industrial",
+        "editorial",
+        "dark",
+        "orange",
+        "texture",
+        "high-contrast",
+        "icon-pack"
+      ],
+      "previews": [
+        "previews/home.png"
+      ],
+      "swatch": [
+        "#101010",
+        "#242424",
+        "#FF5A1F",
+        "#D7FF35"
+      ],
+      "updatedAt": "2026-12-10",
+      "featured": false,
+      "staffPick": true,
+      "pin": 2,
+      "stars": 0,
+      "path": "themes/audio-brutalism",
+      "entry": "theme.css",
+      "script": "theme.js",
+      "variants": [
+        {
+          "id": "pressed",
+          "name": "Pressed (Orange)",
+          "swatch": [
+            "#101010",
+            "#242424",
+            "#FF5A1F"
+          ]
+        },
+        {
+          "id": "cobalt",
+          "name": "Cobalt (Blue)",
+          "swatch": [
+            "#0E1014",
+            "#202630",
+            "#3867FF"
+          ]
+        },
+        {
+          "id": "acid",
+          "name": "Acid (Lime)",
+          "swatch": [
+            "#0D0F0A",
+            "#1C2117",
+            "#D7FF35"
+          ]
+        },
+        {
+          "id": "hazard",
+          "name": "Hazard (Yellow)",
+          "swatch": [
+            "#0B0B0B",
+            "#222222",
+            "#FFD400"
+          ]
+        },
+        {
+          "id": "oxide",
+          "name": "Oxide (Rust)",
+          "swatch": [
+            "#120D0B",
+            "#271D18",
+            "#E2402A"
+          ]
+        },
+        {
+          "id": "concrete",
+          "name": "Concrete (Bone)",
+          "swatch": [
+            "#141414",
+            "#282828",
+            "#D9D4C7"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "apple-liquid-glass",
+      "name": "Apple Liquid Glass",
+      "type": "theme",
+      "source": "official",
+      "version": "1.2.1",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "anburaven13",
+        "github": "anburaven13"
+      },
+      "description": "True smoked Apple Liquid Glass across the whole app: floating capsule Player Bar, floating blurred Title Bar + Search pill, frosted Sidebar pills, Popovers, Command Palette, Queue, and EQ.",
+      "tags": [
+        "liquid-glass",
+        "apple",
+        "ios",
+        "tahoe",
+        "glass",
+        "translucent",
+        "dark"
+      ],
+      "previews": ["preview.jpg"],
+      "swatch": [
+        "#0c0c10",
+        "#18181f",
+        "#fa2d48",
+        "#ffffff"
+      ],
+      "updatedAt": "2026-12-11",
+      "featured": false,
+      "staffPick": false,
+      "stars": 0,
+      "path": "themes/apple-liquid-glass",
+      "entry": "theme.css",
+      "script": "theme.js",
+      "variants": [
+        {
+          "id": "regular",
+          "name": "Regular",
+          "swatch": [
+            "#0c0c10",
+            "#18181f",
+            "#fa2d48"
+          ]
+        },
+        {
+          "id": "clear",
+          "name": "Clear",
+          "swatch": [
+            "#08080c",
+            "#14141b",
+            "#64d2ff"
+          ]
+        },
+        {
+          "id": "light",
+          "name": "Light",
+          "swatch": [
+            "#eceef4",
+            "#ffffff",
+            "#fa2d48"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nothing-glyph-os",
+      "name": "Nothing OS // Glyph",
+      "type": "theme",
+      "source": "external",
+      "version": "1.3.0",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "pinakiroy695-boop",
+        "github": "pinakiroy695-boop"
+      },
+      "description": "A Nothing OS style for LastWave. Dot-matrix headings, a Glyph circuit wallpaper, a floating rail, and a player bar with ring progress, icon switches, and a live FFT grid. A matching Glyph mini player fills the mini player window, and a Glyph OS deck waits at /app/glyph-os. Carbon, Paper, and Ash looks keep album art in its own colours.",
+      "tags": [
+        "nothing",
+        "nothing-os",
+        "glyph",
+        "dot-matrix",
+        "monochrome",
+        "minimal",
+        "visualizer",
+        "custom-ui",
+        "icon-pack"
+      ],
+      "previews": [
+        "previews/home.png",
+        "previews/now-playing.png",
+        "previews/stats.png",
+        "previews/deck.png"
+      ],
+      "swatch": [
+        "#050505",
+        "#151515",
+        "#E52B35",
+        "#F4F4F4"
+      ],
+      "updatedAt": "2026-12-12",
+      "featured": false,
+      "staffPick": true,
+      "pin": 4,
+      "stars": 0,
+      "repo": "pinakiroy695-boop/nothing-glyph-os",
+      "commit": "5a0aaa94ad166392da13350623d8b2737ff12b4e",
+      "subpath": "",
+      "variants": [
+        {
+          "id": "carbon",
+          "name": "Carbon (Dark)",
+          "swatch": [
+            "#050505",
+            "#151515",
+            "#E52B35"
+          ]
+        },
+        {
+          "id": "light",
+          "name": "Paper (Light)",
+          "swatch": [
+            "#F2F2F0",
+            "#FFFFFF",
+            "#E52B35"
+          ]
+        },
+        {
+          "id": "ash",
+          "name": "Ash (Monochrome)",
+          "swatch": [
+            "#050505",
+            "#252525",
+            "#F4F4F4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "one-piece-gear5-liberation",
+      "name": "One Piece â€” Gear 5 Liberation",
+      "type": "theme",
+      "source": "external",
+      "version": "7.0.0",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "Loki",
+        "github": "lokeshmypc2004"
+      },
+      "description": "Sun God Edition: portrait Card Deck with Up-next pill, Artwork Ambience, floating dock, Periwinkle skin, embedded typography, My Looks, Automation, Listening Insights, Accessibility tools, and a 17-tab Straw Hat Studio.",
+      "tags": [
+        "one-piece",
+        "gear-5",
+        "nika",
+        "dark",
+        "glass",
+        "music-player",
+        "lyrics",
+        "visualizer",
+        "custom-background",
+        "automation",
+        "accessibility",
+        "periwinkle",
+        "straw-hat-studio"
+      ],
+      "previews": [
+        "previews/1.png",
+        "previews/2.png",
+        "previews/3.png",
+        "previews/4.png",
+        "previews/5.png"
+      ],
+      "swatch": [
+        "#090D15",
+        "#192233",
+        "#9D91EC",
+        "#E5C991"
+      ],
+      "updatedAt": "2026-12-15",
+      "featured": false,
+      "staffPick": false,
+      "stars": 0,
+      "repo": "lokeshmypc2004/straw-hat-liberation-theme-lastwave",
+      "commit": "0e04ee03b11a49302efe14b3094b59e9197319b6",
+      "subpath": ""
+    },
+    {
+      "id": "winterwave",
+      "name": "WinterWave",
+      "type": "theme",
+      "source": "external",
+      "version": "2.1.1",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "pinakiroy695-boop",
+        "github": "pinakiroy695-boop"
+      },
+      "description": "A full Christmas wonderland for LastWave. Saturated Santa red, evergreen, candy-cane white, cream and champagne gold over a hand-built storybook Christmas village, with fairy lights, falling snow, a decorated music tree, a snow globe, a Christmas countdown, a gift box and a glowing Christmas Eve clock on Home. Five storybook scenes (Santa's Village, The Workshop, Candy Cane Lane, Reindeer Hill, Frozen Lake) and the light Snowlight variant cover every screen with festive cards, a candy-cane playback bar and Santa's Workshop at /app/winterwave. Evergreen Night (dark) and Snowlight (light) keep album art in its own colours, and a matching WinterWave mini player follows the theme.",
+      "tags": [
+        "christmas",
+        "winter",
+        "holiday",
+        "festive",
+        "colorful",
+        "snow",
+        "evergreen",
+        "red",
+        "gold",
+        "dark",
+        "light",
+        "custom-ui",
+        "visualizer",
+        "icon-pack",
+        "mini-player"
+      ],
+      "previews": [
+        "previews/home.png",
+        "previews/deck.png",
+        "previews/stats.png"
+      ],
+      "swatch": [
+        "#C8202F",
+        "#14532D",
+        "#F8C24A",
+        "#0E1F44"
+      ],
+      "updatedAt": "2026-12-18",
+      "featured": false,
+      "staffPick": false,
+      "stars": 0,
+      "repo": "pinakiroy695-boop/winterwave",
+      "commit": "16c8c28dc8eb3bea702e24bd2ba2c532cc762a19",
+      "subpath": "",
+      "variants": [
+        {
+          "id": "evergreen",
+          "name": "Evergreen Night (Dark)",
+          "swatch": [
+            "#0E1F44",
+            "#14532D",
+            "#C8202F"
+          ]
+        },
+        {
+          "id": "daylight",
+          "name": "Snowlight (Light)",
+          "swatch": [
+            "#FFF6E4",
+            "#C8202F",
+            "#14532D"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "liner-notes",
+      "name": "Liner Notes",
+      "type": "theme",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "Arshpreet Singh",
+        "github": "arshsaini04"
+      },
+      "description": "The app as a record's printed booklet and a morning newspaper: real paper stocks baked with Paper Shaders that scroll with the page, square ink-cut corners and hard offset shadows everywhere, a front-page Home titled The LastWave, a floating paper nav strip, a cobalt ink-stamp accent, and a Sleeve page that prints the current song and your queue as the back of a record.",
+      "tags": [
+        "editorial",
+        "paper",
+        "serif",
+        "print",
+        "light",
+        "texture",
+        "minimal",
+        "dark"
+      ],
+      "previews": [
+        "previews/home.png",
+        "previews/article.png",
+        "previews/stats.png",
+        "previews/sleeve.png",
+        "previews/store.png",
+        "previews/night.png"
+      ],
+      "swatch": [
+        "#e8e8e6",
+        "#f4f4f3",
+        "#2742c4"
+      ],
+      "variants": [
+        {
+          "id": "day",
+          "name": "Day Edition",
+          "swatch": [
+            "#e8e8e6",
+            "#f4f4f3",
+            "#2742c4"
+          ]
+        },
+        {
+          "id": "night",
+          "name": "Night Edition",
+          "swatch": [
+            "#232427",
+            "#2b2c30",
+            "#7489ff"
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-19",
+      "featured": false,
+      "staffPick": false,
+      "stars": 0,
+      "source": "official",
+      "path": "themes/liner-notes",
+      "entry": "theme.css",
+      "script": "theme.js"
+    },
+    {
+      "id": "bubblegum-360",
+      "name": "BUBBLEGUM 360",
+      "type": "theme",
+      "source": "official",
+      "version": "1.7.0",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "pinakiroy695-boop",
+        "github": "pinakiroy695-boop"
+      },
+      "description": "Glossy digital-pop desktop experience for LastWave built around an interactive 3D-flippable 360Â° song card, with 360Â° rotating album card and rotating vinyl record modes, artwork-sampled dynamic gradients, 48-band beat-reactive floating bubbles, sculpted asymmetric island layouts with non-uniform silhouettes, a custom glossy playback console, and the 360Â° Studio (/app/bubblegum-360) across Cherry Pop, Sugar Blush, Midnight Fizz, Lavender Haze, Blue Raspberry, and Mint Fizz variants.",
+      "tags": [
+        "bubblegum",
+        "pink",
+        "red",
+        "glossy",
+        "360",
+        "reactive",
+        "visualizer",
+        "custom-ui",
+        "vinyl",
+        "icon-pack",
+        "dark",
+        "light"
+      ],
+      "previews": [
+        "previews/home.png",
+        "previews/vinyl.png",
+        "previews/studio.png",
+        "previews/stats.png"
+      ],
+      "swatch": [
+        "#12060E",
+        "#FF6B9D",
+        "#FF1744",
+        "#FFF0F5"
+      ],
+      "updatedAt": "2026-12-20",
+      "featured": false,
+      "staffPick": false,
+      "stars": 0,
+      "path": "themes/bubblegum-360",
+      "entry": "theme.css",
+      "script": "theme.js",
+      "variants": [
+        {
+          "id": "cherry-pop",
+          "name": "Cherry Pop (Dark Plum)",
+          "swatch": [
+            "#12060E",
+            "#240C1C",
+            "#FF2E7E"
+          ]
+        },
+        {
+          "id": "sugar-blush",
+          "name": "Sugar Blush (Light Cream)",
+          "swatch": [
+            "#FFF2F6",
+            "#FFFFFF",
+            "#E11D48"
+          ]
+        },
+        {
+          "id": "midnight-fizz",
+          "name": "Midnight Fizz (Neon Berry)",
+          "swatch": [
+            "#0B0409",
+            "#1B0A15",
+            "#FF1744"
+          ]
+        },
+        {
+          "id": "lavender-haze",
+          "name": "Lavender Haze (Deep Violet)",
+          "swatch": [
+            "#0E0819",
+            "#1F1433",
+            "#A855F7"
+          ]
+        },
+        {
+          "id": "blue-raspberry",
+          "name": "Blue Raspberry (Ocean Blue)",
+          "swatch": [
+            "#050B18",
+            "#0D1C36",
+            "#38BDF8"
+          ]
+        },
+        {
+          "id": "mint-fizz",
+          "name": "Mint Fizz (Deep Emerald)",
+          "swatch": [
+            "#04120E",
+            "#0B281F",
+            "#34D399"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pixel-night",
+      "name": "Pixel Night",
+      "type": "theme",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "Arshpreet Singh",
+        "github": "arshsaini04"
+      },
+      "description": "An 8-bit night world: a pixel town under the stars behind every page, RPG dialog-box frames, a game-menu bar with a blinking cursor, stepped sunset headers, XP-bar progress, bitmap icons and a pixel pointer.",
+      "tags": [
+        "pixel",
+        "8-bit",
+        "retro",
+        "night",
+        "game",
+        "dark",
+        "icon-pack"
+      ],
+      "previews": [
+        "previews/now-playing.jpg",
+        "previews/full-bleed.jpg",
+        "previews/stats.jpg"
+      ],
+      "swatch": [
+        "#12152a",
+        "#222645",
+        "#ffc38f"
+      ],
+      "updatedAt": "2026-12-19",
+      "featured": false,
+      "staffPick": false,
+      "stars": 0,
+      "source": "official",
+      "path": "themes/pixel-night",
+      "entry": "theme.css",
+      "script": "theme.js"
+    }
+,
+    {
+      "id": "saturday-toon",
+      "name": "Saturday Toon",
+      "type": "theme",
+      "source": "external",
+      "version": "2.6.5",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "pinakiroy695-boop",
+        "github": "pinakiroy695-boop"
+      },
+      "description": "Hand-inked 90s Saturday-morning cartoon theme in black, white and newsprint: Bowlby One SC / Bangers / Kalam / Space Mono lettering, a baked doodle wallpaper, a comic-book masthead, ticker and Toon-O-Vision TV card on Home with test card and film-leader countdown, a Toon Stage page (/app/saturday-toon) with a TV-guide queue and 48-band ink equalizer, a centred film-strip player bar with a cartoon loading animation, a like button on Now Playing, a pocket-TV mini player, hand-drawn icons, hand-inked custom cursors and three paper stocks. Covers keep their original colours; only the TV broadcast is black and white.",
+      "tags": [
+        "90s",
+        "cartoon",
+        "hand-drawn",
+        "monochrome",
+        "black-and-white",
+        "paper",
+        "comic",
+        "tv",
+        "visualizer",
+        "custom-ui",
+        "icon-pack",
+        "mini-player",
+        "queue",
+        "light",
+        "dark"
+      ],
+      "previews": [
+        "previews/home.png",
+        "previews/now-playing.png",
+        "previews/stats.png",
+        "previews/toon-stage.png"
+      ],
+      "swatch": [
+        "#F2EAD6",
+        "#FBF6E8",
+        "#17130F",
+        "#3C332B"
+      ],
+      "updatedAt": "2026-12-21",
+      "stars": 0,
+      "script": "theme.js",
+      "variants": [
+        {
+          "id": "ink-paper",
+          "name": "Ink on Paper (Cream)",
+          "swatch": [
+            "#F2EAD6",
+            "#FBF6E8",
+            "#17130F"
+          ]
+        },
+        {
+          "id": "night-reel",
+          "name": "Night Reel (Dark)",
+          "swatch": [
+            "#0F0E0C",
+            "#181613",
+            "#F1EBDB"
+          ]
+        },
+        {
+          "id": "newsprint",
+          "name": "Newsprint (Grey Stock)",
+          "swatch": [
+            "#CFCBC0",
+            "#E2DED3",
+            "#161514"
+          ]
+        }
+      ],
+      "repo": "pinakiroy695-boop/lastwave-saturday-toon",
+      "commit": "7228577844df08773143208f476b18f76d7f90cd",
+      "subpath": ""
+    }
+  ]
+}
