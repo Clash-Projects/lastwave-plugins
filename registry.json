@@ -1604,7 +1604,7 @@
       "name": "Saturday Toon",
       "type": "theme",
       "source": "external",
-      "version": "2.6.5",
+      "version": "2.6.6",
       "apiVersion": 1,
       "minAppVersion": "3.0.0",
       "author": {
@@ -1674,7 +1674,7 @@
         }
       ],
       "repo": "pinakiroy695-boop/lastwave-saturday-toon",
-      "commit": "7228577844df08773143208f476b18f76d7f90cd",
+      "commit": "16018cdbe720fee0830d331b8f7dc9b584c2f4d7",
       "subpath": ""
     }
   ]
