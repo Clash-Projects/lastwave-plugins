@@ -1604,14 +1604,14 @@
       "name": "Saturday Toon",
       "type": "theme",
       "source": "external",
-      "version": "2.6.6",
+      "version": "2.6.7",
       "apiVersion": 1,
       "minAppVersion": "3.0.0",
       "author": {
         "name": "pinakiroy695-boop",
         "github": "pinakiroy695-boop"
       },
-      "description": "Hand-inked 90s Saturday-morning cartoon theme in black, white and newsprint: Bowlby One SC / Bangers / Kalam / Space Mono lettering, a baked doodle wallpaper, a comic-book masthead, ticker and Toon-O-Vision TV card on Home with test card and film-leader countdown, a Toon Stage page (/app/saturday-toon) with a TV-guide queue and 48-band ink equalizer, a centred film-strip player bar with a cartoon loading animation, a like button on Now Playing, a pocket-TV mini player, hand-drawn icons, hand-inked custom cursors and three paper stocks. Covers keep their original colours; only the TV broadcast is black and white.",
+      "description": "Hand-inked 90s Saturday-morning cartoon theme in black, white and newsprint: Bowlby One SC / Bangers / Kalam / Space Mono lettering, a baked doodle wallpaper, a comic-book masthead, ticker and Toon-O-Vision TV card on Home with test card and film-leader countdown, a Toon Stage page (/app/saturday-toon) with a TV-guide queue and 48-band ink equalizer, a centred film-strip player bar with a cartoon loading animation, a like button on Now Playing, a pocket-TV mini player, hand-drawn icons, hand-inked custom cursors, smooth 60 fps motion and a 60 fps ink visualizer, and three paper stocks. Covers keep their original colours; only the TV broadcast is black and white.",
       "tags": [
         "90s",
         "cartoon",
@@ -1641,7 +1641,7 @@
         "#17130F",
         "#3C332B"
       ],
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-23",
       "stars": 0,
       "script": "theme.js",
       "variants": [
@@ -1674,7 +1674,69 @@
         }
       ],
       "repo": "pinakiroy695-boop/lastwave-saturday-toon",
-      "commit": "16018cdbe720fee0830d331b8f7dc9b584c2f4d7",
+      "commit": "dc5cd9c111aad5ecd3546874b3f90307a6e5b065",
+      "subpath": ""
+    },
+    {
+      "id": "nothing-os",
+      "name": "Nothing OS Edition",
+      "type": "theme",
+      "source": "external",
+      "version": "1.1.1",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "pinakiroy695-boop",
+        "github": "pinakiroy695-boop"
+      },
+      "description": "Monochrome Nothing OS system for LastWave: oversized uppercase display titles, a dot-matrix grid and column guides across every screen, concentric rings behind the hero and Now Playing, a console-style dock with dot-matrix time readouts, red signal marks on the rail, section rules and the play disc, monospace metadata and a thin-line icon pack.",
+      "tags": [
+        "monochrome",
+        "minimal",
+        "dot-matrix",
+        "geometric",
+        "dark",
+        "red",
+        "icon-pack",
+        "nothing"
+      ],
+      "previews": [
+        "previews/home.png",
+        "previews/now-playing.png",
+        "previews/stats.png"
+      ],
+      "swatch": [
+        "#050505",
+        "#151515",
+        "#E52B35"
+      ],
+      "updatedAt": "2026-12-23",
+      "featured": false,
+      "staffPick": false,
+      "stars": 0,
+      "script": "theme.js",
+      "variants": [
+        {
+          "id": "carbon",
+          "name": "Carbon (Red)",
+          "swatch": [
+            "#050505",
+            "#151515",
+            "#E52B35"
+          ]
+        },
+        {
+          "id": "ash",
+          "name": "Ash (Monochrome)",
+          "swatch": [
+            "#050505",
+            "#252525",
+            "#F4F4F4"
+          ]
+        }
+      ],
+      "repo": "pinakiroy695-boop/lastwave-nothing-os",
+      "commit": "466a2e46b4aea6d9f3fbea9727a9a11d85836fef",
       "subpath": ""
     }
   ]
