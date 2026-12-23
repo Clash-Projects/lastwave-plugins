@@ -1676,6 +1676,85 @@
       "repo": "pinakiroy695-boop/lastwave-saturday-toon",
       "commit": "16018cdbe720fee0830d331b8f7dc9b584c2f4d7",
       "subpath": ""
+    },
+    {
+                 "id": "newsprint",
+          "name": "Newsprint (Grey Stock)",
+          "swatch": [
+            "#CFCBC0",
+            "#E2DED3",
+            "#161514"
+          ]
+        }
+      ],
+      "repo": "pinakiroy695-boop/lastwave-saturday-toon",
+      "commit": "16018cdbe720fee0830d331b8f7dc9b584c2f4d7",
+      "subpath": ""
+    },
+     
+    {
+      "id": "craftwave",
+      "name": "CraftWave",
+      "type": "theme",
+      "source": "external",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "Zero",
+        "github": "Mohur84"
+      },
+      "description": "Minecraft-inspired voxel UI with 4 dimension variants (Overworld, Nether, The End, Lush Caves), XP seekbar, 9-slot hotbar dock, a 12x12 pixel icon pack, and an interactive Jukebox & Note Block Studio at /app/jukebox.",
+      "tags": [
+        "minecraft",
+        "pixel",
+        "voxel",
+        "retro",
+        "game",
+        "visualizer",
+        "custom-ui",
+        "icon-pack",
+        "dark"
+      ],
+      "previews": [
+        "previews/1.png",
+        "previews/2.png",
+        "previews/3.png"
+      ],
+      "swatch": [
+        "#141210",
+        "#26201a",
+        "#55ff55"
+      ],
+      "variants": [
+        {
+          "id": "overworld",
+          "name": "Overworld (Grass & Oak)",
+          "swatch": ["#141210", "#26201a", "#55ff55"]
+        },
+        {
+          "id": "nether",
+          "name": "The Nether (Crimson & Gold)",
+          "swatch": ["#180b0b", "#2b1414", "#ffaa00"]
+        },
+        {
+          "id": "end",
+          "name": "The End (Obsidian & Amethyst)",
+          "swatch": ["#0c0914", "#1b1429", "#d27cff"]
+        },
+        {
+          "id": "lush",
+          "name": "Lush Caves (Deepslate & Moss)",
+          "swatch": ["#0e1312", "#1a2421", "#80ff44"]
+        }
+      ],
+      "updatedAt": "2026-12-23",
+      "repo": "Mohur84/Lastwave-Minecraft-theme",
+      "commit": "037346b8bb6ecb5b2ec863a27f4a627f08d56853",
+      "subpath": "",
+      "entry": "theme.css",
+      "script": "theme.js",
+      "stars": 0
     }
   ]
 }
