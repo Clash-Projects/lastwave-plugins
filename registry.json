@@ -1740,21 +1740,6 @@
       "subpath": ""
     },
     {
-                 "id": "newsprint",
-          "name": "Newsprint (Grey Stock)",
-          "swatch": [
-            "#CFCBC0",
-            "#E2DED3",
-            "#161514"
-          ]
-        }
-      ],
-      "repo": "pinakiroy695-boop/lastwave-saturday-toon",
-      "commit": "16018cdbe720fee0830d331b8f7dc9b584c2f4d7",
-      "subpath": ""
-    },
-     
-    {
       "id": "craftwave",
       "name": "CraftWave",
       "type": "theme",
