@@ -1802,6 +1802,154 @@
       "entry": "theme.css",
       "script": "theme.js",
       "stars": 0
+    },
+    {
+      "id": "rack-grade",
+      "name": "Rack Grade",
+      "type": "theme",
+      "source": "external",
+      "version": "3.3.0",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "pinakiroy695-boop",
+        "github": "pinakiroy695-boop"
+      },
+      "description": "Rack Grade — Field Unit 74: a skeuomorphic field-radio and rack-mount hardware theme for LastWave Desktop. Painted steel plates with prominent 3D machined screws, subtle organic steel patina, Stardos Stencil markings, hazard chevrons, tactile keycaps, a fluted play knob, phosphor CRT readouts and oscilloscope/spectrum analyser, paper VU meters, and a smooth dual-layer artwork backdrop crossfade. Ships with a centered home stage and player bar, a hardware-styled queue tray, a pocket Rack Grade Mini receiver, a 56-glyph icon pack, and 10 distinct dark and light variants.",
+      "tags": [
+        "skeuomorphic",
+        "hardware",
+        "field-radio",
+        "military",
+        "stencil",
+        "olive",
+        "hifi",
+        "premium",
+        "dark",
+        "light",
+        "yellow",
+        "vu-meter",
+        "visualizer",
+        "custom-ui",
+        "icon-pack",
+        "mini-player",
+        "horizontal-nav",
+        "queue",
+        "equal-cards"
+      ],
+      "previews": [
+        "previews/test-bench-lab.png",
+        "previews/stats-lab.png",
+        "previews/test-bench-arctic.png",
+        "previews/stats-desert.png"
+      ],
+      "swatch": [
+        "#0f120b",
+        "#37412b",
+        "#f4b41f",
+        "#c2a55f"
+      ],
+      "updatedAt": "2026-12-24",
+      "featured": false,
+      "staffPick": false,
+      "stars": 0,
+      "repo": "pinakiroy695-boop/lastwave-rack-grade",
+      "commit": "7035016f24f3d4280a8755f23a5784db9f926942",
+      "subpath": "",
+      "entry": "theme.css",
+      "script": "theme.js",
+      "variants": [
+        {
+          "id": "graphite",
+          "name": "Jungle (Olive)",
+          "swatch": [
+            "#0c0f0a",
+            "#313d25",
+            "#f4b41f"
+          ]
+        },
+        {
+          "id": "steel",
+          "name": "Desert (Sand)",
+          "swatch": [
+            "#e5dbc3",
+            "#cbb88f",
+            "#9c4308"
+          ]
+        },
+        {
+          "id": "naval",
+          "name": "Naval (Slate)",
+          "swatch": [
+            "#0a0f16",
+            "#1e2a38",
+            "#38d9c0"
+          ]
+        },
+        {
+          "id": "arctic",
+          "name": "Arctic (Frost)",
+          "swatch": [
+            "#dde4ec",
+            "#c0ccd8",
+            "#1a56db"
+          ]
+        },
+        {
+          "id": "amber",
+          "name": "Bunker (Oxide)",
+          "swatch": [
+            "#0f0b0d",
+            "#2e2124",
+            "#f28444"
+          ]
+        },
+        {
+          "id": "moss",
+          "name": "Phosphor (Emerald)",
+          "swatch": [
+            "#050c08",
+            "#122e21",
+            "#2ee68a"
+          ]
+        },
+        {
+          "id": "ivory",
+          "name": "Lab (Porcelain)",
+          "swatch": [
+            "#ecebe6",
+            "#d6d4cc",
+            "#0d7a6f"
+          ]
+        },
+        {
+          "id": "blueprint",
+          "name": "Blueprint (Drafting)",
+          "swatch": [
+            "#04101f",
+            "#123d68",
+            "#4fc8ff"
+          ]
+        },
+        {
+          "id": "walnut",
+          "name": "Walnut (Veneer)",
+          "swatch": [
+            "#140d08",
+            "#4a2c18",
+            "#d9a441"
+          ]
+        },
+        {
+          "id": "copper",
+          "name": "Copper (Foundry)",
+          "swatch": [
+            "#120d09",
+            "#2b2018",
+            "#e08a3c"
+          ]
+        }
+      ]
     }
   ]
 }
