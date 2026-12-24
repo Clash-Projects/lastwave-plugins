@@ -1950,6 +1950,44 @@
           ]
         }
       ]
+    },
+    {
+      "id": "chrome-district",
+      "name": "Chrome District",
+      "type": "theme",
+      "source": "external",
+      "version": "1.3.0",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "Zero",
+        "github": "Mohur84"
+      },
+      "description": "Cyberpunk HUD theme with cut corners, scanlines, glitch text, an audio-reactive readout and a full tuning page.",
+      "tags": [
+        "dark",
+        "cyberpunk",
+        "neon",
+        "customizable"
+      ],
+      "previews": [
+        "previews/1.png",
+        "previews/2.png",
+        "previews/3.png",
+        "previews/4.png"
+      ],
+      "swatch": [
+        "#08080c",
+        "#15151d",
+        "#fcee0a"
+      ],
+      "updatedAt": "2026-12-24",
+      "repo": "Mohur84/Lastwave-Chrome-District",
+      "commit": "eb842ac03478a1f63bbf5babdd593e19205efb88",
+      "subpath": "",
+      "entry": "theme.css",
+      "script": "theme.js",
+      "stars": 0
     }
   ]
 }
