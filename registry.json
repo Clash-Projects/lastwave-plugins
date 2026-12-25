@@ -1808,7 +1808,7 @@
       "name": "Rack Grade",
       "type": "theme",
       "source": "external",
-      "version": "3.5.0",
+      "version": "3.5.1",
       "apiVersion": 1,
       "minAppVersion": "3.0.0",
       "author": {
@@ -1848,12 +1848,12 @@
         "#f4b41f",
         "#c2a55f"
       ],
-      "updatedAt": "2026-12-24",
+      "updatedAt": "2026-12-25",
       "featured": false,
       "staffPick": false,
       "stars": 0,
       "repo": "pinakiroy695-boop/lastwave-rack-grade",
-      "commit": "1f5bb9ccbda018133af5d14c44305b76b6856fe6",
+      "commit": "0ff740c1f50b4ae2ac444831877be45dc3727bad",
       "subpath": "",
       "entry": "theme.css",
       "script": "theme.js",
