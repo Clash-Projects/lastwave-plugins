@@ -294,6 +294,18 @@
   white-space: nowrap !important;
 }
 
+/* Narrow windows: icons only. The full bar would cover Now Playing's top-right buttons and
+   squeeze its labels into each other. Hidden visually, still read by screen readers. */
+@media (max-width: 1360px) {
+  [data-lw="sidebar"] .rail-label {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden !important;
+    clip-path: inset(50%) !important;
+  }
+}
+
 /* Clear room under the menu bar on every page */
 [data-lw="main-stage"] > .lw-scroll,
 [data-lw="main-stage"] > div:has(> .lw-scroll) > .lw-scroll,
