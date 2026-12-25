@@ -222,7 +222,7 @@
   right: auto !important;
   bottom: auto !important;
   transform: translateX(-50%) !important;
-  z-index: 40 !important;
+  z-index: 15 !important; /* above the page (10), below the side panels (25) */
   display: flex !important;
   flex-direction: row !important;
   align-items: center !important;

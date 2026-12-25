@@ -1562,7 +1562,7 @@
       "id": "pixel-night",
       "name": "Pixel Night",
       "type": "theme",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "apiVersion": 1,
       "minAppVersion": "3.0.0",
       "author": {
@@ -1589,7 +1589,7 @@
         "#222645",
         "#ffc38f"
       ],
-      "updatedAt": "2026-12-19",
+      "updatedAt": "2026-12-25",
       "featured": false,
       "staffPick": false,
       "stars": 0,
