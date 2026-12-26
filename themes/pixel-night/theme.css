@@ -222,7 +222,7 @@
   right: auto !important;
   bottom: auto !important;
   transform: translateX(-50%) !important;
-  z-index: 40 !important;
+  z-index: 15 !important; /* above the page (10), below the side panels (25) */
   display: flex !important;
   flex-direction: row !important;
   align-items: center !important;
@@ -292,6 +292,18 @@
   transform: none !important;
   font-size: 13px !important;
   white-space: nowrap !important;
+}
+
+/* Narrow windows: icons only. The full bar would cover Now Playing's top-right buttons and
+   squeeze its labels into each other. Hidden visually, still read by screen readers. */
+@media (max-width: 1360px) {
+  [data-lw="sidebar"] .rail-label {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden !important;
+    clip-path: inset(50%) !important;
+  }
 }
 
 /* Clear room under the menu bar on every page */
