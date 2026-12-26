@@ -1987,6 +1987,69 @@
       "entry": "theme.css",
       "script": "theme.js",
       "stars": 0
+    },
+    {
+      "id": "after-hours",
+      "name": "After Hours",
+      "type": "theme",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "Arshpreet Singh",
+        "github": "arshsaini04"
+      },
+      "description": "Google's Material 3 Expressive, coloured by your music: the scheme follows the cover of the current song, or the For You pick when nothing is loaded. Spring motion, morphing shapes, a wavy seek bar, Google Sans Flex and Material Symbols. In dark and light.",
+      "tags": [
+        "dark",
+        "light",
+        "dynamic",
+        "material",
+        "expressive",
+        "animated",
+        "icon-pack"
+      ],
+      "previews": [
+        "previews/home.png",
+        "previews/now-playing.png",
+        "previews/light.png",
+        "previews/now-playing-light.png",
+        "previews/queue.png",
+        "previews/store.png"
+      ],
+      "swatch": [
+        "#20031c",
+        "#78226e",
+        "#f183ff"
+      ],
+      "variants": [
+        {
+          "id": "dark",
+          "name": "Dark",
+          "swatch": [
+            "#30092b",
+            "#78226e",
+            "#f183ff"
+          ]
+        },
+        {
+          "id": "light",
+          "name": "Light",
+          "swatch": [
+            "#ffdff4",
+            "#ffbeee",
+            "#9622aa"
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-26",
+      "featured": false,
+      "staffPick": false,
+      "stars": 0,
+      "source": "official",
+      "path": "themes/after-hours",
+      "entry": "theme.css",
+      "script": "theme.js"
     }
   ]
 }
