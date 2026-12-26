@@ -471,6 +471,7 @@ button:is([class~="bg-[var(--lw-accent)]"], .lw-press, .lw-fluent-control, .lw-s
   block-size: 32px !important;
   border-radius: 2px !important;
   box-shadow: 0 0 0 6px var(--ah-behind, var(--md-surface-container)) !important;
+  clip-path: inset(0 -6px); /* the gap is only beside it, not over what is above or below */
 }
 
 /* The app grows its round handle and eases it into place; a bar handle narrows and keeps up. */
@@ -1367,6 +1368,13 @@ input[data-lw="title-search"] {
   height: 56px !important;
 }
 
+/* Room for the ripple around the words. The margin takes it back, so nothing moves. */
+[data-lw="player-bar"] .dock-identity {
+  margin: -6px -8px;
+  padding: 6px 8px;
+  border-radius: 12px;
+}
+
 [data-lw="player-bar"] .dock-title {
   font-size: 16px;
   font-weight: 700;
@@ -1543,6 +1551,11 @@ div.animate-spin.rounded-full {
 [data-lw="player-bar"] .dock-transport-row > :has(+ .dock-play:active),
 [data-lw="player-bar"] .dock-transport-row > .dock-play:active + .dock-glyph {
   width: 42px;
+}
+
+/* Keeps the seek handle off the play button. */
+[data-lw="player-bar"] .dock-center {
+  gap: 8px !important;
 }
 
 [data-lw="player-bar"] .dock-progress {
@@ -1759,7 +1772,7 @@ div.animate-spin.rounded-full {
 
 /* The app's tooltip would cover it, and its value bubble would lie on its side. */
 .dock-vol-slider .dock-seek-tooltip,
-body:has(.dock-volume-inline:hover) > .lw-tooltip {
+body:has(:is(.dock-volume-inline, .immersive-dock-right):hover) > .lw-tooltip {
   display: none !important;
 }
 
@@ -2099,7 +2112,7 @@ dialog .lw-btn-label {
 }
 
 [data-ah-np]:has([data-lw="immersive-player-dock"]) {
-  --foot: 96px;
+  --foot: 110px;
 }
 
 /* A docked side panel lies over this page, so the view moves out from under it and becomes a card of
@@ -2249,7 +2262,7 @@ dialog .lw-btn-label {
 [data-ah-np="stage"] > div > .z-10:has([data-lw="lyrics-view"]) {
   left: calc(var(--s) - 7cqw + 24px) !important;
   bottom: var(--foot);
-  padding: 56px 36px 0 0;
+  padding: 66px 36px 0 0;
 }
 
 [data-ah-np="stage"] .ah-np-title {
@@ -2305,6 +2318,11 @@ dialog .lw-btn-label {
   padding: 14px 24px;
   border-radius: 12px 28px 28px 28px;
   animation: ah-np-down var(--ah-slow-spatial);
+}
+
+/* Clear of the app's back button, which only fullscreen has. */
+[data-ah-np="stage"]:has(> .lw-dark-stage):has(.immersive-dock) .ah-np-title {
+  left: 64px;
 }
 
 @keyframes ah-np-up {
@@ -2461,6 +2479,11 @@ dialog .lw-btn-label {
   transition: --ah-np-p 1s linear;
 }
 
+/* Below the buttons, also in the smallest window. */
+[data-ah-np="focus"][data-ah-wide] .ah-np-side > * {
+  max-height: calc((var(--top) + var(--d) / 2 - 62px) * 2);
+}
+
 [data-ah-np="focus"][data-ah-wide] .ah-np-ring > * {
   display: none;
 }
@@ -2603,13 +2626,15 @@ dialog .lw-btn-label {
   width: auto;
   height: auto;
   overflow: hidden;
+  box-sizing: border-box;
+  padding-top: 60px; /* the buttons */
   border-radius: 28px;
   background: var(--md-surface-container);
   animation: ah-np-card var(--ah-slow-spatial) 50ms backwards;
 }
 
 [data-ah-np="deck"] .ah-np-title {
-  --size: clamp(24px, 2.6cqw, 36px);
+  --size: clamp(20px, min(2.6cqw, (var(--h) - 2 * var(--pad) - var(--ch) - var(--gap) - 48px) / 2.3), 36px); /* two lines fit */
   top: calc(var(--pad) + var(--ch) + var(--gap));
   bottom: calc(var(--foot) + var(--pad));
   left: var(--pad);
@@ -2705,14 +2730,14 @@ dialog .lw-btn-label {
 
 /* No lyrics: the title gets the second column. */
 [data-ah-np="deck"]:not(:has(.now-lyrics)) .ah-np-title {
-  --size: clamp(36px, 5.6cqw, 88px);
+  --size: clamp(20px, min(5.6cqw, (var(--h) - 272px) / 3.4), 88px); /* three lines fit under the buttons */
   top: var(--pad);
   right: var(--pad);
   bottom: calc(var(--foot) + var(--pad) + var(--row) + var(--gap));
   left: var(--right);
   width: auto;
   justify-content: flex-end;
-  padding: 36px;
+  padding: 60px 36px 36px;
   background: var(--md-secondary-container);
   color: var(--md-on-secondary-container);
   animation-name: ah-np-card-2;
@@ -2736,8 +2761,8 @@ dialog .lw-btn-label {
 }
 
 [data-ah-np="deck"]:has(.with-video):not(:has(.now-lyrics)) .ah-np-title {
-  --size: clamp(28px, 3.4cqw, 57px);
-  padding: 28px;
+  --size: clamp(20px, min(3.4cqw, (var(--h) - 272px) / 3.4), 57px);
+  padding: 60px 28px 28px;
 }
 
 [data-ah-np="deck"]:has(.with-video):not(:has(.now-lyrics)) .ah-np-queue > button {
@@ -2781,6 +2806,7 @@ dialog .lw-btn-label {
 }
 
 [data-ah-np="deck"]:not(:has(.now-track)) .ah-np-title {
+  --size: 24px;
   top: auto;
   height: var(--row);
 }
@@ -2807,6 +2833,10 @@ dialog .lw-btn-label {
   background: var(--md-surface-container-high) !important;
   backdrop-filter: none !important;
   box-shadow: var(--ah-level3) !important;
+}
+
+.immersive-dock .immersive-dock-center {
+  gap: 6px !important; /* keeps the seek handle off the play button */
 }
 
 .immersive-dock .immersive-play {
@@ -2849,6 +2879,99 @@ dialog .lw-btn-label {
 
 .immersive-dock .hslider-thumb {
   block-size: 28px !important;
+}
+
+/* Fullscreen has a volume slider of its own, a range input. Made to match the pop-up of the player bar. */
+.immersive-dock-right {
+  position: relative;
+}
+
+.immersive-dock-right > div {
+  position: absolute;
+  z-index: 40;
+  right: 50%;
+  bottom: calc(100% + 80px);
+  width: 160px;
+  height: 40px;
+  margin-right: -80px;
+  rotate: -90deg;
+  scale: 0.8;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    scale var(--ah-fast-spatial),
+    opacity var(--ah-fast-effects) 200ms,
+    visibility 0s 400ms;
+}
+
+.immersive-dock-right:is(:hover, :has(:focus-visible, :active)) > div {
+  scale: 1;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    scale var(--ah-fast-spatial),
+    opacity var(--ah-fast-effects),
+    visibility 0s;
+}
+
+.immersive-dock-right:hover::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  width: 40px;
+  height: 24px;
+}
+
+.immersive-dock-right > div::before {
+  content: "";
+  position: absolute;
+  inset: -8px -40px -8px -12px;
+  border-radius: 28px;
+  background: var(--md-surface-container-high);
+  box-shadow: var(--ah-level2);
+}
+
+.immersive-dock-right .wave-hslider {
+  block-size: 40px !important;
+}
+
+.immersive-dock-right .wave-hslider::after {
+  counter-reset: volume calc(var(--slider-frac) * 100);
+  content: counter(volume) "%";
+  position: absolute;
+  right: -42px;
+  width: 40px;
+  color: var(--md-on-surface);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  text-align: center;
+  rotate: 90deg;
+}
+
+.immersive-dock-right .hslider-track {
+  block-size: 40px !important;
+  border-radius: 12px !important;
+}
+
+.immersive-dock-right .hslider-fill {
+  border-radius: 0 !important;
+}
+
+.immersive-dock-right .hslider-thumb {
+  block-size: 52px !important;
+}
+
+/* A music video playing in fullscreen Full Bleed: once the mouse rests, only it and the lyrics stay. The app keeps the time
+   (3 seconds unless its setting says otherwise) and fades its own controls and the cursor. */
+.ah-np > * {
+  transition: opacity var(--ah-slow-effects);
+}
+
+:root[data-ah-playing] [data-ah-np="stage"]:has(.bg-black.opacity-100):has(.immersive-dock[data-idle="true"]) > .ah-np:not(:has(:focus-visible)) > * {
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* Filled cards carry no outline. */
