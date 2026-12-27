@@ -1987,6 +1987,73 @@
       "entry": "theme.css",
       "script": "theme.js",
       "stars": 0
+    },
+    {
+      "id": "swiss-grid",
+      "name": "Swiss Grid",
+      "type": "theme",
+      "source": "external",
+      "version": "2.0.0",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "pinakiroy695-boop",
+        "github": "pinakiroy695-boop"
+      },
+      "description": "Swiss Industrial Hardware (OP-1 \u00d7 Work Louder \u00d7 RX13) for LastWave: molded off-white & gunmetal chassis, recessed dark OLED screens, 3D mechanical keycaps, Signal Orange-Red action keys, and a dynamic per-song artwork & color backdrop.",
+      "tags": [
+        "swiss",
+        "editorial",
+        "grid",
+        "minimal",
+        "brutalist",
+        "typography",
+        "light",
+        "dark",
+        "icon-pack"
+      ],
+      "previews": [
+        "previews/47-home-dark.jpg",
+        "previews/48-stats-dark.jpg",
+        "previews/49-deck-dark.jpg",
+        "previews/50-deck-dark-blue.jpg",
+        "previews/51-home-light.jpg",
+        "previews/52-deck-light.jpg"
+      ],
+      "swatch": [
+        "#ECEAE3",
+        "#F4F2EC",
+        "#E1251B"
+      ],
+      "updatedAt": "2026-12-27",
+      "featured": false,
+      "staffPick": false,
+      "stars": 0,
+      "repo": "pinakiroy695-boop/lastwave-swiss-grid",
+      "commit": "250e774903aba2c74c2ac419acbbbb8b3b9627ff",
+      "subpath": "",
+      "entry": "theme.css",
+      "script": "theme.js",
+      "variants": [
+        {
+          "id": "editorial",
+          "name": "Editorial Paper (Light)",
+          "swatch": [
+            "#ECEAE3",
+            "#F4F2EC",
+            "#E1251B"
+          ]
+        },
+        {
+          "id": "zurich-dark",
+          "name": "Z\u00fcrich Night (Dark)",
+          "swatch": [
+            "#111110",
+            "#1A1A18",
+            "#FF2E24"
+          ]
+        }
+      ]
     }
   ]
 }
