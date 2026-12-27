@@ -1993,7 +1993,7 @@
       "name": "Swiss Grid",
       "type": "theme",
       "source": "external",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "apiVersion": 1,
       "minAppVersion": "3.0.0",
       "author": {
@@ -2030,7 +2030,7 @@
       "staffPick": false,
       "stars": 0,
       "repo": "pinakiroy695-boop/lastwave-swiss-grid",
-      "commit": "250e774903aba2c74c2ac419acbbbb8b3b9627ff",
+      "commit": "52e89612638add0ba0e73092313a744e43bbffbc",
       "subpath": "",
       "entry": "theme.css",
       "script": "theme.js",
