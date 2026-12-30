@@ -2175,6 +2175,60 @@
       "entry": "theme.css",
       "script": "theme.js",
       "stars": 0
+    },  
+    {
+      "id": "ashen-blade",
+      "name": "Ashen Blade",
+      "type": "theme",
+      "source": "external",
+      "version": "5.8.0",
+      "apiVersion": 1,
+      "minAppVersion": "3.0.0",
+      "author": {
+        "name": "Zero",
+        "github": "Mohur84"
+      },
+      "description": "Snow, ginkgo and crimson. A painted Dojo page and a katana seek bar.",
+      "tags": [
+        "dark",
+        "japanese",
+        "katana",
+        "visualiser"
+      ],
+      "previews": [
+        "previews/1.png",
+        "previews/2.png",
+        "previews/3.png"
+      ],
+      "swatch": [
+        "#14110f",
+        "#211b17",
+        "#c8372d"
+      ],
+      "variants": [
+        {
+          "id": "dusk",
+          "name": "Dusk",
+          "swatch": ["#14110f", "#211b17", "#c8372d"]
+        },
+        {
+          "id": "snow",
+          "name": "Snow",
+          "swatch": ["#10141a", "#1a212a", "#9fc4d8"]
+        },
+        {
+          "id": "ginkgo",
+          "name": "Ginkgo",
+          "swatch": ["#15120b", "#221d10", "#d9a62e"]
+        }
+      ],
+      "updatedAt": "2026-12-28",
+      "repo": "Mohur84/Lastwave-Samurai-theme",
+      "commit": "1071c69bfb4c90235d90382b407527516e0be2ea",
+      "subpath": "",
+      "entry": "theme.css",
+      "script": "theme.js",
+      "stars": 0
     }
   ]
 }
