@@ -1,0 +1,3155 @@
+/* After Hours — LastWave 3.0 theme (apiVersion: 1)
+ * Google's Material 3 Expressive, coloured by the cover art. Each colour is a light and dark
+ * pair, and the Light and Dark variants only switch color-scheme. The colours here are the neutral
+ * scheme; theme.js replaces them with the one for the current cover. Shapes, sizes and springs
+ * are the values in Compose Material 3's token files. */
+
+/* 1. Tokens ------------------------------------------------------------- */
+
+:root {
+  color-scheme: dark; /* picks the second colour of every light-dark() pair */
+  interpolate-size: allow-keywords; /* lets navigation labels spring to their own width */
+
+  --md-primary: light-dark(#576062, #bfc8ca);
+  --md-on-primary: light-dark(#f0f9fb, #394243);
+  --md-primary-container: light-dark(#dbe4e6, #3f484a);
+  --md-on-primary-container: light-dark(#4a5355, #c8d2d4);
+  --md-secondary: light-dark(#5c6060, #9b9e9f);
+  --md-secondary-container: light-dark(#e1e3e3, #393c3d);
+  --md-on-secondary-container: light-dark(#4f5253, #bdc0c0);
+  --md-error: light-dark(#9f403d, #ee7d77);
+  --md-surface: light-dark(#fbf9f8, #0e0e0e);
+  --md-surface-container-low: light-dark(#f5f3f3, #121414);
+  --md-surface-container: light-dark(#eeeeed, #181a1a);
+  --md-surface-container-high: light-dark(#e8e8e8, #1e2020);
+  --md-surface-container-highest: light-dark(#e2e2e3, #242627);
+  --md-on-surface: light-dark(#303333, #e5e5e6);
+  --md-on-surface-variant: light-dark(#5d5f60, #aaabab);
+  --md-outline: light-dark(#797b7b, #747676);
+  --md-outline-variant: light-dark(#b1b2b2, #464849);
+  --md-inverse-surface: light-dark(#0e0e0e, #fbf9f8);
+  --md-inverse-on-surface: light-dark(#9e9d9c, #555555);
+  --md-inverse-primary: light-dark(#e6f0f1, #576162);
+
+  /* Spring motion: damping/stiffness sampled into easing curves. */
+  --ah-fast-spatial: 407ms linear(0, 0.13, 0.397, 0.672, 0.886, 1.02, 1.082, 1.094, 1.078, 1.052, 1.027, 1.008, 0.997, 0.992, 0.991, 0.993, 0.996, 0.998, 0.999, 1, 1);
+  --ah-default-spatial: 443ms linear(0, 0.074, 0.234, 0.415, 0.584, 0.723, 0.83, 0.906, 0.957, 0.988, 1.005, 1.013, 1.015, 1.014, 1.012, 1.009, 1.007, 1.004, 1.003, 1.002, 1);
+  --ah-slow-spatial: 611ms linear(0, 0.074, 0.234, 0.415, 0.584, 0.723, 0.83, 0.906, 0.957, 0.988, 1.005, 1.013, 1.015, 1.014, 1.012, 1.009, 1.007, 1.004, 1.003, 1.002, 1);
+  --ah-fast-effects: 150ms linear(0, 0.079, 0.236, 0.403, 0.551, 0.671, 0.764, 0.833, 0.883, 0.919, 0.944, 0.962, 0.974, 0.983, 0.988, 0.992, 0.995, 0.997, 0.998, 0.998, 1);
+  --ah-default-effects: 231ms linear(0, 0.079, 0.236, 0.403, 0.551, 0.671, 0.764, 0.833, 0.883, 0.919, 0.944, 0.962, 0.974, 0.983, 0.988, 0.992, 0.995, 0.997, 0.998, 0.998, 1);
+  --ah-slow-effects: 326ms linear(0, 0.079, 0.236, 0.403, 0.551, 0.671, 0.764, 0.833, 0.883, 0.919, 0.944, 0.962, 0.974, 0.983, 0.988, 0.992, 0.995, 0.997, 0.998, 0.998, 1);
+
+  /* Two shapes with matching points, so one can morph into the other. */
+  --ah-cookie: polygon(50% 0%, 53.2% 0.9%, 56.2% 3.2%, 58.8% 5.6%, 61.5% 7%, 64.6% 7.1%, 68.1% 6.3%, 71.8% 5.9%, 75% 6.7%, 77.3% 9.1%, 78.8% 12.5%, 79.9% 15.9%, 81.5% 18.5%, 84.1% 20.1%, 87.5% 21.2%, 90.9% 22.7%, 93.3% 25%, 94.1% 28.2%, 93.7% 31.9%, 92.9% 35.4%, 93% 38.5%, 94.4% 41.2%, 96.8% 43.8%, 99.1% 46.8%, 100% 50%, 99.1% 53.2%, 96.8% 56.2%, 94.4% 58.8%, 93% 61.5%, 92.9% 64.6%, 93.7% 68.1%, 94.1% 71.8%, 93.3% 75%, 90.9% 77.3%, 87.5% 78.8%, 84.1% 79.9%, 81.5% 81.5%, 79.9% 84.1%, 78.8% 87.5%, 77.3% 90.9%, 75% 93.3%, 71.8% 94.1%, 68.1% 93.7%, 64.6% 92.9%, 61.5% 93%, 58.8% 94.4%, 56.2% 96.8%, 53.2% 99.1%, 50% 100%, 46.8% 99.1%, 43.8% 96.8%, 41.2% 94.4%, 38.5% 93%, 35.4% 92.9%, 31.9% 93.7%, 28.2% 94.1%, 25% 93.3%, 22.7% 90.9%, 21.2% 87.5%, 20.1% 84.1%, 18.5% 81.5%, 15.9% 79.9%, 12.5% 78.8%, 9.1% 77.3%, 6.7% 75%, 5.9% 71.8%, 6.3% 68.1%, 7.1% 64.6%, 7% 61.5%, 5.6% 58.8%, 3.2% 56.2%, 0.9% 53.2%, 0% 50%, 0.9% 46.8%, 3.2% 43.8%, 5.6% 41.2%, 7% 38.5%, 7.1% 35.4%, 6.3% 31.9%, 5.9% 28.2%, 6.7% 25%, 9.1% 22.7%, 12.5% 21.2%, 15.9% 20.1%, 18.5% 18.5%, 20.1% 15.9%, 21.2% 12.5%, 22.7% 9.1%, 25% 6.7%, 28.2% 5.9%, 31.9% 6.3%, 35.4% 7.1%, 38.5% 7%, 41.2% 5.6%, 43.8% 3.2%, 46.8% 0.9%);
+  --ah-square: polygon(50% 0%, 53.3% 0%, 56.6% 0%, 59.9% 0%, 63.4% 0%, 67% 0%, 70.7% 0%, 74.6% 0.1%, 78.8% 0.2%, 83.1% 0.4%, 87.6% 1%, 91.8% 2.3%, 95.3% 4.7%, 97.7% 8.2%, 99% 12.4%, 99.6% 16.9%, 99.8% 21.2%, 99.9% 25.4%, 100% 29.3%, 100% 33%, 100% 36.6%, 100% 40.1%, 100% 43.4%, 100% 46.7%, 100% 50%, 100% 53.3%, 100% 56.6%, 100% 59.9%, 100% 63.4%, 100% 67%, 100% 70.7%, 99.9% 74.6%, 99.8% 78.8%, 99.6% 83.1%, 99% 87.6%, 97.7% 91.8%, 95.3% 95.3%, 91.8% 97.7%, 87.6% 99%, 83.1% 99.6%, 78.8% 99.8%, 74.6% 99.9%, 70.7% 100%, 67% 100%, 63.4% 100%, 59.9% 100%, 56.6% 100%, 53.3% 100%, 50% 100%, 46.7% 100%, 43.4% 100%, 40.1% 100%, 36.6% 100%, 33% 100%, 29.3% 100%, 25.4% 99.9%, 21.2% 99.8%, 16.9% 99.6%, 12.4% 99%, 8.2% 97.7%, 4.7% 95.3%, 2.3% 91.8%, 1% 87.6%, 0.4% 83.1%, 0.2% 78.8%, 0.1% 74.6%, 0% 70.7%, 0% 67%, 0% 63.4%, 0% 59.9%, 0% 56.6%, 0% 53.3%, 0% 50%, 0% 46.7%, 0% 43.4%, 0% 40.1%, 0% 36.6%, 0% 33%, 0% 29.3%, 0.1% 25.4%, 0.2% 21.2%, 0.4% 16.9%, 1% 12.4%, 2.3% 8.2%, 4.7% 4.7%, 8.2% 2.3%, 12.4% 1%, 16.9% 0.4%, 21.2% 0.2%, 25.4% 0.1%, 29.3% 0%, 33% 0%, 36.6% 0%, 40.1% 0%, 43.4% 0%, 46.7% 0%);
+
+  /* The shapes of Google's loading indicator, in its order, from MaterialShapes.kt. */
+  --ah-burst: polygon(50% 0%, 53.2% 1.1%, 55.9% 4.9%, 58.2% 8.6%, 60.3% 11.5%, 62.7% 12.7%, 65.5% 12.5%, 69.2% 11%, 73.6% 9.2%, 77.6% 8.7%, 80.3% 10.5%, 81.5% 14.1%, 81.2% 18.8%, 80.9% 22.9%, 81.3% 26%, 83% 28%, 86.1% 29.2%, 90.2% 30.2%, 94.9% 31.4%, 97.3% 33.9%, 97.7% 37.2%, 95.3% 41%, 92.5% 44.4%, 90.1% 47.4%, 89.4% 50%, 90.1% 52.6%, 92.5% 55.6%, 95.4% 59%, 97.7% 62.8%, 97.3% 66.1%, 94.8% 68.6%, 90.2% 69.8%, 86.1% 70.8%, 83% 72%, 81.3% 74%, 80.9% 77.1%, 81.2% 81.2%, 81.6% 86%, 80.4% 89.6%, 77.6% 91.3%, 73.5% 90.7%, 69.2% 89%, 65.5% 87.5%, 62.7% 87.3%, 60.3% 88.5%, 58.2% 91.5%, 55.9% 95.2%, 53.2% 98.9%, 50% 100%, 46.8% 98.9%, 44.1% 95.1%, 41.8% 91.4%, 39.7% 88.5%, 37.3% 87.3%, 34.5% 87.5%, 30.8% 89%, 26.4% 90.8%, 22.4% 91.3%, 19.7% 89.5%, 18.5% 85.9%, 18.8% 81.2%, 19.1% 77.1%, 18.7% 74%, 17% 72%, 13.9% 70.8%, 9.8% 69.8%, 5.1% 68.6%, 2.7% 66.1%, 2.3% 62.8%, 4.7% 59%, 7.5% 55.6%, 9.9% 52.6%, 10.6% 50%, 9.9% 47.4%, 7.5% 44.4%, 4.6% 41%, 2.3% 37.2%, 2.7% 33.9%, 5.2% 31.4%, 9.8% 30.2%, 13.9% 29.2%, 17% 28%, 18.7% 26%, 19.1% 22.9%, 18.8% 18.8%, 18.4% 14%, 19.6% 10.4%, 22.4% 8.7%, 26.5% 9.3%, 30.8% 11%, 34.5% 12.5%, 37.3% 12.7%, 39.7% 11.5%, 41.8% 8.5%, 44.1% 4.8%, 46.8% 1.1%);
+  --ah-cookie9: polygon(50% 2%, 53.1% 2.3%, 56.2% 3.3%, 59% 4.9%, 61.5% 6.9%, 64.1% 8.5%, 66.8% 9.4%, 69.8% 9.9%, 73.1% 9.9%, 76.3% 10.6%, 79.3% 11.9%, 81.8% 13.7%, 84% 16%, 85.6% 18.8%, 86.6% 21.9%, 87.3% 25.1%, 88.3% 27.9%, 89.9% 30.3%, 92% 32.6%, 94.6% 34.9%, 96.5% 37.5%, 97.8% 40.5%, 98.5% 43.6%, 98.5% 46.8%, 97.7% 50%, 96.3% 53%, 94.9% 55.9%, 94.1% 58.8%, 93.8% 61.7%, 94.2% 65%, 94.5% 68.4%, 94.1% 71.7%, 92.9% 74.8%, 91.1% 77.5%, 88.8% 79.8%, 86% 81.6%, 82.9% 82.9%, 80.1% 84.3%, 77.8% 86.2%, 75.8% 88.6%, 74% 91.6%, 71.8% 94.1%, 69.1% 96.1%, 66.1% 97.3%, 62.9% 98%, 59.5% 97.9%, 56.2% 97.1%, 53% 96.1%, 50% 95.8%, 47% 96.1%, 43.8% 97.1%, 40.5% 97.9%, 37.1% 98%, 33.9% 97.3%, 30.9% 96.1%, 28.2% 94.1%, 26% 91.6%, 24.2% 88.6%, 22.2% 86.2%, 19.9% 84.3%, 17.1% 82.9%, 14% 81.6%, 11.2% 79.8%, 8.9% 77.5%, 7.1% 74.8%, 5.9% 71.7%, 5.5% 68.4%, 5.8% 65%, 6.2% 61.7%, 5.9% 58.8%, 5.1% 55.9%, 3.7% 53%, 2.3% 50%, 1.5% 46.8%, 1.5% 43.6%, 2.2% 40.5%, 3.5% 37.5%, 5.4% 34.9%, 8% 32.6%, 10.1% 30.3%, 11.7% 27.9%, 12.7% 25.1%, 13.4% 21.9%, 14.4% 18.8%, 16% 16%, 18.2% 13.7%, 20.7% 11.9%, 23.7% 10.6%, 26.9% 9.9%, 30.2% 9.9%, 33.2% 9.4%, 35.9% 8.5%, 38.5% 6.9%, 41% 4.9%, 43.8% 3.3%, 46.9% 2.3%);
+  --ah-pentagon: polygon(50% 6%, 52.9% 6.2%, 55.7% 7%, 58.3% 8.3%, 60.7% 9.9%, 63% 11.6%, 65.3% 13.1%, 67.4% 14.7%, 69.5% 16.1%, 71.6% 17.6%, 73.7% 19.1%, 75.8% 20.6%, 77.9% 22.1%, 80.1% 23.6%, 82.3% 25.2%, 84.7% 26.8%, 87.1% 28.6%, 89.7% 30.4%, 92.3% 32.5%, 94.3% 35%, 95.7% 37.7%, 96.6% 40.7%, 96.8% 43.8%, 96.4% 47%, 95.4% 50%, 94.4% 52.9%, 93.5% 55.7%, 92.6% 58.5%, 91.7% 61.2%, 90.8% 63.8%, 89.9% 66.5%, 89% 69.2%, 88.1% 72%, 87.1% 74.8%, 86.2% 77.7%, 85.1% 80.8%, 84% 84%, 82.5% 87%, 80.3% 89.6%, 77.8% 91.6%, 74.8% 93%, 71.6% 93.9%, 68.2% 94%, 64.9% 94%, 61.8% 94%, 58.8% 94%, 55.8% 94%, 52.9% 94%, 50% 94%, 47.1% 94%, 44.2% 94%, 41.2% 94%, 38.2% 94%, 35.1% 94%, 31.8% 94%, 28.4% 93.9%, 25.2% 93%, 22.2% 91.6%, 19.7% 89.6%, 17.5% 87%, 16% 84%, 14.9% 80.8%, 13.8% 77.7%, 12.9% 74.8%, 11.9% 72%, 11% 69.2%, 10.1% 66.5%, 9.2% 63.8%, 8.3% 61.2%, 7.4% 58.5%, 6.5% 55.7%, 5.6% 52.9%, 4.6% 50%, 3.6% 47%, 3.2% 43.8%, 3.4% 40.7%, 4.3% 37.7%, 5.7% 35%, 7.7% 32.5%, 10.3% 30.4%, 12.9% 28.6%, 15.3% 26.8%, 17.7% 25.2%, 19.9% 23.6%, 22.1% 22.1%, 24.2% 20.6%, 26.3% 19.1%, 28.4% 17.6%, 30.5% 16.1%, 32.6% 14.7%, 34.7% 13.1%, 37% 11.6%, 39.3% 9.9%, 41.7% 8.3%, 44.3% 7%, 47.1% 6.2%);
+  --ah-pill: polygon(50% 3.2%, 53.1% 2.8%, 56.2% 2.6%, 59.4% 2.9%, 62.5% 3.3%, 65.7% 3.9%, 68.8% 4.7%, 71.8% 5.8%, 74.8% 7.1%, 77.6% 8.6%, 80.4% 10.4%, 82.9% 12.4%, 85.4% 14.6%, 87.6% 17.1%, 89.6% 19.6%, 91.4% 22.4%, 92.9% 25.2%, 94.2% 28.2%, 95.3% 31.2%, 96.1% 34.3%, 96.7% 37.5%, 97.1% 40.6%, 97.4% 43.8%, 97.2% 46.9%, 96.8% 50%, 96.1% 53%, 95.3% 56%, 94.2% 58.8%, 93% 61.5%, 91.6% 64.1%, 90% 66.6%, 88.3% 68.9%, 86.5% 71.1%, 84.5% 73.1%, 82.6% 75%, 80.7% 76.9%, 78.8% 78.8%, 76.9% 80.7%, 75% 82.6%, 73.1% 84.5%, 71.1% 86.5%, 68.9% 88.3%, 66.6% 90%, 64.1% 91.6%, 61.5% 93%, 58.8% 94.2%, 56% 95.3%, 53% 96.1%, 50% 96.8%, 46.9% 97.2%, 43.8% 97.4%, 40.6% 97.1%, 37.5% 96.7%, 34.3% 96.1%, 31.2% 95.3%, 28.2% 94.2%, 25.2% 92.9%, 22.4% 91.4%, 19.6% 89.6%, 17.1% 87.6%, 14.6% 85.4%, 12.4% 82.9%, 10.4% 80.4%, 8.6% 77.6%, 7.1% 74.8%, 5.8% 71.8%, 4.7% 68.8%, 3.9% 65.7%, 3.3% 62.5%, 2.9% 59.4%, 2.6% 56.2%, 2.8% 53.1%, 3.2% 50%, 3.9% 47%, 4.7% 44%, 5.8% 41.2%, 7% 38.5%, 8.4% 35.9%, 10% 33.4%, 11.7% 31.1%, 13.5% 28.9%, 15.5% 26.9%, 17.4% 25%, 19.3% 23.1%, 21.2% 21.2%, 23.1% 19.3%, 25% 17.4%, 26.9% 15.5%, 28.9% 13.5%, 31.1% 11.7%, 33.4% 10%, 35.9% 8.4%, 38.5% 7%, 41.2% 5.8%, 44% 4.7%, 47% 3.9%);
+  --ah-sunny: polygon(50% 0%, 53.2% 0.7%, 56.2% 2.8%, 58.9% 5.1%, 61.4% 7.3%, 63.8% 9.3%, 66.2% 10.8%, 69% 11.5%, 72.1% 11.7%, 75.4% 12%, 79% 12.2%, 82.6% 12.9%, 85.4% 14.6%, 87.1% 17.4%, 87.8% 21%, 88% 24.6%, 88.3% 27.9%, 88.5% 31%, 89.2% 33.8%, 90.7% 36.2%, 92.7% 38.6%, 94.9% 41.1%, 97.2% 43.8%, 99.3% 46.8%, 100% 50%, 99.3% 53.2%, 97.2% 56.2%, 94.9% 58.9%, 92.7% 61.4%, 90.7% 63.8%, 89.2% 66.2%, 88.5% 69%, 88.3% 72.1%, 88% 75.4%, 87.8% 79%, 87.1% 82.6%, 85.4% 85.4%, 82.6% 87.1%, 79% 87.8%, 75.4% 88%, 72.1% 88.3%, 69% 88.5%, 66.2% 89.2%, 63.8% 90.7%, 61.4% 92.7%, 58.9% 94.9%, 56.2% 97.2%, 53.2% 99.3%, 50% 100%, 46.8% 99.3%, 43.8% 97.2%, 41.1% 94.9%, 38.6% 92.7%, 36.2% 90.7%, 33.8% 89.2%, 31% 88.5%, 27.9% 88.3%, 24.6% 88%, 21% 87.8%, 17.4% 87.1%, 14.6% 85.4%, 12.9% 82.6%, 12.2% 79%, 12% 75.4%, 11.7% 72.1%, 11.5% 69%, 10.8% 66.2%, 9.3% 63.8%, 7.3% 61.4%, 5.1% 58.9%, 2.8% 56.2%, 0.7% 53.2%, 0% 50%, 0.7% 46.8%, 2.8% 43.8%, 5.1% 41.1%, 7.3% 38.6%, 9.3% 36.2%, 10.8% 33.8%, 11.5% 31%, 11.7% 27.9%, 12% 24.6%, 12.2% 21%, 12.9% 17.4%, 14.6% 14.6%, 17.4% 12.9%, 21% 12.2%, 24.6% 12%, 27.9% 11.7%, 31% 11.5%, 33.8% 10.8%, 36.2% 9.3%, 38.6% 7.3%, 41.1% 5.1%, 43.8% 2.8%, 46.8% 0.7%);
+  --ah-cookie4: polygon(50% 13.4%, 52.4% 13.2%, 54.9% 12.7%, 57.6% 11.8%, 60.6% 10.5%, 63.8% 9.3%, 67.2% 8.6%, 70.5% 8.4%, 73.9% 8.7%, 77.1% 9.5%, 80.1% 10.8%, 82.9% 12.5%, 85.4% 14.6%, 87.5% 17.1%, 89.2% 19.9%, 90.5% 22.9%, 91.3% 26.1%, 91.6% 29.5%, 91.4% 32.8%, 90.7% 36.2%, 89.4% 39.4%, 88.2% 42.4%, 87.2% 45.1%, 86.8% 47.6%, 86.6% 50%, 86.8% 52.4%, 87.3% 54.9%, 88.2% 57.6%, 89.5% 60.6%, 90.7% 63.8%, 91.4% 67.2%, 91.6% 70.5%, 91.3% 73.9%, 90.5% 77.1%, 89.2% 80.1%, 87.5% 82.9%, 85.4% 85.4%, 82.9% 87.5%, 80.1% 89.2%, 77.1% 90.5%, 73.9% 91.3%, 70.5% 91.6%, 67.2% 91.4%, 63.8% 90.7%, 60.6% 89.4%, 57.6% 88.2%, 54.9% 87.2%, 52.4% 86.8%, 50% 86.6%, 47.6% 86.8%, 45.1% 87.3%, 42.4% 88.2%, 39.4% 89.5%, 36.2% 90.7%, 32.8% 91.4%, 29.5% 91.6%, 26.1% 91.3%, 22.9% 90.5%, 19.9% 89.2%, 17.1% 87.5%, 14.6% 85.4%, 12.5% 82.9%, 10.8% 80.1%, 9.5% 77.1%, 8.7% 73.9%, 8.4% 70.5%, 8.6% 67.2%, 9.3% 63.8%, 10.6% 60.6%, 11.8% 57.6%, 12.8% 54.9%, 13.2% 52.4%, 13.4% 50%, 13.2% 47.6%, 12.7% 45.1%, 11.8% 42.4%, 10.5% 39.4%, 9.3% 36.2%, 8.6% 32.8%, 8.4% 29.5%, 8.7% 26.1%, 9.5% 22.9%, 10.8% 19.9%, 12.5% 17.1%, 14.6% 14.6%, 17.1% 12.5%, 19.9% 10.8%, 22.9% 9.5%, 26.1% 8.7%, 29.5% 8.4%, 32.8% 8.6%, 36.2% 9.3%, 39.4% 10.6%, 42.4% 11.8%, 45.1% 12.8%, 47.6% 13.2%);
+  --ah-oval: polygon(50% 11.9%, 52.6% 10.9%, 55.3% 10%, 58.1% 9.2%, 61.1% 8.6%, 64.2% 8.2%, 67.4% 8%, 70.6% 8.2%, 73.9% 8.7%, 77% 9.5%, 80.1% 10.8%, 82.9% 12.5%, 85.4% 14.6%, 87.5% 17.1%, 89.2% 19.9%, 90.5% 23%, 91.3% 26.1%, 91.8% 29.4%, 92% 32.6%, 91.8% 35.8%, 91.4% 38.9%, 90.8% 41.9%, 90% 44.7%, 89.1% 47.4%, 88.1% 50%, 87% 52.4%, 85.9% 54.7%, 84.7% 56.9%, 83.5% 59%, 82.2% 60.9%, 80.9% 62.8%, 79.6% 64.6%, 78.3% 66.3%, 76.9% 68%, 75.5% 69.6%, 74.1% 71.1%, 72.6% 72.6%, 71.1% 74.1%, 69.6% 75.5%, 68% 76.9%, 66.3% 78.3%, 64.6% 79.6%, 62.8% 80.9%, 60.9% 82.2%, 59% 83.5%, 56.9% 84.7%, 54.7% 85.9%, 52.4% 87%, 50% 88.1%, 47.4% 89.1%, 44.7% 90%, 41.9% 90.8%, 38.9% 91.4%, 35.8% 91.8%, 32.6% 92%, 29.4% 91.8%, 26.1% 91.3%, 23% 90.5%, 19.9% 89.2%, 17.1% 87.5%, 14.6% 85.4%, 12.5% 82.9%, 10.8% 80.1%, 9.5% 77%, 8.7% 73.9%, 8.2% 70.6%, 8% 67.4%, 8.2% 64.2%, 8.6% 61.1%, 9.2% 58.1%, 10% 55.3%, 10.9% 52.6%, 11.9% 50%, 13% 47.6%, 14.1% 45.3%, 15.3% 43.1%, 16.5% 41%, 17.8% 39.1%, 19.1% 37.2%, 20.4% 35.4%, 21.7% 33.7%, 23.1% 32%, 24.5% 30.4%, 25.9% 28.9%, 27.4% 27.4%, 28.9% 25.9%, 30.4% 24.5%, 32% 23.1%, 33.7% 21.7%, 35.4% 20.4%, 37.2% 19.1%, 39.1% 17.8%, 41% 16.5%, 43.1% 15.3%, 45.3% 14.1%, 47.6% 13%);
+  --ah-shape-step: linear(0, 0.087, 0.283, 0.51, 0.719, 0.884, 0.998, 1.064, 1.092, 1.093, 1.079, 1.058, 1.037, 1.019, 1.005, 0.997, 0.992, 0.991, 0.992, 0.993, 1);
+
+  --ah-veil: 0.18; /* how much of the For You cover shows behind its title */
+
+  --ah-level2: 0 1px 2px #0000004d, 0 2px 6px 2px #00000026;
+  --ah-level3: 0 1px 3px #0000004d, 0 4px 8px 3px #00000026;
+}
+
+/* The app gives dark stages fixed colours of its own when it is set to light. Repeated :root outranks
+   them, so these pairs apply there too. */
+:root,
+:root:root:root:root:root .lw-dark-stage {
+  --lw-bg-deep: var(--md-surface-container);
+  --lw-bg: var(--md-surface);
+  --lw-bg-base: var(--md-surface);
+  --lw-surface: var(--md-surface-container);
+  --lw-surface-raised: var(--md-surface-container-high);
+  --lw-bg-elevated: var(--md-surface-container-high);
+  --lw-surface-overlay: var(--md-surface-container-highest);
+  --lw-rail-translucent: var(--md-surface-container);
+  --lw-dock-translucent: var(--md-surface-container);
+  --lw-panel-translucent: var(--md-surface-container-low);
+  --lw-glass-veil: var(--md-surface);
+  --lw-acrylic-tint: var(--md-surface-container-high);
+
+  --lw-text-primary: var(--md-on-surface);
+  --lw-text-secondary: var(--md-on-surface-variant);
+  --lw-text-tertiary: var(--md-on-surface-variant);
+  --lw-lyric-ink: var(--md-on-surface);
+
+  --lw-accent: var(--md-primary);
+  --lw-accent-ink: var(--md-primary);
+  --lw-on-accent: var(--md-on-primary);
+  --lw-accent-subtle: var(--md-secondary-container);
+  --lw-focus-ring: var(--md-secondary);
+
+  --lw-outline: var(--md-outline-variant);
+  --lw-outline-soft: transparent;
+  --lw-divider: var(--md-outline-variant);
+  --lw-card-stroke: transparent;
+  --lw-wash-hover: color-mix(in srgb, var(--md-on-surface) 8%, transparent);
+  --lw-wash-pressed: color-mix(in srgb, var(--md-on-surface) 10%, transparent);
+  --lw-scrollbar-thumb: var(--md-outline);
+
+  --lw-success: var(--md-primary);
+  --lw-warn: light-dark(#7a4f00, #ffd392);
+  --lw-danger: var(--md-error);
+}
+
+:root {
+  --lw-font-family: "Google Sans Flex", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --lw-font-display: "Google Sans Flex", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+
+  /* Navigation lives in the title bar, so the rail takes no width. */
+  --lw-rail-collapsed: 0px;
+  --lw-rail-expanded: 0px;
+  --lw-titlebar-h: 64px;
+  --lw-dock-h: 96px;
+  --lw-track-row-h: 56px;
+  --lw-track-art: 40px;
+
+  --lw-shadow-panel: none;
+  --lw-shadow-transport: none;
+}
+
+:root[data-lw-theme-variant="light"] {
+  color-scheme: light;
+  --ah-veil: 0.06; /* covers are mostly dark, and so is the text */
+}
+
+/* The app marks what lies over artwork as always dark; the pairs follow by themselves. */
+.lw-dark-stage {
+  color-scheme: dark;
+  color: var(--lw-text-primary);
+}
+
+/* In light, Now Playing is on the plain page colour: its blurred artwork is always dark, and turns grey
+   under a light veil. A video in it has a dark stage of its own and stays dark. */
+:root[data-lw-theme-variant="light"] .lw-dark-stage[data-ah-np] {
+  color-scheme: light;
+}
+
+:root[data-lw-theme-variant="light"] [data-ah-np] [data-lw="ambient-stage"] {
+  display: none;
+}
+
+/* 2. Type: Google Sans Flex on the M3 scale, emphasized weights ---------- */
+
+body {
+  font-family: var(--lw-font-family);
+  -webkit-font-smoothing: antialiased;
+}
+
+:is([data-lw="main-stage"], [data-lw="queue-panel"]) :is(h1, h2),
+[data-lw="stats-tile-value"],
+[data-lw="lyrics-line"] {
+  font-family: var(--lw-font-display) !important;
+  font-variation-settings: "ROND" 100;
+}
+
+[data-lw="main-stage"] h1 {
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+}
+
+/* display-small; 22px is the app's page-title size, album and artist headers keep their own. */
+[data-lw="main-stage"] h1[class*="text-[22px]"] {
+  font-size: 36px !important;
+  line-height: 44px !important;
+}
+
+[data-lw="home-page"] h1 + p {
+  font-size: 16px !important;
+  line-height: 24px !important;
+}
+
+/* label-large, sentence case: M3 has no tracked capitals. */
+:is([data-lw="home-page"], [data-lw="queue-panel"], [data-lw="stats-page"], [data-lw="settings-page"]) .uppercase {
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  line-height: 20px !important;
+  letter-spacing: 0.1px !important;
+  text-transform: lowercase !important;
+}
+
+:is([data-lw="home-page"], [data-lw="queue-panel"], [data-lw="stats-page"], [data-lw="settings-page"]) .uppercase::first-letter {
+  text-transform: uppercase;
+}
+
+*:focus-visible {
+  outline: 3px solid var(--md-secondary) !important;
+  outline-offset: 2px !important;
+}
+
+/* 3. Shape and state for every button ----------------------------------- */
+
+/* Shape springs carry the bounce, colour springs never do. */
+button,
+[data-lw="track-row"],
+[data-lw="artwork"],
+.lw-menu-row,
+.lw-text-field,
+.settings-tile {
+  transition:
+    border-radius var(--ah-fast-spatial),
+    clip-path var(--ah-default-spatial),
+    width var(--ah-fast-spatial),
+    padding var(--ah-fast-spatial),
+    scale var(--ah-fast-spatial),
+    background-color var(--ah-default-effects),
+    color var(--ah-default-effects),
+    opacity var(--ah-default-effects) !important;
+}
+
+/* Buttons also carry the app's own movement. Rows do not: their transform is a scroll position. */
+button {
+  transition:
+    border-radius var(--ah-fast-spatial),
+    width var(--ah-fast-spatial),
+    height var(--ah-fast-spatial),
+    padding var(--ah-fast-spatial),
+    scale var(--ah-fast-spatial),
+    transform var(--ah-fast-spatial),
+    background-color var(--ah-default-effects),
+    border-color var(--ah-default-effects),
+    color var(--ah-default-effects),
+    opacity var(--ah-default-effects) !important;
+}
+
+/* theme.js marks the pressed control and where the pointer landed. */
+[data-ah-ripple] {
+  background-image: radial-gradient(
+    circle at var(--ah-x) var(--ah-y),
+    color-mix(in srgb, currentColor var(--ah-ripple-tint), transparent) calc(var(--ah-ripple) * 0.65),
+    transparent var(--ah-ripple)
+  ) !important;
+}
+
+@property --ah-ripple-tint {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 14%;
+}
+
+@property --ah-ripple {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* Pills are 40px, never 999px: the spring overshoots by 9%, which from 999px passes zero and
+   shows a square button. */
+button.rounded-full {
+  border-radius: 40px;
+}
+
+/* Filled */
+button[class~="bg-[var(--lw-accent)]"] {
+  border-radius: 40px !important;
+}
+
+button[class~="bg-[var(--lw-accent)]"]:hover:not(:disabled, [data-ah-ripple]) {
+  background-color: color-mix(in srgb, var(--md-on-primary) 8%, var(--md-primary)) !important;
+}
+
+/* Tonal */
+.lw-fluent-control,
+.lw-select-trigger {
+  border: 0 !important;
+  border-radius: 40px !important;
+  background-color: var(--md-secondary-container) !important;
+  box-shadow: none !important;
+  color: var(--md-on-secondary-container) !important;
+}
+
+:is(.lw-fluent-control, .lw-select-trigger):hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--md-on-secondary-container) 8%, var(--md-secondary-container)) !important;
+}
+
+/* Every button squares off under the finger. */
+button:is([class~="bg-[var(--lw-accent)]"], .lw-press, .lw-fluent-control, .lw-select-trigger, .shelf-arrow, .bar-btn, .dock-glyph):active:not(:disabled) {
+  border-radius: 12px !important;
+}
+
+/* Toggles: while on, an icon button is filled and squared off. The heart is left out: it fills
+   itself in. */
+:is(.dock-glyph, .immersive-glyph)[aria-pressed="true"]:not(.dock-left *, [aria-label="Unlike"]),
+.np-tile[data-on="true"] {
+  border-color: transparent !important;
+  border-radius: 12px !important;
+  background-color: var(--md-secondary-container) !important;
+  color: var(--md-on-secondary-container) !important;
+}
+
+:is(.dock-glyph, .immersive-glyph)[aria-pressed="true"]:not(.dock-left *, [aria-label="Unlike"]):hover,
+.np-tile[data-on="true"]:hover {
+  background-color: color-mix(in srgb, var(--md-on-secondary-container) 8%, var(--md-secondary-container)) !important;
+}
+
+/* The Now Playing style picker. */
+[role="group"] > button[class~="bg-white/16"] {
+  border-color: transparent;
+  background-color: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+}
+
+/* Connected button groups: the Stats pills and the Store filters. */
+:is([data-lw="stats-page"] div.rounded-full:has(> button + button), [data-lw="plugin-store-header"] div:has(> button[aria-pressed])) {
+  gap: 2px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+}
+
+:is([data-lw="stats-page"] div.rounded-full:has(> button + button), [data-lw="plugin-store-header"] div:has(> button[aria-pressed])) > button {
+  min-height: 40px;
+  padding-inline: 16px;
+  border: 0;
+  border-radius: 8px;
+  background-color: var(--md-surface-container-high);
+  color: var(--md-on-surface-variant);
+}
+
+:is([data-lw="stats-page"] div.rounded-full:has(> button + button), [data-lw="plugin-store-header"] div:has(> button[aria-pressed])) > button:hover {
+  background-color: var(--md-surface-container-highest);
+}
+
+:is([data-lw="stats-page"] div.rounded-full:has(> button + button), [data-lw="plugin-store-header"] div:has(> button[aria-pressed])) > button:first-child {
+  border-radius: 20px 8px 8px 20px;
+}
+
+:is([data-lw="stats-page"] div.rounded-full:has(> button + button), [data-lw="plugin-store-header"] div:has(> button[aria-pressed])) > button:last-child {
+  border-radius: 8px 20px 20px 8px;
+}
+
+:is([data-lw="stats-page"] div.rounded-full:has(> button + button), [data-lw="plugin-store-header"] div:has(> button[aria-pressed])) > button:is([aria-pressed="true"], [class~="bg-[var(--lw-accent)]"], [class~="bg-[var(--lw-accent-subtle)]"]) {
+  border-radius: 20px !important;
+  background-color: var(--md-primary);
+  color: var(--md-on-primary);
+}
+
+:is([data-lw="stats-page"] div.rounded-full:has(> button + button), [data-lw="plugin-store-header"] div:has(> button[aria-pressed])) > button:active {
+  border-radius: 4px !important;
+}
+
+/* Tabs: a 3px indicator with rounded top corners. */
+[data-lw="main-stage"] button.border-b-2 {
+  border-bottom-width: 3px;
+  border-radius: 12px 12px 0 0 !important;
+  border-image: none;
+}
+
+/* These have almost no padding, so the ripple would hug the text. */
+.library-page button.border-b-2 {
+  padding-inline: 12px;
+  margin-inline: 0 4px;
+}
+
+.library-page button.border-b-2:first-child {
+  margin-inline-start: -12px; /* keeps its text under the page title */
+}
+
+/* Text fields */
+.page-search {
+  height: 56px !important;
+  padding-inline: 20px !important;
+  border: 0 !important;
+  border-radius: 28px !important;
+  background: var(--md-surface-container-high) !important;
+  box-shadow: none !important;
+}
+
+.page-search:focus-within {
+  outline: 2px solid var(--md-primary);
+  outline-offset: -2px;
+}
+
+.page-search input {
+  outline: 0 !important;
+  font-size: 16px !important;
+}
+
+.lw-text-field {
+  border: 0 !important;
+  border-radius: 40px !important;
+  background: var(--md-surface-container-high) !important;
+  box-shadow: none !important;
+}
+
+.lw-text-field:focus {
+  outline: 2px solid var(--md-primary) !important;
+  outline-offset: -2px !important;
+}
+
+/* Switch: 52x32 track, 16px handle that grows to 24, 28 when pressed. */
+.lw-switch,
+.lw-switch-track {
+  width: 52px !important;
+  height: 32px !important;
+}
+
+.lw-switch-track {
+  position: relative;
+  border: 2px solid var(--md-outline) !important;
+  border-radius: 40px !important;
+  background: var(--md-surface-container-highest) !important;
+  box-shadow: none !important;
+  transition:
+    background-color var(--ah-default-effects),
+    border-color var(--ah-default-effects) !important;
+}
+
+.lw-switch-knob {
+  position: absolute !important;
+  top: 50% !important;
+  left: 14px !important;
+  width: 16px !important;
+  height: 16px !important;
+  margin: 0 !important;
+  border-radius: 50% !important;
+  background: var(--md-outline) !important;
+  box-shadow: none !important;
+  transform: translate(-50%, -50%) !important;
+  translate: none !important; /* the app slides its own knob with this */
+  transition:
+    left var(--ah-fast-spatial),
+    width var(--ah-fast-spatial),
+    height var(--ah-fast-spatial),
+    background-color var(--ah-default-effects) !important;
+}
+
+.lw-switch input:checked + .lw-switch-track {
+  border-color: var(--md-primary) !important;
+  background: var(--md-primary) !important;
+}
+
+.lw-switch input:checked + .lw-switch-track > .lw-switch-knob {
+  left: 34px !important;
+  width: 24px !important;
+  height: 24px !important;
+  background: var(--md-on-primary) !important;
+}
+
+.lw-switch:active .lw-switch-knob {
+  width: 28px !important;
+  height: 28px !important;
+}
+
+/* The selected handle carries a check. */
+.lw-switch-knob::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 16px;
+  height: 16px;
+  background: var(--md-primary);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='m382-354 339-339q12-12 28-12t28 12q12 12 12 28.5T777-636L410-268q-12 12-28 12t-28-12L182-440q-12-12-11.5-28.5T183-497q12-12 28.5-12t28.5 12l142 143Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0;
+  transition: opacity var(--ah-default-effects);
+}
+
+.lw-switch input:checked + .lw-switch-track > .lw-switch-knob::after {
+  opacity: 1;
+}
+
+/* Sliders: 16px track, 4px bar handle, 6px gap either side. */
+.wave-hslider {
+  --slider-track-size: 16px !important;
+  --slider-thumb-size: 4px !important;
+  --slider-track-color: var(--md-secondary-container) !important;
+  --slider-fill-color: var(--md-primary) !important;
+  --slider-thumb-color: var(--md-primary) !important;
+  block-size: 44px !important;
+}
+
+.wave-hslider .hslider-thumb {
+  block-size: 32px !important;
+  border-radius: 2px !important;
+  box-shadow: 0 0 0 6px var(--ah-behind, var(--md-surface-container)) !important;
+  clip-path: inset(0 -6px); /* the gap is only beside it, not over what is above or below */
+}
+
+/* The app grows its round handle and eases it into place; a bar handle narrows and keeps up. */
+.wave-hslider .hslider-thumb {
+  transform: translate(-50%, -50%) !important;
+  transition: inline-size var(--ah-fast-spatial) !important;
+}
+
+.wave-hslider:active .hslider-thumb {
+  inline-size: 2px !important;
+}
+
+/* A new cover fades the large surfaces to their new colours. */
+:is(body, [data-lw="app-shell"], [data-lw="title-bar"], [data-lw="main-stage"], [data-lw="player-bar"], [data-lw="queue-panel"]) {
+  transition: background-color var(--ah-slow-effects);
+}
+
+/* 4. Frame, top app bar and search -------------------------------------- */
+
+[data-lw="app-shell"],
+[data-lw="title-bar"],
+[data-lw="title-bar"] > .title-bar {
+  background: var(--md-surface-container) !important;
+}
+
+[data-lw="title-bar"] > .title-bar {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* The page is a rounded pane sitting on the frame. */
+[data-lw="main-stage"] {
+  margin-inline: 12px;
+  border-radius: 28px;
+  background: var(--md-surface) !important;
+}
+
+[data-lw="title-bar"] .bar-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 20px;
+}
+
+/* Material Symbols are drawn for 20-24px; the app sizes icons for its denser glyph font. */
+[data-lw="title-bar"] .bar-btn > :is(.inline-flex, .inline-block) {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+[data-lw="title-bar"] .title-bar > div:first-child::before {
+  content: "LastWave";
+  margin-inline: 14px 12px;
+  padding-left: 36px;
+  font: 500 18px/28px var(--lw-font-display);
+  font-variation-settings: "ROND" 100;
+  background: linear-gradient(var(--md-primary) 0 0) left center / 28px no-repeat;
+  /* The cookie with the pulse cut out, then the wordmark beside it. */
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cmask id='p'%3E%3Cpath fill='%23fff' d='M0 0h100v100H0z'/%3E%3Cpath transform='translate(26 26) scale(2)' d='M3 12h2l2-5 3 10 3-13 3 16 3-8h2' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Cpolygon points='50,0 53.2,0.9 56.2,3.2 58.8,5.6 61.5,7 64.6,7.1 68.1,6.3 71.8,5.9 75,6.7 77.3,9.1 78.8,12.5 79.9,15.9 81.5,18.5 84.1,20.1 87.5,21.2 90.9,22.7 93.3,25 94.1,28.2 93.7,31.9 92.9,35.4 93,38.5 94.4,41.2 96.8,43.8 99.1,46.8 100,50 99.1,53.2 96.8,56.2 94.4,58.8 93,61.5 92.9,64.6 93.7,68.1 94.1,71.8 93.3,75 90.9,77.3 87.5,78.8 84.1,79.9 81.5,81.5 79.9,84.1 78.8,87.5 77.3,90.9 75,93.3 71.8,94.1 68.1,93.7 64.6,92.9 61.5,93 58.8,94.4 56.2,96.8 53.2,99.1 50,100 46.8,99.1 43.8,96.8 41.2,94.4 38.5,93 35.4,92.9 31.9,93.7 28.2,94.1 25,93.3 22.7,90.9 21.2,87.5 20.1,84.1 18.5,81.5 15.9,79.9 12.5,78.8 9.1,77.3 6.7,75 5.9,71.8 6.3,68.1 7.1,64.6 7,61.5 5.6,58.8 3.2,56.2 0.9,53.2 0,50 0.9,46.8 3.2,43.8 5.6,41.2 7,38.5 7.1,35.4 6.3,31.9 5.9,28.2 6.7,25 9.1,22.7 12.5,21.2 15.9,20.1 18.5,18.5 20.1,15.9 21.2,12.5 22.7,9.1 25,6.7 28.2,5.9 31.9,6.3 35.4,7.1 38.5,7 41.2,5.6 43.8,3.2 46.8,0.9' mask='url(%23p)'/%3E%3C/svg%3E")
+      left center / 28px no-repeat,
+    linear-gradient(#000 0 0) 36px 0 no-repeat;
+}
+
+input[data-lw="title-search"] {
+  height: 40px !important;
+}
+
+/* The collapse button has no rail to collapse. */
+[data-lw="title-bar"] .title-bar > div:first-child > .bar-btn:first-child {
+  display: none;
+}
+
+/* 5. Navigation --------------------------------------------------------- */
+
+/* The M3 horizontal navigation item: 40px pill, icon first, label on the current page. */
+[data-lw="sidebar"] {
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+[data-lw="sidebar"] :is(.rail-nav, .rail-scroll, .rail-group) {
+  display: flex;
+  flex: none;
+  flex-direction: row;
+  align-items: center;
+  gap: 2px;
+  height: auto;
+  padding: 0;
+  overflow: visible;
+}
+
+[data-lw="sidebar"] :is(.rail-sep, .rail-bottom-sep) {
+  display: none;
+}
+
+[data-lw="sidebar-item"] {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  gap: 0;
+  width: auto !important;
+  height: 40px !important;
+  padding: 0 10px !important;
+  border-radius: 20px !important;
+  color: var(--md-on-surface-variant) !important;
+}
+
+[data-lw="sidebar-item"]:hover {
+  background-color: color-mix(in srgb, var(--md-on-surface) 8%, transparent) !important;
+}
+
+/* The active indicator grows out from the middle of the item. */
+[data-lw="sidebar-item"]::before {
+  content: "" !important;
+  position: absolute !important;
+  z-index: -1;
+  inset: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  border-radius: inherit !important;
+  background: var(--md-secondary-container) !important;
+  opacity: 0;
+  transform: none !important;
+  scale: 0.4 1;
+  transition:
+    scale var(--ah-fast-spatial),
+    opacity var(--ah-default-effects) !important;
+}
+
+[data-lw="sidebar-item"][data-active="true"]::before {
+  opacity: 1;
+  scale: 1;
+}
+
+[data-lw="sidebar-item"][data-active="true"] .rail-icon {
+  animation: ah-pop var(--ah-fast-spatial);
+}
+
+[data-lw="sidebar-item"] .rail-icon {
+  width: 20px;
+}
+
+[data-lw="sidebar-item"] .rail-icon > * {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+[data-lw="sidebar-item"] .rail-label {
+  width: 0;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 700 !important;
+  opacity: 0;
+  transform: none;
+  transition:
+    width var(--ah-default-spatial),
+    padding var(--ah-default-spatial),
+    opacity var(--ah-default-effects);
+}
+
+[data-lw="sidebar-item"][data-active="true"] {
+  padding-inline: 16px !important;
+  background-color: transparent !important; /* the indicator is the ::before */
+  color: var(--md-on-secondary-container) !important;
+}
+
+[data-lw="sidebar-item"][data-active="true"] .rail-label {
+  width: auto;
+  padding-left: 8px;
+  opacity: 1;
+}
+
+[data-lw="sidebar-item"]:active {
+  border-radius: 12px !important;
+}
+
+/* Narrow windows: a navigation bar of its own under the title bar. */
+@media (max-width: 1239px) {
+  div:has(> [data-lw="sidebar"]) {
+    flex-direction: column;
+  }
+
+  [data-lw="sidebar"] {
+    z-index: 26;
+    flex: none !important;
+    width: 100% !important;
+    height: 52px !important;
+  }
+
+  [data-lw="sidebar"] .rail-nav {
+    justify-content: center;
+    height: 44px;
+  }
+}
+
+/* Wide windows: inside the title bar, between the wordmark and the search. */
+@media (min-width: 1240px) {
+  [data-lw="title-bar"] .title-bar > .flex-1 {
+    order: 1;
+  }
+
+  [data-lw="title-bar"] .title-bar > div:has([data-lw="title-search"]) {
+    order: 2;
+    width: 200px !important;
+  }
+
+  [data-lw="title-bar"] .title-bar > .command-trigger {
+    order: 3;
+  }
+
+  [data-lw="title-bar"] .title-bar > div:last-child {
+    order: 4;
+  }
+
+  [data-lw="sidebar"] {
+    position: fixed !important;
+    top: 0;
+    left: 232px;
+    z-index: 31; /* the title bar is 30 */
+    width: auto !important;
+    height: var(--lw-titlebar-h) !important;
+    pointer-events: none; /* the gaps still drag the window */
+  }
+
+  [data-lw="sidebar"] .rail-nav {
+    height: 100%;
+  }
+
+  [data-lw="sidebar-item"] {
+    pointer-events: auto;
+  }
+}
+
+@media (min-width: 1460px) {
+  [data-lw="title-bar"] .title-bar > div:has([data-lw="title-search"]) {
+    width: 320px !important;
+  }
+}
+
+/* 6. Home --------------------------------------------------------------- */
+
+/* The spotlight is the only Home section with the app's blurred artwork glow. */
+[data-lw="home-page"] section:has(.blur-3xl) {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 304px;
+  padding: 28px !important;
+  overflow: hidden;
+  border-radius: 32px !important;
+  background: var(--md-surface-container) !important;
+}
+
+/* The For You cover fills the right side; theme.js supplies --ah-cover. The fades keep the text
+   readable over any cover. */
+[data-lw="home-page"] section:has(.blur-3xl)::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 36%;
+  background: var(--ah-cover, none);
+  background-position: center;
+  background-size: var(--ah-cover-size, cover);
+  mask:
+    linear-gradient(90deg, transparent, rgb(0 0 0 / var(--ah-veil)) 36%, #000 85%),
+    linear-gradient(0deg, #00000059, #000 50%);
+  mask-composite: intersect;
+  clip-path: inset(0 0 0 2px); /* the unmasked edge pixel shows as a line on bright covers */
+}
+
+[data-lw="home-page"] section .blur-3xl {
+  display: none;
+}
+
+/* The cover sits in the 12-sided cookie and relaxes to a rounded square on hover. */
+[data-lw="home-page"] section:has(.blur-3xl) .blur-3xl + div {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  clip-path: var(--ah-cookie);
+  transition: clip-path var(--ah-slow-spatial);
+}
+
+[data-lw="home-page"] section:has(.blur-3xl):hover .blur-3xl + div {
+  clip-path: var(--ah-square);
+}
+
+[data-lw="home-page"] section:has(.blur-3xl) .blur-3xl + div [data-lw="artwork"] {
+  border-radius: 0 !important;
+}
+
+/* The app stretches video thumbnails into the square. */
+[data-lw="home-page"] section:has(.blur-3xl) .blur-3xl + div img {
+  object-fit: cover !important;
+}
+
+/* display-large emphasized */
+[data-lw="home-page"] section:has(.blur-3xl) h2 {
+  padding-block: 0.04em;
+  font-size: clamp(36px, 3.7vw, 57px) !important;
+  font-weight: 500 !important;
+  line-height: 1.12 !important;
+  letter-spacing: -0.25px !important;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+[data-lw="home-page"] section:has(.blur-3xl) h2 + p {
+  font-size: 16px !important;
+  line-height: 24px;
+  color: var(--md-on-surface) !important;
+}
+
+[data-lw="home-page"] section .uppercase:has(+ h2) {
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 8px;
+  padding: 6px 16px;
+  text-transform: none !important;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container) !important;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Medium buttons: 56px tall, full corners, 12px when pressed. */
+[data-lw="home-page"] section:has(.blur-3xl) .lw-press {
+  height: 56px;
+  padding-inline: 24px;
+  gap: 8px;
+  border: 0;
+  border-radius: 28px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+[data-lw="home-page"] section:has(.blur-3xl) .lw-press > :first-child {
+  width: 24px !important;
+  height: 24px !important;
+}
+
+[data-lw="home-page"] section:has(.blur-3xl) .lw-press:not([class~="bg-[var(--lw-accent)]"]) {
+  background-color: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+}
+
+/* "More for you" runs along the bottom, so the cover stays clear. */
+[data-lw="home-page"] section:has(.blur-3xl) > div {
+  position: relative; /* above the cover */
+  flex-direction: column;
+  align-items: stretch;
+  gap: 20px;
+}
+
+[data-lw="home-page"] section:has(.blur-3xl) > div > div {
+  flex: none;
+}
+
+[data-lw="home-page"] section:has(.blur-3xl) .w-px {
+  display: none;
+}
+
+[data-lw="home-page"] section:has(.blur-3xl) .space-y-1\.5 {
+  max-width: min(620px, 50%);
+}
+
+/* A segmented list laid on its side: 2px gaps, large outer corners. */
+[data-lw="home-page"] .w-px + div > div:last-child {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+}
+
+[data-lw="home-page"] .w-px + div > div:last-child > button {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 4px;
+  background-color: color-mix(in srgb, var(--md-surface-container-high) 88%, transparent);
+}
+
+[data-lw="home-page"] .w-px + div > div:last-child > button:first-child {
+  border-radius: 20px 4px 4px 20px;
+}
+
+[data-lw="home-page"] .w-px + div > div:last-child > button:last-child {
+  border-radius: 4px 20px 20px 4px;
+}
+
+[data-lw="home-page"] .w-px + div > div:last-child > button:hover {
+  border-radius: 20px;
+  background-color: var(--md-secondary-container);
+}
+
+/* headline-small emphasized */
+[data-lw="home-page"] section:not(:has(.blur-3xl)) h2 {
+  font-size: 24px !important;
+  font-weight: 500 !important;
+  line-height: 32px !important;
+  letter-spacing: 0 !important;
+}
+
+/* The app holds unseen cards at 1px high, so Home looked shorter than it is and grew on scrolling:
+   the cover plus its two lines of text. */
+[data-lw="home-page"] .shelf-track > * {
+  contain-intrinsic-height: auto calc(var(--shelf-card-width) + 42px) !important;
+}
+
+[data-lw="home-page"] .shelf-track .font-semibold {
+  font-size: 14px;
+}
+
+/* Covers morph from large to extra-large corners; the play button is a small FAB. */
+[data-lw="home-page"] .shelf-track .group > .relative,
+[data-lw="home-page"] .shelf-track .group > .relative [data-lw="artwork"] {
+  border-radius: 16px !important;
+  transition: border-radius var(--ah-default-spatial) !important;
+}
+
+[data-lw="home-page"] .shelf-track .group:hover > .relative,
+[data-lw="home-page"] .shelf-track .group:hover > .relative [data-lw="artwork"] {
+  border-radius: 36px !important;
+}
+
+[data-lw="home-page"] .shelf-track .group:active > .relative {
+  scale: 0.96;
+}
+
+[data-lw="home-page"] .shelf-track .group > .relative {
+  transition:
+    border-radius var(--ah-default-spatial),
+    scale var(--ah-fast-spatial) !important;
+}
+
+/* M3 carousel: a cover crossing the edge of its row narrows with its corners intact, instead of being
+   sliced off. Only while the row scrolls (theme.js marks it): when a panel or the window resizes the page,
+   the browser draws a frame from the old scroll measurements, which made whole covers flicker. */
+[data-lw="home-page"] [data-ah-scrolling] .shelf-track:dir(ltr) .group > .relative {
+  animation:
+    ah-edge-in linear,
+    ah-edge-out linear;
+  animation-timeline: view(inline);
+  animation-range: entry, exit;
+}
+
+@keyframes ah-edge-in {
+  from { clip-path: inset(0 100% 0 0 round 16px); }
+  to { clip-path: inset(0 round 16px); }
+}
+
+@keyframes ah-edge-out {
+  from { clip-path: inset(0 round 16px); }
+  to { clip-path: inset(0 0 0 100% round 16px); }
+}
+
+[data-lw="home-page"] .shelf-track .group > .relative > .absolute.inset-0 {
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 12px;
+}
+
+[data-lw="home-page"] .shelf-track .group > .relative > .absolute.inset-0 > .rounded-full {
+  border-radius: 16px;
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  scale: 0.4;
+  transition: scale var(--ah-fast-spatial);
+}
+
+[data-lw="home-page"] .shelf-track .group:is(:hover, :focus-visible) > .relative > .absolute.inset-0 > .rounded-full {
+  scale: 1;
+}
+
+[data-lw="main-stage"] .shelf-arrow {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 20px;
+  background-color: var(--md-surface-container-high);
+  color: var(--md-on-surface-variant);
+}
+
+[data-lw="main-stage"] .shelf-arrow > :is(.inline-flex, .inline-block) {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+/* 7. Lists -------------------------------------------------------------- */
+
+/* Expressive list items: hover rounds the corners, the playing row is selected. */
+[data-lw="track-row"],
+.queue-row {
+  border: 0 !important;
+  border-radius: 4px !important;
+}
+
+:is([data-lw="track-row"], .queue-row):hover {
+  border-radius: 12px !important;
+  background-color: color-mix(in srgb, var(--md-on-surface) 8%, transparent) !important;
+}
+
+[data-lw="track-row"][data-active="true"] {
+  border-radius: 16px !important;
+  background-color: var(--md-secondary-container) !important;
+}
+
+:is([data-lw="track-row"], .queue-row):active {
+  border-radius: 16px !important;
+}
+
+/* Text on the highlighted song; primary is too close to it in several schemes. */
+:is([class~="bg-[var(--lw-accent-subtle)]"], [data-lw="track-row"][data-active="true"]) :is([class~="text-[var(--lw-accent-ink)]"], [class~="text-[var(--lw-text-secondary)]"]) {
+  color: var(--md-on-secondary-container) !important;
+}
+
+/* Liked hearts are filled and in the primary colour, not error-red. */
+[data-lw="track-row"] button[class~="text-[var(--lw-danger)]"] {
+  color: var(--md-primary) !important;
+}
+
+:is([data-lw="track-row"] button[class~="text-[var(--lw-danger)]"], [data-lw="player-bar"] .dock-left .dock-glyph[aria-pressed="true"]) > span {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M480-147q-14 0-28.5-5T426-168l-69-63q-106-97-191.5-192.5T80-634q0-94 63-157t157-63q53 0 100 22.5t80 61.5q33-39 80-61.5T660-854q94 0 157 63t63 157q0 115-85 211T602-230l-68 62q-11 11-25.5 16t-28.5 5Z'/%3E%3C/svg%3E") !important;
+}
+
+/* The liked heart pops. */
+[data-lw="player-bar"] .dock-left .dock-glyph[aria-pressed="true"] > * {
+  color: var(--md-primary);
+  animation: ah-pop var(--ah-fast-spatial);
+}
+
+@keyframes ah-pop {
+  from { scale: 0.5; }
+}
+
+/* 8. Side panels -------------------------------------------------------- */
+
+/* Dock side panels beside the page instead of over it. Now Playing is absolutely
+   positioned and makes its own room (section 11). The widths are the app's: 360px for the queue,
+   390px for the equalizer and signal path. */
+@media (min-width: 1080px) {
+  [data-lw="main-stage"] > :not(.shell-panels, .absolute) {
+    width: calc(100% - var(--ah-docked, 0px));
+  }
+}
+
+/* Podcasts, laid out like Jetcaster, Google's Material 3 podcast app. */
+.lw-route-enter > div:has(> form input[placeholder^="Search podcasts"]) {
+  > * + * {
+    margin-top: 32px;
+  }
+
+  /* Search bar */
+  > form {
+    align-items: center;
+    max-width: 720px;
+    margin-top: 24px;
+    padding: 8px 8px 8px 20px;
+    border-radius: 28px;
+    background: var(--md-surface-container-high);
+  }
+
+  > form:has(input:focus) {
+    outline: 2px solid var(--md-primary);
+    outline-offset: -2px;
+  }
+
+  > form::before {
+    content: '';
+    flex: none;
+    width: 24px;
+    height: 24px;
+    background: var(--md-on-surface-variant);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M380-320q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l224 224q11 11 11 28t-11 28q-11 11-28 11t-28-11L532-372q-30 24-69 38t-83 14Zm0-80q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  > form input {
+    height: 40px;
+    outline: 0 !important;
+    background: none !important;
+    font-size: 16px;
+  }
+
+  > form > button {
+    height: 40px;
+    padding-inline: 20px;
+  }
+
+  h2 {
+    font: 500 22px/28px var(--lw-font-display);
+    letter-spacing: 0;
+  }
+
+  section > * + * {
+    margin-top: 12px;
+  }
+
+  section + section {
+    margin-top: 32px;
+  }
+
+  /* Titles sit on the covers, so a row's round corners are also those of the cover it cuts off. */
+  .lw-scroll-x {
+    gap: 8px;
+    padding: 0;
+    border-radius: 28px;
+  }
+
+  .lw-scroll-x > .group:focus-visible {
+    outline-offset: -3px !important;
+  }
+
+  img {
+    object-fit: cover;
+  }
+
+  /* Shows */
+  .lw-scroll-x > .w-\[176px\] {
+    display: grid;
+    grid-template-rows: 1fr auto auto;
+    width: 208px;
+    height: 208px;
+    overflow: hidden;
+    border-radius: 28px;
+    color: #fff;
+  }
+
+  .lw-scroll-x > .w-\[176px\] > :first-child {
+    position: relative;
+    grid-area: 1 / 1 / -1 / 1;
+    border-radius: 0;
+  }
+
+  .lw-scroll-x > .w-\[176px\] > :first-child::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 25%, rgb(0 0 0 / 0.85));
+  }
+
+  .lw-scroll-x > .w-\[176px\] [data-lw="artwork"] {
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 0 !important;
+  }
+
+  .lw-scroll-x > .w-\[176px\] > :not(:first-child) {
+    z-index: 1;
+    grid-column: 1;
+    margin: 0 16px;
+  }
+
+  .lw-scroll-x > .w-\[176px\] > :nth-child(2) {
+    display: -webkit-box;
+    grid-row: 2;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font: 500 14px/20px var(--lw-font-display);
+    white-space: normal;
+  }
+
+  .lw-scroll-x > .w-\[176px\] > :last-child {
+    grid-row: 3;
+    margin-bottom: 16px;
+    color: rgb(255 255 255 / 0.8);
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  /* Episodes: list cards, three to a column. A fixed width, so none resizes when a panel opens. */
+  .lw-scroll-x:has(> .w-\[220px\]) {
+    display: grid;
+    grid: repeat(3, auto) / auto-flow min(460px, 100% - 48px);
+    border-radius: 16px;
+  }
+
+  .lw-scroll-x > .w-\[220px\] {
+    display: grid;
+    grid-template: 1fr auto auto 1fr / 128px minmax(0, 1fr);
+    column-gap: 16px;
+    width: auto;
+    padding: 8px 16px 8px 8px;
+    border-radius: 16px;
+    background-color: var(--md-surface-container);
+  }
+
+  .lw-scroll-x > .w-\[220px\]:hover {
+    background-color: var(--md-surface-container-high);
+  }
+
+  .lw-scroll-x > .w-\[220px\] > :first-child {
+    grid-row: 1 / -1;
+    align-self: center;
+    border-radius: 8px;
+  }
+
+  .lw-scroll-x > .w-\[220px\] [data-lw="artwork"] {
+    border-radius: 8px !important;
+  }
+
+  .lw-scroll-x > .w-\[220px\] > :nth-child(2) {
+    grid-area: 2 / 2;
+    margin: 0;
+    -webkit-line-clamp: 2;
+    font: 500 14px/20px var(--lw-font-display);
+  }
+
+  .lw-scroll-x > .w-\[220px\] > :last-child {
+    grid-area: 3 / 2;
+    font-size: 12px;
+    line-height: 20px;
+  }
+
+  /* A show and its episodes, and search results */
+  .space-y-4 > .flex {
+    gap: 24px;
+    padding: 0;
+    border: 0 !important;
+    background: none !important;
+  }
+
+  .space-y-4 > .flex > [data-lw="artwork"] {
+    width: 200px !important;
+    height: 200px !important;
+    border-radius: 28px !important;
+  }
+
+  .space-y-4 > .flex > div > :first-child {
+    font: 500 45px/52px var(--lw-font-display);
+  }
+
+  .space-y-4 > .flex > div > :nth-child(2) {
+    margin-top: 4px;
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  .space-y-4 > .flex > div > p {
+    max-width: 720px;
+    font-size: 14px;
+    line-height: 20px;
+    -webkit-line-clamp: 3;
+  }
+
+  .space-y-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(362px, 100%), 1fr));
+    gap: 8px;
+  }
+
+  .space-y-2 > .flex {
+    margin: 0;
+    padding: 16px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--md-surface-container);
+  }
+
+  .space-y-2 > .flex button {
+    background: var(--md-secondary-container);
+    color: var(--md-on-secondary-container);
+  }
+
+  /* An episode of a show: title and summary, with play and date below. */
+  .space-y-2 > .p-4 {
+    display: grid;
+    grid-template: auto auto 1fr / auto minmax(0, 1fr);
+    gap: 4px 12px;
+  }
+
+  .space-y-2 > .p-4 > div {
+    display: contents;
+  }
+
+  .space-y-2 > .p-4 > div > :is(:first-child, p) {
+    grid-column: 1 / 3;
+    margin: 0;
+  }
+
+  .space-y-2 > .p-4 > div > :first-child {
+    font: 500 16px/24px var(--lw-font-display);
+  }
+
+  .space-y-2 > .p-4 > div > :last-child {
+    grid-area: 3 / 2;
+    align-self: end;
+    height: 40px;
+    margin: 0;
+  }
+
+  .space-y-2 > .p-4 > button {
+    grid-area: 3 / 1;
+    align-self: end;
+    height: 40px;
+    margin-top: 8px;
+  }
+
+  .space-y-2 > :not(.p-4) .truncate {
+    white-space: normal;
+  }
+
+  /* Loading */
+  > .text-center {
+    border: 0;
+    border-radius: 28px;
+    background: var(--md-surface-container);
+  }
+}
+
+/* Two that swap share a cell as wide as the widest. */
+.shell-panel {
+  justify-self: end;
+}
+
+/* The app adds these when a row stops fitting, such as beside an opening panel. */
+.shelf-arrow {
+  animation: ah-fade-in var(--ah-default-effects);
+}
+
+@keyframes ah-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.shell-panel > * {
+  overflow: hidden;
+  border: 0 !important;
+  border-radius: 28px;
+  background: var(--md-surface-container-low) !important;
+}
+
+/* The equalizer and signal path set their header apart with lines; space does it here. */
+.shell-panel > * > .border-b {
+  height: auto;
+  padding-block: 12px 4px;
+  border: 0;
+}
+
+.shell-panel h2 {
+  font-size: 24px !important;
+  font-weight: 500 !important;
+  line-height: 32px !important;
+  letter-spacing: 0 !important;
+}
+
+[data-lw="queue-panel"] [class~="bg-[var(--lw-accent-subtle)]"] {
+  height: 64px;
+  padding-inline: 12px;
+  border-radius: 20px;
+}
+
+/* 9. Player ------------------------------------------------------------- */
+
+[data-lw="player-bar"].player-dock {
+  padding-inline: 24px;
+  box-shadow: none;
+}
+
+/* Over the side panels (25), or its menus open behind them; still under the title bar (30). */
+[data-lw="player-bar"].player-dock {
+  z-index: 26;
+}
+
+[data-lw="player-bar"] .dock-backdrop {
+  border: 0 !important;
+  background: var(--md-surface-container) !important;
+}
+
+/* Equal sides put the transport on the window's centre line. */
+@media (min-width: 1300px) {
+  [data-lw="player-bar"] :is(.dock-left, .dock-right) {
+    flex: 1 1 372px;
+    width: auto;
+  }
+
+  [data-lw="player-bar"] .dock-right {
+    justify-content: flex-end;
+  }
+
+  [data-lw="player-bar"] .dock-center {
+    flex: 0 1 480px;
+  }
+
+  [data-lw="player-bar"] .dock-identity {
+    flex: 0 1 auto;
+  }
+}
+
+[data-lw="player-bar"] .dock-cover [data-lw="artwork"] {
+  width: 56px !important;
+  height: 56px !important;
+}
+
+/* Room for the ripple around the words. The margin takes it back, so nothing moves. */
+[data-lw="player-bar"] .dock-identity {
+  margin: -6px -8px;
+  padding: 6px 8px;
+  border-radius: 12px;
+}
+
+[data-lw="player-bar"] .dock-title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+[data-lw="player-bar"] .dock-artist {
+  font-size: 14px;
+}
+
+[data-lw="player-bar"] .dock-glyph,
+.immersive-dock .immersive-glyph {
+  border-radius: 20px;
+}
+
+[data-lw="player-bar"] .dock-glyph {
+  width: 40px;
+  height: 40px;
+}
+
+[data-lw="player-bar"] .dock-glyph > :is(.inline-flex, .inline-block) {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+[data-lw="player-bar"] .dock-transport-row {
+  gap: 4px;
+}
+
+/* Transport as a button group: whatever is pressed grows and its neighbours give way. */
+[data-lw="player-bar"] .dock-transport-row > .dock-glyph {
+  width: 48px;
+}
+
+[data-lw="player-bar"] .dock-transport-row > .dock-glyph:has(+ .dock-play),
+[data-lw="player-bar"] .dock-transport-row > .dock-play + .dock-glyph {
+  height: 48px;
+  border-radius: 24px;
+  background-color: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+}
+
+/* What the pressed button gains, its neighbours lose, so the row never shifts. */
+[data-lw="player-bar"] .dock-transport-row > .dock-glyph:active {
+  width: 56px;
+  border-radius: 12px;
+}
+
+[data-lw="player-bar"] .dock-transport-row > .dock-glyph:active + .dock-glyph,
+[data-lw="player-bar"] .dock-transport-row > .dock-glyph:has(+ .dock-glyph:active) {
+  width: 44px;
+}
+
+[data-lw="player-bar"] .dock-transport-row > .dock-glyph:first-child:active + .dock-glyph,
+[data-lw="player-bar"] .dock-transport-row > .dock-glyph:has(+ .dock-glyph:last-child:active) {
+  width: 40px;
+}
+
+[data-lw="player-bar"] .dock-transport-row > .dock-glyph:active + .dock-play,
+[data-lw="player-bar"] .dock-transport-row > .dock-play:has(+ .dock-glyph:active) {
+  width: 68px;
+}
+
+/* Round while paused, 16px corners while playing, 12px under the finger. */
+.dock-play,
+.immersive-play {
+  border: 0 !important;
+  border-radius: 24px !important;
+  background-color: var(--md-primary) !important;
+  box-shadow: none !important;
+  color: var(--md-on-primary) !important;
+  opacity: 1 !important;
+  transform: none !important; /* the app enlarges it on hover; Material tints it */
+}
+
+:is(.dock-play, .immersive-play):hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--md-on-primary) 8%, var(--md-primary)) !important;
+}
+
+/* The icon follows the same settled state as the shape (see theme.js), and pops when it changes. */
+:is(.dock-play, .immersive-play) > .inline-block {
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M320-273v-414q0-17 12-28.5t28-11.5q5 0 10.5 1.5T381-721l326 207q9 6 13.5 15t4.5 19q0 10-4.5 19T707-446L381-239q-5 3-10.5 4.5T360-233q-16 0-28-11.5T320-273Z'/%3E%3C/svg%3E") center / contain no-repeat !important;
+  animation: ah-icon-play var(--ah-fast-spatial);
+}
+
+:root[data-ah-playing] :is(.dock-play, .immersive-play) > .inline-block {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M640-200q-33 0-56.5-23.5T560-280v-400q0-33 23.5-56.5T640-760q33 0 56.5 23.5T720-680v400q0 33-23.5 56.5T640-200Zm-320 0q-33 0-56.5-23.5T240-280v-400q0-33 23.5-56.5T320-760q33 0 56.5 23.5T400-680v400q0 33-23.5 56.5T320-200Z'/%3E%3C/svg%3E") !important;
+  animation-name: ah-icon-pause;
+}
+
+@keyframes ah-icon-play {
+  from { scale: 0.6; }
+}
+
+@keyframes ah-icon-pause {
+  from { scale: 0.6; }
+}
+
+/* M3 loading indicator: seven shapes, a new one every 650ms with a quarter turn or so on a spring,
+   on top of a steady rotation. */
+:is(.dock-spinner, .immersive-spinner),
+div.animate-spin.rounded-full {
+  width: 28px !important;
+  height: 28px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: currentColor;
+  clip-path: var(--ah-burst);
+  animation:
+    ah-morph 4550ms infinite var(--ah-shape-step),
+    ah-turn 4666ms linear infinite,
+    ah-appear var(--ah-fast-effects) backwards !important;
+}
+
+.immersive-spinner {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+/* The app leaves its spinner up when a song is paused before it loaded. Show play instead. */
+:root:not([data-ah-playing]) :is(.dock-spinner, .immersive-spinner) {
+  clip-path: none;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M320-273v-414q0-17 12-28.5t28-11.5q5 0 10.5 1.5T381-721l326 207q9 6 13.5 15t4.5 19q0 10-4.5 19T707-446L381-239q-5 3-10.5 4.5T360-233q-16 0-28-11.5T320-273Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  animation: ah-icon-play var(--ah-fast-spatial) !important;
+}
+
+div.animate-spin.rounded-full {
+  width: 38px !important;
+  height: 38px !important;
+  color: var(--md-primary);
+}
+
+/* Two whole turns over the seven steps, so the loop closes without a jump. */
+@keyframes ah-morph {
+  0% { clip-path: var(--ah-burst); transform: rotate(0deg); }
+  14.286% { clip-path: var(--ah-cookie9); transform: rotate(102.86deg); }
+  28.571% { clip-path: var(--ah-pentagon); transform: rotate(205.71deg); }
+  42.857% { clip-path: var(--ah-pill); transform: rotate(308.57deg); }
+  57.143% { clip-path: var(--ah-sunny); transform: rotate(411.43deg); }
+  71.429% { clip-path: var(--ah-cookie4); transform: rotate(514.29deg); }
+  85.714% { clip-path: var(--ah-oval); transform: rotate(617.14deg); }
+  100% { clip-path: var(--ah-burst); transform: rotate(720deg); }
+}
+
+@keyframes ah-turn {
+  to { rotate: 360deg; }
+}
+
+@keyframes ah-appear {
+  from { opacity: 0; scale: 0.4; }
+}
+
+[data-lw="player-bar"] .dock-play {
+  width: 72px;
+  height: 48px;
+}
+
+[data-lw="player-bar"] .dock-play > :is(.inline-flex, .inline-block) {
+  width: 28px !important;
+  height: 28px !important;
+}
+
+:root[data-ah-playing] :is(.dock-play, .immersive-play) {
+  border-radius: 16px !important;
+}
+
+:is(.dock-play, .immersive-play):active:not(:disabled) {
+  border-radius: 12px !important;
+}
+
+[data-lw="player-bar"] .dock-transport-row > .dock-play:active {
+  width: 84px;
+}
+
+[data-lw="player-bar"] .dock-transport-row > :has(+ .dock-play:active),
+[data-lw="player-bar"] .dock-transport-row > .dock-play:active + .dock-glyph {
+  width: 42px;
+}
+
+/* Keeps the seek handle off the play button. */
+[data-lw="player-bar"] .dock-center {
+  gap: 8px !important;
+}
+
+[data-lw="player-bar"] .dock-progress {
+  max-width: 480px;
+}
+
+[data-lw="player-bar"] .dock-time {
+  color: var(--md-on-surface-variant);
+}
+
+/* Quality tag. The app tracks the letters, which also adds space after the last one and pushes the
+   word left; trimming the line to its capitals centres it vertically whatever the font. */
+.dock-quality-badge {
+  display: inline-block;
+  padding: 8px !important;
+  border-color: var(--md-outline-variant) !important;
+  border-radius: 8px !important;
+  color: var(--md-on-surface-variant) !important;
+  font-size: 10px !important;
+  letter-spacing: 0 !important;
+  text-box: trim-both cap alphabetic;
+}
+
+/* Tells theme.js a seek bar was just built, e.g. on leaving fullscreen while paused. */
+.dock-slider-fill {
+  animation: ah-mounted 1ms;
+}
+
+@keyframes ah-mounted {
+  from { outline-color: transparent; }
+}
+
+/* Seek bar: M3's wavy progress indicator (4px line, 3px amplitude, 40px wavelength) with
+   a slider handle. theme.js marks it and mirrors the position into --ah-p, as the app scales its
+   own fill. Both halves are clipped rather than resized, so a tick never causes a layout. */
+.dock-slider[data-ah-seek] .dock-slider-track {
+  height: 12px;
+  overflow: visible;
+  background: none !important;
+}
+
+/* The fill holds both the flat line and the wave, which rises out of the line and sinks back into it.
+   It only slides, scales and fades, which the compositor does without repainting. Pausing keeps its place. */
+.dock-slider[data-ah-seek] .dock-slider-fill {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0;
+  background: none;
+  clip-path: inset(0 calc((1 - var(--ah-p, 0)) * 100% + 6px) 0 0 round 2px);
+  transform: none !important;
+}
+
+.dock-slider[data-ah-seek] .dock-slider-fill::before,
+.dock-slider[data-ah-seek] .dock-slider-fill::after {
+  content: "";
+  position: absolute;
+  background: var(--md-primary);
+  transition: opacity var(--ah-slow-effects);
+}
+
+.dock-slider[data-ah-seek] .dock-slider-fill::after {
+  inset: 4px 0;
+}
+
+.dock-slider[data-ah-seek] .dock-slider-fill::before {
+  inset: 0 0 0 -40px;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 12'%3E%3Cpath d='M-4 7.76L-3 7.36L-2 6.93L-1 6.47L0 6.00L1 5.53L2 5.07L3 4.64L4 4.24L5 3.88L6 3.57L7 3.33L8 3.15L9 3.04L10 3.00L11 3.04L12 3.15L13 3.33L14 3.57L15 3.88L16 4.24L17 4.64L18 5.07L19 5.53L20 6.00L21 6.47L22 6.93L23 7.36L24 7.76L25 8.12L26 8.43L27 8.67L28 8.85L29 8.96L30 9.00L31 8.96L32 8.85L33 8.67L34 8.43L35 8.12L36 7.76L37 7.36L38 6.93L39 6.47L40 6.00L41 5.53L42 5.07L43 4.64L44 4.24' fill='none' stroke='%23000' stroke-width='4'/%3E%3C/svg%3E") 0 0 / 40px 12px repeat-x;
+  opacity: 0;
+  scale: 1 0.3;
+  transition:
+    scale 500ms cubic-bezier(0.3, 0, 0.8, 0.15),
+    opacity var(--ah-fast-effects) 400ms;
+  animation: ah-wave 1s linear infinite paused;
+}
+
+:root[data-ah-playing] .dock-slider[data-ah-seek] .dock-slider-fill::before {
+  opacity: 1;
+  scale: 1;
+  transition:
+    scale 500ms cubic-bezier(0.2, 0, 0, 1),
+    opacity var(--ah-fast-effects);
+  animation-play-state: running;
+}
+
+:root[data-ah-playing] .dock-slider[data-ah-seek] .dock-slider-fill::after {
+  opacity: 0;
+}
+
+@keyframes ah-wave {
+  to { transform: translateX(40px); }
+}
+
+.dock-slider[data-ah-seek] .dock-slider-track::after {
+  content: "";
+  position: absolute;
+  inset: 4px 0;
+  clip-path: inset(0 0 0 calc(var(--ah-p, 0) * 100% + 6px) round 2px);
+  background:
+    radial-gradient(circle at calc(100% - 2px) 50%, var(--md-primary) 1.8px, transparent 2.2px),
+    var(--md-secondary-container);
+}
+
+.dock-slider .dock-slider-thumb {
+  width: 4px !important;
+  height: 20px !important;
+  border: 0 !important;
+  border-radius: 2px !important;
+  background: var(--md-primary) !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+  transition: width var(--ah-fast-spatial) !important; /* the app's easing trails the line */
+}
+
+.dock-slider.active .dock-slider-thumb {
+  width: 2px !important;
+}
+
+/* Value label */
+.dock-seek-tooltip {
+  bottom: 28px !important;
+  padding: 6px 12px !important;
+  border: 0 !important;
+  border-radius: 40px !important;
+  background: var(--md-inverse-surface) !important;
+  box-shadow: none !important;
+  color: var(--md-inverse-on-surface) !important;
+  font-size: 12px !important;
+  scale: 1;
+  opacity: 1;
+  transform-origin: bottom;
+  transition:
+    scale var(--ah-fast-spatial),
+    opacity var(--ah-fast-effects);
+}
+
+@starting-style {
+  .dock-seek-tooltip {
+    scale: 0.6;
+    opacity: 0;
+  }
+}
+
+/* Volume: a vertical slider in a pop-up over the speaker button. It is the app's horizontal one
+   turned on its side, so in here left is down and right is up. theme.js does the dragging. */
+[data-lw="player-bar"] .dock-right .dock-volume-inline {
+  position: relative;
+  display: flex;
+  margin: 0;
+}
+
+[data-lw="player-bar"] .dock-right .dock-volume-compact {
+  display: none;
+}
+
+[data-lw="player-bar"] .dock-volume-inline .dock-vol-slider {
+  position: absolute;
+  z-index: 40;
+  bottom: calc(100% + 80px);
+  left: -60px;
+  width: 160px;
+  height: 40px;
+  rotate: -90deg;
+  scale: 0.8;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    scale var(--ah-fast-spatial),
+    opacity var(--ah-fast-effects) 200ms,
+    visibility 0s 400ms;
+}
+
+/* Leaving waits 200ms, so a slip of the pointer does not close it. */
+[data-lw="player-bar"] .dock-volume-inline:is(:hover, :has(:focus-visible, [data-ah-dragging])) .dock-vol-slider {
+  scale: 1;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    scale var(--ah-fast-spatial),
+    opacity var(--ah-fast-effects),
+    visibility 0s;
+}
+
+/* Joins the button to the pop-up for the pointer. */
+.dock-volume-inline:hover::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  width: 40px;
+  height: 12px;
+}
+
+.dock-vol-slider::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -8px -40px -8px -12px;
+  border-radius: 28px;
+  background: var(--md-surface-container-high);
+  box-shadow: var(--ah-level2);
+}
+
+.dock-vol-slider::after {
+  content: attr(aria-valuetext);
+  position: absolute;
+  right: -42px;
+  width: 40px;
+  color: var(--md-on-surface);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  text-align: center;
+  rotate: 90deg;
+}
+
+/* The app's tooltip would cover it, and its value bubble would lie on its side. */
+.dock-vol-slider .dock-seek-tooltip,
+body:has(:is(.dock-volume-inline, .immersive-dock-right):hover) > .lw-tooltip {
+  display: none !important;
+}
+
+.dock-vol-slider .dock-slider-track {
+  height: 40px !important;
+  border-radius: 12px !important;
+  background: var(--md-secondary-container) !important;
+}
+
+.dock-vol-slider .dock-slider-fill {
+  height: 100% !important;
+  border-radius: 0 !important;
+  background: var(--md-primary) !important;
+}
+
+.dock-vol-slider .dock-slider-thumb {
+  height: 52px !important;
+  box-shadow: 0 0 0 4px var(--md-surface-container-high) !important;
+}
+
+.dock-vol-slider[data-ah-dragging] .dock-slider-thumb {
+  width: 2px !important;
+}
+
+/* 10. Menus, dialogs, settings ------------------------------------------ */
+
+.lw-flyout-surface {
+  padding: 4px !important;
+  border: 0 !important;
+  border-radius: 16px !important;
+  background: var(--md-surface-container-high) !important;
+  backdrop-filter: none !important; /* the app's blur would run unseen behind a solid surface */
+  box-shadow: var(--ah-level2) !important;
+}
+
+.lw-flyout-surface::before {
+  content: none !important; /* the app's glass layer */
+}
+
+/* Everything that opens also closes. The app keeps these in the page and flips data-open, open or
+   :popover-open, so one transition runs both ways and can turn round halfway. Each base rule is the
+   closing motion (a quick fade), each open rule the opening one (a spring). */
+.lw-popover {
+  opacity: 0;
+  scale: 0.9;
+  transform: none !important;
+  transition:
+    opacity var(--ah-default-effects),
+    scale var(--ah-default-effects),
+    display 250ms allow-discrete !important;
+}
+
+.lw-popover[data-open="true"] {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity var(--ah-default-effects),
+    scale var(--ah-fast-spatial),
+    display 250ms allow-discrete !important;
+}
+
+.lw-popover.lw-has-cascade > * {
+  opacity: 1 !important;
+}
+
+/* Submenus and theme.js's copies of things the app removes outright. */
+.lw-popover [role="menu"] {
+  opacity: 1;
+  scale: 1;
+  transform-origin: top right;
+  transition:
+    opacity var(--ah-default-effects),
+    scale var(--ah-fast-spatial);
+}
+
+@starting-style {
+  .lw-popover[data-open="true"],
+  .lw-popover [role="menu"] {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+
+[data-ah-leaving] {
+  pointer-events: none !important;
+  animation: ah-leave var(--ah-default-effects) forwards !important;
+}
+
+@keyframes ah-leave {
+  to { opacity: 0; scale: 0.9; }
+}
+
+/* In dropdowns the choice stays readable and the hint gives way. */
+.lw-select-flyout .lw-menu-row > .flex-1 {
+  flex: none;
+}
+
+.lw-select-flyout .lw-menu-hint {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: end;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Plain tooltip */
+.lw-tooltip {
+  padding: 4px 8px !important;
+  border: 0 !important;
+  border-radius: 4px !important;
+  background: var(--md-inverse-surface) !important;
+  box-shadow: none !important;
+  color: var(--md-inverse-on-surface) !important;
+  font-size: 12px !important;
+  line-height: 16px !important;
+  opacity: 0;
+  scale: 0.8;
+  transform: none !important;
+  transition:
+    opacity var(--ah-default-effects),
+    scale var(--ah-default-effects),
+    overlay 250ms allow-discrete,
+    display 250ms allow-discrete !important;
+}
+
+.lw-tooltip:is(:popover-open, [data-open="true"]) {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity var(--ah-default-effects),
+    scale var(--ah-fast-spatial),
+    overlay 250ms allow-discrete,
+    display 250ms allow-discrete !important;
+}
+
+/* Dialogs: 28px corners, no border, the M3 scrim. */
+dialog {
+  border: 0 !important;
+  border-radius: 28px !important;
+  background: var(--md-surface-container-high) !important;
+  box-shadow: var(--ah-level3) !important;
+  opacity: 0;
+  scale: 0.92;
+  translate: 0 -16px;
+  transform: none !important;
+  transition:
+    opacity var(--ah-default-effects),
+    scale var(--ah-default-effects),
+    translate var(--ah-default-effects),
+    overlay 250ms allow-discrete,
+    display 250ms allow-discrete !important;
+}
+
+dialog[open] {
+  opacity: 1;
+  scale: 1;
+  translate: 0 0;
+  transition:
+    opacity var(--ah-default-effects),
+    scale var(--ah-default-spatial),
+    translate var(--ah-default-spatial),
+    overlay 250ms allow-discrete,
+    display 250ms allow-discrete !important;
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.32) !important;
+  opacity: 0;
+  transition:
+    opacity 250ms linear,
+    overlay 250ms allow-discrete,
+    display 250ms allow-discrete !important;
+}
+
+dialog[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .lw-tooltip:is(:popover-open, [data-open="true"]) {
+    opacity: 0;
+    scale: 0.8;
+  }
+
+  dialog[open] {
+    opacity: 0;
+    scale: 0.85;
+    translate: 0 -32px;
+  }
+
+  dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+dialog :is(.import-dialog-actions, .playlist-dialog-actions, .save-dialog-actions) {
+  padding: 0 24px 24px !important;
+  border: 0 !important;
+  background: none !important;
+}
+
+dialog :is(.import-dialog-heading, .playlist-dialog-heading, .save-dialog-heading) h2 {
+  font-size: 24px !important;
+  font-weight: 400 !important;
+  line-height: 32px !important;
+  letter-spacing: 0 !important;
+}
+
+dialog :is(.import-dialog-icon, .playlist-dialog-icon, .save-dialog-icon) {
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: var(--md-secondary-container) !important;
+  color: var(--md-on-secondary-container) !important;
+}
+
+/* A step lighter than the dialog, or the field disappears into it. */
+dialog .lw-text-field {
+  background: var(--md-surface-container-highest) !important;
+}
+
+dialog .lw-btn-label {
+  border-radius: 40px !important;
+}
+
+/* Snackbar */
+.notification {
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: var(--md-inverse-surface) !important;
+  box-shadow: var(--ah-level3) !important;
+}
+
+.notification :is(.notification-title, .notification-detail, .notification-dismiss, .notification-icon) {
+  color: var(--md-inverse-on-surface) !important;
+}
+
+.notification .notification-action {
+  color: var(--md-inverse-primary) !important;
+  text-decoration: none !important;
+}
+
+/* Expressive menu: 4px corners between items, 12px at the ends and on the chosen one. */
+.lw-menu-row {
+  border-radius: 4px !important;
+}
+
+.lw-menu-row:first-child {
+  border-radius: 12px 12px 4px 4px !important;
+}
+
+.lw-menu-row:last-child {
+  border-radius: 4px 4px 12px 12px !important;
+}
+
+.lw-menu-row[aria-selected="true"] {
+  border-radius: 12px !important;
+  background-color: var(--md-secondary-container) !important;
+  color: var(--md-on-secondary-container) !important;
+}
+
+.lw-menu-row[aria-selected="true"] > * {
+  color: inherit !important;
+}
+
+.lw-menu-row:hover:not([aria-selected="true"]) {
+  border-radius: 12px !important;
+  background-color: color-mix(in srgb, var(--md-on-surface) 8%, transparent) !important;
+}
+
+[data-lw="command-palette"] {
+  border: 0 !important;
+  border-radius: 28px !important;
+  background: var(--md-surface-container-high) !important;
+  box-shadow: var(--ah-level3) !important;
+}
+
+.settings-tile {
+  padding-left: 16px !important;
+  border-radius: 20px !important;
+}
+
+.settings-tile.active {
+  background-color: var(--md-secondary-container) !important;
+  color: var(--md-on-secondary-container) !important;
+}
+
+.settings-tile-bar {
+  display: none !important;
+}
+
+/* A settings group is a segmented list: 20px outside, 4px where parts meet. */
+.lw-settings-group {
+  display: grid;
+  gap: 2px;
+  border: 0 !important;
+  border-radius: 20px !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+
+.lw-settings-group > * {
+  border: 0 !important;
+  border-radius: 4px !important;
+  background: var(--md-surface-container) !important;
+}
+
+.lw-settings-group > :first-child {
+  border-radius: 20px 20px 4px 4px !important;
+}
+
+.lw-settings-group > :last-child {
+  border-radius: 4px 4px 20px 20px !important;
+}
+
+.lw-settings-group > :only-child {
+  border-radius: 20px !important;
+}
+
+/* 11. Now Playing ------------------------------------------------------- */
+
+/* The app's player keeps doing the work (video, Canvas, timed lyrics) but none of its layout is used.
+   theme.js names the view after the app's style and adds what the app has no element for:
+   stage (Full Bleed), focus (Minimal), deck (Old). Sizes are in container units, so an open side
+   panel or a small window gets the same composition. */
+[data-lw="ambient-stage"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--md-surface) 60%, transparent);
+}
+
+[data-ah-np] {
+  --foot: 0px; /* the floating toolbar in fullscreen */
+  --h: calc(100cqh - var(--foot));
+  container-type: size;
+}
+
+[data-ah-np]:has([data-lw="immersive-player-dock"]) {
+  --foot: 110px;
+}
+
+/* A docked side panel lies over this page, so the view moves out from under it and becomes a card of
+   its own, 8px away, on the colour of the window. All of it is 0 with no panel open. */
+@media (min-width: 1080px) {
+  [data-ah-np] {
+    width: calc(100% - var(--ah-docked, 0px) - min(8px, var(--ah-docked, 0px)));
+    border-radius: min(28px, var(--ah-docked, 0px));
+  }
+
+  [data-lw="main-stage"] > :has(> [data-ah-np]) {
+    background: var(--md-surface-container);
+  }
+}
+
+.ah-np {
+  display: contents;
+}
+
+.ah-np-title {
+  position: absolute;
+  z-index: 11;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ah-np-title h1 {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--size) !important;
+  font-weight: 700 !important;
+  line-height: 1.12 !important;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.ah-np-title p {
+  flex-shrink: 0;
+  overflow: hidden;
+  font-size: 16px;
+  line-height: 24px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ah-np-title[data-new] > * {
+  animation: ah-np-slide var(--ah-slow-spatial) backwards;
+}
+
+.ah-np-title[data-new] > p {
+  animation-delay: 50ms;
+}
+
+@keyframes ah-np-slide {
+  from { opacity: 0; translate: 48px 0; }
+}
+
+.ah-np button {
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--md-surface-container-highest);
+}
+
+.ah-np img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A song without a cover. */
+.ah-np-blank {
+  grid-area: cover;
+  width: 72px;
+  height: 72px;
+  background: var(--md-primary-container);
+  clip-path: var(--ah-cookie9);
+}
+
+.ah-np button:focus-visible {
+  outline: 3px solid var(--md-secondary);
+  outline-offset: 2px;
+}
+
+/* The app rounds every layer of the cover itself; here only the outermost has a shape. */
+:is([data-ah-np="stage"] > div > [style*="mask-image"], [data-ah-np="focus"] .shrink-0 > .overflow-hidden, [data-ah-np="deck"] .now-cover) [style*="border-radius"] {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 0 !important;
+}
+
+/* Paused, the app takes a music video away but leaves the cover under it hidden, which is a black box. */
+[data-ah-np] .transition-opacity.opacity-0:only-child {
+  opacity: 1;
+}
+
+/* Captions: the lyrics as one centred passage at a fixed size, for the views that lead with the picture. */
+:is([data-ah-np="stage"] > .lw-dark-stage, [data-ah-np="focus"]) .lw-karaoke-scroll {
+  padding: 4cqh 24px 24cqh !important;
+}
+
+:is([data-ah-np="stage"] > .lw-dark-stage, [data-ah-np="focus"]) [data-lw="lyrics-line"] {
+  align-items: center !important;
+}
+
+:is([data-ah-np="stage"] > .lw-dark-stage, [data-ah-np="focus"]) .lw-lyric-btn {
+  padding-inline: 12px !important;
+  text-align: center !important;
+  transform-origin: center !important;
+}
+
+:is([data-ah-np="stage"] > .lw-dark-stage, [data-ah-np="focus"]) .lw-lyric-main {
+  font-size: clamp(24px, 5cqh, 36px) !important;
+  line-height: 1.25 !important;
+}
+
+:is([data-ah-np="stage"] > .lw-dark-stage, [data-ah-np="focus"]) .lw-lyric-sub {
+  font-size: 16px !important;
+  line-height: 24px !important;
+}
+
+/* Stage: a scalloped cover far bigger than the page runs off its left edge, the title on a solid block. */
+[data-ah-np="stage"] {
+  --s: min(calc(var(--h) * 1.16), 58cqw);
+}
+
+[data-ah-np="stage"] > div > [style*="mask-image"] {
+  top: calc((var(--h) - var(--s)) / 2) !important;
+  bottom: auto !important;
+  left: -7cqw !important;
+  width: var(--s) !important;
+  height: var(--s);
+  mask-image: none !important;
+  clip-path: var(--ah-cookie9);
+  animation: ah-np-bloom var(--ah-slow-spatial);
+}
+
+@keyframes ah-np-bloom {
+  from { clip-path: var(--ah-burst); rotate: -24deg; scale: 0.7; }
+}
+
+[data-ah-np="stage"] > div > .z-10:has([data-lw="lyrics-view"]) {
+  left: calc(var(--s) - 7cqw + 24px) !important;
+  bottom: var(--foot);
+  padding: 66px 36px 0 0;
+}
+
+[data-ah-np="stage"] .ah-np-title {
+  --size: clamp(28px, 3.6cqw, 57px);
+  left: 24px;
+  bottom: calc(24px + var(--foot));
+  max-width: calc(var(--s) - 7cqw - 24px);
+  padding: 20px 28px;
+  border-radius: 36px 36px 36px 12px;
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+
+/* No lyrics: the picture takes the whole page. */
+[data-ah-np="stage"]:not(:has([data-lw="lyrics-view"])) > div > [style*="mask-image"] {
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100%;
+  clip-path: none;
+  animation-name: ah-np-widen;
+}
+
+@keyframes ah-np-widen {
+  from { opacity: 0; scale: 1.08; }
+}
+
+/* A music video always does, with the lyrics as captions over its lower edge. */
+[data-ah-np="stage"] > .lw-dark-stage:has([data-lw="lyrics-view"]) > .bg-black.opacity-100::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 0;
+  background: linear-gradient(transparent, #000000b3 70%);
+}
+
+[data-ah-np="stage"] > .lw-dark-stage > .bg-black > .transition-opacity {
+  display: none;
+}
+
+[data-ah-np="stage"] > .lw-dark-stage > .z-10:has([data-lw="lyrics-view"]) {
+  top: auto;
+  right: 12cqw;
+  left: 12cqw !important;
+  height: 30cqh;
+  padding: 0;
+  animation: ah-np-up var(--ah-slow-spatial);
+}
+
+[data-ah-np="stage"]:has(> .lw-dark-stage) .ah-np-title {
+  --size: 28px;
+  top: 24px;
+  bottom: auto;
+  max-width: 44cqw;
+  padding: 14px 24px;
+  border-radius: 12px 28px 28px 28px;
+  animation: ah-np-down var(--ah-slow-spatial);
+}
+
+/* Clear of the app's back button, which only fullscreen has. */
+[data-ah-np="stage"]:has(> .lw-dark-stage):has(.immersive-dock) .ah-np-title {
+  left: 64px;
+}
+
+@keyframes ah-np-up {
+  from { opacity: 0; translate: 0 64px; }
+}
+
+@keyframes ah-np-down {
+  from { opacity: 0; translate: 0 -64px; }
+}
+
+/* Focus: M3's centred hero carousel. The songs around the current one are its small items. */
+[data-ah-np="focus"] {
+  --d: min(calc(var(--h) * 0.68), 52cqw); /* the middle: ring and cover, or the video */
+  --w: var(--d);
+  --top: calc(var(--h) * 0.07);
+}
+
+[data-ah-np="focus"]:has([data-lw="lyrics-view"]):not(:has(.pointer-events-none > div > [data-lw="lyrics-view"])) {
+  --d: min(calc(var(--h) * 0.52), 52cqw);
+  --top: calc(var(--h) * 0.05);
+}
+
+[data-ah-np="focus"][data-ah-wide] {
+  --d: min(calc(var(--h) * 0.56), 34cqw);
+  --w: calc(var(--d) * 16 / 9);
+}
+
+[data-ah-np="focus"][data-ah-wide]:has(.pointer-events-none > div > [data-lw="lyrics-view"]) {
+  --d: min(calc(var(--h) * 0.7), 32cqw);
+}
+
+[data-ah-np="focus"] > div > .z-10,
+[data-ah-np="focus"] > div > .z-10 :is(.flex, .shrink-0):not([data-lw="lyrics-view"], [data-lw="lyrics-view"] *, .shrink-0 .shrink-0) {
+  position: static;
+}
+
+[data-ah-np="focus"] .shrink-0 > .overflow-hidden {
+  position: absolute;
+  top: calc(var(--top) + var(--d) * 0.08);
+  left: calc(50% - var(--d) * 0.42);
+  width: calc(var(--d) * 0.84) !important;
+  max-width: none !important;
+  height: calc(var(--d) * 0.84);
+  border-radius: 0;
+  box-shadow: none;
+  clip-path: var(--ah-cookie9);
+  scale: 0.92;
+  transition: scale var(--ah-slow-spatial);
+}
+
+:root[data-ah-playing] [data-ah-np="focus"] .shrink-0 > .overflow-hidden {
+  scale: 1;
+}
+
+[data-ah-np="focus"] .shrink-0 > .overflow-hidden > div {
+  animation: ah-np-turn var(--ah-slow-spatial);
+}
+
+@keyframes ah-np-turn {
+  from { opacity: 0; rotate: -30deg; scale: 0.6; }
+}
+
+[data-ah-np="focus"][data-ah-wide] .shrink-0 > .overflow-hidden {
+  top: var(--top);
+  left: calc(50% - var(--w) / 2);
+  width: var(--w) !important;
+  height: var(--d);
+  border-radius: 32px;
+  clip-path: none;
+  scale: 1;
+  animation: ah-np-unfold var(--ah-slow-spatial);
+}
+
+@keyframes ah-np-unfold {
+  from { scale: 0.6 0.9; border-radius: 50%; }
+}
+
+[data-ah-np="focus"] .shrink-0 > :is(h1, p) {
+  display: none;
+}
+
+.ah-np-row {
+  position: absolute;
+  z-index: 9;
+  top: var(--top);
+  left: 0;
+  right: 0;
+  display: flex;
+  height: var(--d);
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.ah-np-side {
+  display: flex;
+  flex: 1 0 0;
+  height: 100%;
+  align-items: center;
+  gap: 8px;
+}
+
+.ah-np-side:first-child {
+  justify-content: flex-end;
+}
+
+/* Each step away from the current song is shorter, like a pyramid. */
+.ah-np-side > * {
+  flex-shrink: 0;
+  width: 48px;
+  height: 40%;
+  border-radius: 24px;
+  background: var(--md-surface-container);
+  transition: width var(--ah-default-spatial), border-radius var(--ah-default-spatial);
+}
+
+.ah-np-side > .near {
+  width: min(13cqw, 160px);
+  height: 64%;
+  border-radius: 28px;
+}
+
+.ah-np-side > button:hover {
+  width: min(16cqw, 200px);
+  border-radius: 44px;
+}
+
+.ah-np-side > button:active {
+  border-radius: 16px;
+}
+
+.ah-np-side img {
+  animation: ah-np-turn var(--ah-slow-spatial);
+}
+
+@container (max-width: 1100px) {
+  .ah-np-side > :not(.near) {
+    display: none;
+  }
+}
+
+/* The app reports the position a few times a second. The transition glides from one to the next. */
+@property --ah-np-p {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.ah-np-ring {
+  position: relative;
+  flex: none;
+  width: var(--w);
+  height: 100%;
+  transition: --ah-np-p 1s linear;
+}
+
+/* Below the buttons, also in the smallest window. */
+[data-ah-np="focus"][data-ah-wide] .ah-np-side > * {
+  max-height: calc((var(--top) + var(--d) / 2 - 62px) * 2);
+}
+
+[data-ah-np="focus"][data-ah-wide] .ah-np-ring > * {
+  display: none;
+}
+
+/* A wavy progress indicator: played is the wave, the rest a plain line; flat while paused. */
+.ah-np-ring > span {
+  position: absolute;
+  inset: 0;
+  --turn: calc(var(--ah-np-p, 0) * 360deg);
+  mask-image: conic-gradient(transparent calc(var(--turn) + 3deg), #000 0 357deg, transparent 0);
+}
+
+.ah-np-ring > .played {
+  mask-image: conic-gradient(#000 var(--turn), transparent 0);
+}
+
+.ah-np-ring svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--md-secondary-container);
+  stroke-width: 4px;
+}
+
+.ah-np-ring .played svg {
+  stroke: var(--md-primary);
+}
+
+/* A box around the svg turns: the svg itself would be redrawn every frame. */
+.ah-np-ring .played > span {
+  display: block;
+  height: 100%;
+  animation: ah-np-spin 90s linear infinite paused;
+}
+
+:root[data-ah-playing] .ah-np-ring .played > span {
+  animation-play-state: running;
+}
+
+.ah-np-ring path {
+  d: var(--flat);
+  vector-effect: non-scaling-stroke;
+  transition: d var(--ah-slow-spatial);
+}
+
+:root[data-ah-playing] .ah-np-ring .played path {
+  d: var(--wave);
+}
+
+@keyframes ah-np-spin {
+  to { rotate: 1turn; }
+}
+
+[data-ah-np="focus"] .ah-np-title {
+  --size: clamp(28px, 6cqh, 45px);
+  top: calc(var(--top) + var(--d) + var(--h) * 0.02);
+  left: 10cqw;
+  right: 10cqw;
+  align-items: center;
+  text-align: center;
+}
+
+[data-ah-np="focus"] .ah-np-title h1 {
+  -webkit-line-clamp: 1;
+}
+
+[data-ah-np="focus"] .ah-np-title p {
+  max-width: 100%;
+  color: var(--md-primary);
+}
+
+[data-ah-np="focus"] .flex > .h-full:not(.pointer-events-none):has(> div > [data-lw="lyrics-view"]) {
+  position: absolute;
+  bottom: var(--foot);
+  left: 12cqw;
+  width: 76cqw !important;
+  height: calc(var(--h) * 0.24);
+}
+
+/* Deck: tonal cards 8px apart, the cover's corners rounder than the rest. */
+[data-ah-np="deck"] {
+  --pad: 16px;
+  --gap: 8px;
+  --row: 104px;
+  --cw: min(calc(var(--h) - 2 * var(--pad) - var(--gap) - var(--row)), 40cqw);
+  --ch: var(--cw);
+  --right: calc(var(--pad) + var(--cw) + var(--gap)); /* where the second column starts */
+}
+
+[data-ah-np="deck"]:not(:has(.now-lyrics)) {
+  --cw: min(calc(var(--h) - 2 * var(--pad)), 48cqw);
+}
+
+[data-ah-np="deck"]:has(.with-video) {
+  --cw: min(calc((var(--h) - 2 * var(--pad) - var(--gap) - var(--row)) * 16 / 9), 60cqw);
+  --ch: calc(var(--cw) * 9 / 16);
+}
+
+[data-ah-np="deck"] :is(.now-body, .now-stage, .now-track) {
+  position: static !important;
+  animation: none !important;
+}
+
+[data-ah-np="deck"] :is(.now-label, .now-meta) {
+  display: none;
+}
+
+[data-ah-np="deck"] .now-header {
+  position: absolute;
+  top: calc(var(--pad) + 12px);
+  right: calc(var(--pad) + 12px);
+  padding: 0;
+}
+
+[data-ah-np="deck"] .now-cover {
+  position: absolute;
+  z-index: 10;
+  top: var(--pad);
+  left: var(--pad);
+  width: var(--cw);
+  height: var(--ch);
+  border-radius: 48px;
+  box-shadow: none;
+  animation: ah-np-card var(--ah-slow-spatial);
+}
+
+[data-ah-np="deck"] .with-video .now-cover {
+  border-radius: 32px;
+  animation-name: ah-np-unfold;
+}
+
+[data-ah-np="deck"] .now-lyrics {
+  position: absolute;
+  z-index: 10;
+  top: var(--pad);
+  right: var(--pad);
+  bottom: calc(var(--foot) + var(--pad) + var(--row) + var(--gap));
+  left: var(--right);
+  width: auto;
+  height: auto;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding-top: 60px; /* the buttons */
+  border-radius: 28px;
+  background: var(--md-surface-container);
+  animation: ah-np-card var(--ah-slow-spatial) 50ms backwards;
+}
+
+[data-ah-np="deck"] .ah-np-title {
+  --size: clamp(20px, min(2.6cqw, (var(--h) - 2 * var(--pad) - var(--ch) - var(--gap) - 48px) / 2.3), 36px); /* two lines fit */
+  top: calc(var(--pad) + var(--ch) + var(--gap));
+  bottom: calc(var(--foot) + var(--pad));
+  left: var(--pad);
+  width: var(--cw);
+  padding: 12px 28px;
+  border-radius: 28px;
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  animation: ah-np-card var(--ah-slow-spatial) 100ms backwards;
+}
+
+.ah-np-queue {
+  position: absolute;
+  z-index: 11;
+  right: var(--pad);
+  bottom: calc(var(--foot) + var(--pad));
+  left: var(--right);
+  display: grid;
+  height: var(--row);
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 2px;
+}
+
+.ah-np-queue > button {
+  display: grid;
+  grid-template: "cover title" 1fr "cover artist" 1fr / 72px minmax(0, 1fr);
+  padding: 16px;
+  column-gap: 16px;
+  border-radius: 8px;
+  background: var(--md-surface-container-highest);
+  color: var(--md-on-surface);
+  text-align: start;
+  transition: border-radius var(--ah-default-spatial);
+  animation: ah-np-card var(--ah-slow-spatial) backwards;
+}
+
+.ah-np-queue > :first-child {
+  border-start-start-radius: 28px;
+  border-end-start-radius: 28px;
+  animation-delay: 150ms;
+}
+
+.ah-np-queue > :nth-child(2) {
+  animation-delay: 200ms;
+}
+
+.ah-np-queue > :last-child {
+  border-start-end-radius: 28px;
+  border-end-end-radius: 28px;
+  animation-delay: 250ms;
+}
+
+.ah-np-queue > button:is(:hover, :focus-visible) {
+  border-radius: 28px;
+}
+
+.ah-np-queue img {
+  grid-area: cover;
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+}
+
+.ah-np-queue span {
+  grid-area: title;
+  align-self: end;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ah-np-queue span + span {
+  grid-area: artist;
+  align-self: start;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+@container (max-width: 1000px) {
+  .ah-np-queue > button:nth-child(n + 2) {
+    display: none;
+  }
+
+  .ah-np-queue > :first-child {
+    border-radius: 28px;
+  }
+}
+
+/* No lyrics: the title gets the second column. */
+[data-ah-np="deck"]:not(:has(.now-lyrics)) .ah-np-title {
+  --size: clamp(20px, min(5.6cqw, (var(--h) - 272px) / 3.4), 88px); /* three lines fit under the buttons */
+  top: var(--pad);
+  right: var(--pad);
+  bottom: calc(var(--foot) + var(--pad) + var(--row) + var(--gap));
+  left: var(--right);
+  width: auto;
+  justify-content: flex-end;
+  padding: 60px 36px 36px;
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+  animation-name: ah-np-card-2;
+}
+
+[data-ah-np="deck"]:not(:has(.now-lyrics)) :is(.np-quick-btn:not([data-active="true"]), .np-more-btn) {
+  background: var(--md-surface-container) !important;
+}
+
+[data-ah-np="deck"]:not(:has(.now-lyrics)) .ah-np-title h1 {
+  -webkit-line-clamp: 3;
+}
+
+[data-ah-np="deck"]:not(:has(.now-lyrics)) .ah-np-title p {
+  font-size: 22px;
+  line-height: 32px;
+}
+
+[data-ah-np="deck"]:has(.with-video):not(:has(.now-lyrics)) {
+  --cw: min(calc((var(--h) - 2 * var(--pad)) * 16 / 9), 70cqw);
+}
+
+[data-ah-np="deck"]:has(.with-video):not(:has(.now-lyrics)) .ah-np-title {
+  --size: clamp(20px, min(3.4cqw, (var(--h) - 272px) / 3.4), 57px);
+  padding: 60px 28px 28px;
+}
+
+[data-ah-np="deck"]:has(.with-video):not(:has(.now-lyrics)) .ah-np-queue > button {
+  border-radius: 28px;
+}
+
+[data-ah-np="deck"]:has(.with-video):not(:has(.now-lyrics)) .ah-np-queue > button:nth-child(n + 2) {
+  display: none;
+}
+
+/* A video with lyrics: they get the full height, the queue moves in beside the title. */
+[data-ah-np="deck"]:has(.with-video):has(.now-lyrics) .now-lyrics {
+  bottom: calc(var(--foot) + var(--pad));
+}
+
+[data-ah-np="deck"]:has(.with-video):has(.now-lyrics) .ah-np-title {
+  width: calc(var(--cw) * 0.45);
+}
+
+[data-ah-np="deck"]:has(.with-video):has(.now-lyrics) .ah-np-queue {
+  top: calc(var(--pad) + var(--ch) + var(--gap));
+  right: auto;
+  left: calc(var(--pad) + var(--cw) * 0.45 + var(--gap));
+  width: calc(var(--cw) * 0.55 - var(--gap));
+  height: auto;
+}
+
+[data-ah-np="deck"]:has(.with-video):has(.now-lyrics) .ah-np-queue > button {
+  align-content: center;
+  grid-template-rows: auto auto;
+  border-radius: 28px;
+}
+
+[data-ah-np="deck"]:has(.with-video):has(.now-lyrics) .ah-np-queue > button:nth-child(n + 2) {
+  display: none;
+}
+
+/* Lyrics only, the app's focus mode. */
+[data-ah-np="deck"]:not(:has(.now-track)) .now-lyrics {
+  left: var(--pad);
+}
+
+[data-ah-np="deck"]:not(:has(.now-track)) .ah-np-title {
+  --size: 24px;
+  top: auto;
+  height: var(--row);
+}
+
+@keyframes ah-np-card {
+  from { opacity: 0; translate: 0 64px; scale: 0.92; }
+}
+
+@keyframes ah-np-card-2 {
+  from { opacity: 0; translate: 0 64px; scale: 0.92; }
+}
+
+/* Fullscreen: the pane fills the window again. */
+[data-lw="main-stage"]:has([data-lw="immersive-player-dock"]) {
+  margin-inline: 0;
+  border-radius: 0;
+}
+
+/* Fullscreen player: a floating toolbar. */
+.immersive-dock {
+  --ah-behind: var(--md-surface-container-high);
+  border: 0 !important;
+  border-radius: 32px !important;
+  background: var(--md-surface-container-high) !important;
+  backdrop-filter: none !important;
+  box-shadow: var(--ah-level3) !important;
+}
+
+.immersive-dock .immersive-dock-center {
+  gap: 6px !important; /* keeps the seek handle off the play button */
+}
+
+.immersive-dock .immersive-play {
+  width: 48px;
+  height: 32px;
+  border-radius: 16px !important;
+}
+
+:root[data-ah-playing] .immersive-dock .immersive-play {
+  border-radius: 10px !important;
+}
+
+:is(.np-quick-btn, .np-more-btn) {
+  width: 40px !important;
+  height: 40px !important;
+  border: 0 !important;
+  border-radius: 40px !important;
+  background: var(--md-secondary-container) !important;
+  color: var(--md-on-secondary-container) !important;
+}
+
+:is(.np-quick-btn, .np-more-btn):hover {
+  background: color-mix(in srgb, var(--md-on-secondary-container) 8%, var(--md-secondary-container)) !important;
+}
+
+:is(.np-quick-btn, .np-more-btn):active,
+.np-quick-btn[data-active="true"] {
+  border-radius: 12px !important;
+}
+
+/* Already tonal when off, so on is the full accent. */
+.np-quick-btn[data-active="true"] {
+  background: var(--md-primary) !important;
+  color: var(--md-on-primary) !important;
+}
+
+.immersive-dock .wave-hslider {
+  block-size: 32px !important;
+}
+
+.immersive-dock .hslider-thumb {
+  block-size: 28px !important;
+}
+
+/* Fullscreen has a volume slider of its own, a range input. Made to match the pop-up of the player bar. */
+.immersive-dock-right {
+  position: relative;
+}
+
+.immersive-dock-right > div {
+  position: absolute;
+  z-index: 40;
+  right: 50%;
+  bottom: calc(100% + 80px);
+  width: 160px;
+  height: 40px;
+  margin-right: -80px;
+  rotate: -90deg;
+  scale: 0.8;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    scale var(--ah-fast-spatial),
+    opacity var(--ah-fast-effects) 200ms,
+    visibility 0s 400ms;
+}
+
+.immersive-dock-right:is(:hover, :has(:focus-visible, :active)) > div {
+  scale: 1;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    scale var(--ah-fast-spatial),
+    opacity var(--ah-fast-effects),
+    visibility 0s;
+}
+
+.immersive-dock-right:hover::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  width: 40px;
+  height: 24px;
+}
+
+.immersive-dock-right > div::before {
+  content: "";
+  position: absolute;
+  inset: -8px -40px -8px -12px;
+  border-radius: 28px;
+  background: var(--md-surface-container-high);
+  box-shadow: var(--ah-level2);
+}
+
+.immersive-dock-right .wave-hslider {
+  block-size: 40px !important;
+}
+
+.immersive-dock-right .wave-hslider::after {
+  counter-reset: volume calc(var(--slider-frac) * 100);
+  content: counter(volume) "%";
+  position: absolute;
+  right: -42px;
+  width: 40px;
+  color: var(--md-on-surface);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  text-align: center;
+  rotate: 90deg;
+}
+
+.immersive-dock-right .hslider-track {
+  block-size: 40px !important;
+  border-radius: 12px !important;
+}
+
+.immersive-dock-right .hslider-fill {
+  border-radius: 0 !important;
+}
+
+.immersive-dock-right .hslider-thumb {
+  block-size: 52px !important;
+}
+
+/* A music video playing in fullscreen Full Bleed: once the mouse rests, only it and the lyrics stay. The app keeps the time
+   (3 seconds unless its setting says otherwise) and fades its own controls and the cursor. */
+.ah-np > * {
+  transition: opacity var(--ah-slow-effects);
+}
+
+:root[data-ah-playing] [data-ah-np="stage"]:has(.bg-black.opacity-100):has(.immersive-dock[data-idle="true"]) > .ah-np:not(:has(:focus-visible)) > * {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Filled cards carry no outline. */
+.jam-card,
+[data-lw="main-stage"] .rounded-\[12px\].border:not(button) {
+  border-color: transparent !important;
+  background: var(--md-surface-container) !important;
+}
+
+/* Equalizer: tabs and bar-handled sliders. */
+[data-lw="equalizer-panel"] .grid-cols-2 > button {
+  border-radius: 40px !important;
+}
+
+[data-lw="equalizer-panel"] .grid-cols-2 > button[class*="bg-[var(--lw-accent-soft)]"] {
+  background: var(--md-secondary-container) !important;
+  color: var(--md-on-secondary-container) !important;
+}
+
+.wave-vslider .vslider-track {
+  width: 8px;
+  background: var(--md-secondary-container);
+}
+
+.wave-vslider .vslider-fill {
+  background: var(--md-primary);
+}
+
+.wave-vslider .vslider-thumb {
+  height: 4px !important;
+  width: 20px !important;
+  border: 0 !important;
+  border-radius: 2px !important;
+  background: var(--md-primary) !important;
+  box-shadow: none !important;
+  transform: translate(-50%, -2px) !important;
+}
+
+/* 12. Store and Stats cards --------------------------------------------- */
+
+[data-lw="plugin-store-card"],
+[data-lw="plugin-store-header"],
+[data-lw="stats-card"],
+[data-lw="stats-tile"] {
+  border: 0 !important;
+  border-radius: 20px !important;
+  background: var(--md-surface-container) !important;
+  box-shadow: none !important;
+  transition: border-radius var(--ah-default-spatial) !important;
+}
+
+:is([data-lw="plugin-store-card"], [data-lw="stats-tile"]):hover {
+  border-radius: 32px !important;
+}
+
+.recent-search-row {
+  border: 0 !important;
+  border-radius: 16px !important;
+}
+
+/* Mood tiles morph like the covers. */
+.mood-tile {
+  border-radius: 20px !important;
+}
+
+.mood-tile:hover {
+  border-radius: 36px !important;
+}
+
+[data-lw="stats-tile"] .uppercase {
+  font-weight: 500 !important;
+  color: var(--md-on-surface-variant) !important;
+}
+
+[data-lw="stats-tile-value"] {
+  font-size: 36px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  color: var(--md-primary) !important;
+}
+
+/* Tile icons sit in a run of Material shapes. */
+[data-lw="stats-tile"] span[class~="bg-[var(--lw-accent-subtle)]"].grid {
+  width: 36px;
+  height: 36px;
+  border-radius: 0;
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  clip-path: var(--ah-cookie);
+}
+
+[data-lw="stats-tile"]:nth-child(4n + 2) span[class~="bg-[var(--lw-accent-subtle)]"].grid {
+  clip-path: var(--ah-sunny);
+}
+
+[data-lw="stats-tile"]:nth-child(4n + 3) span[class~="bg-[var(--lw-accent-subtle)]"].grid {
+  clip-path: var(--ah-cookie4);
+}
+
+[data-lw="stats-tile"]:nth-child(4n) span[class~="bg-[var(--lw-accent-subtle)]"].grid {
+  clip-path: var(--ah-pentagon);
+}
+
+[data-lw="stats-persona"] {
+  background: var(--md-surface-container-highest) !important;
+}
+
+[data-lw="stats-heat-cell"],
+[data-lw="stats-cal-cell"] {
+  border-radius: 4px !important;
+}
+
+/* 13. Motion ------------------------------------------------------------ */
+
+/* Page sections spring up in turn; the app already staggers them with --lw-delay. */
+.lw-enter {
+  animation: ah-rise var(--ah-slow-spatial) var(--lw-delay, 0ms) backwards !important;
+}
+
+/* Only Home and the Store ask for that. Elsewhere the page's own sections do the same, on opening
+   and when a tab puts new ones in. */
+:is(.stage-scroll > .lw-route-enter > *, .library-page) > :not(dialog, .lw-enter, .lw-scroll, [data-lw="settings-page"] > *),
+.library-page > .lw-scroll > *,
+[data-ah-swapped],
+[data-lw="settings-page"] :is(aside, .max-w-\[640px\] > *) {
+  animation: ah-rise var(--ah-slow-spatial) backwards;
+}
+
+:is(.stage-scroll > .lw-route-enter > *, .library-page) > :nth-child(2) {
+  animation-delay: 50ms;
+}
+
+:is(.stage-scroll > .lw-route-enter > *, .library-page) > :nth-child(3),
+.library-page > .lw-scroll > * {
+  animation-delay: 100ms;
+}
+
+:is(.stage-scroll > .lw-route-enter > *, .library-page) > :nth-child(n + 4) {
+  animation-delay: 150ms;
+}
+
+@keyframes ah-rise {
+  from { opacity: 0; translate: 0 48px; }
+}
+
+/* A new song's cover arrives as a cookie and settles into its rounded square. */
+[data-lw="player-bar"] .dock-cover .lw-route-enter {
+  animation: ah-cover var(--ah-slow-spatial) !important;
+}
+
+@keyframes ah-cover {
+  from { clip-path: var(--ah-cookie); rotate: -30deg; scale: 0.6; }
+  to { clip-path: var(--ah-square); }
+}
+
+/* Pages fade through; their sections rise on top of that. */
+[data-lw="main-stage"] .lw-route-enter {
+  animation: ah-fade var(--ah-slow-effects) backwards;
+}
+
+@keyframes ah-fade {
+  from { opacity: 0; }
+}
+
+/* Repeated :root outranks every rule above. The 1ms seek-bar signal is invisible and stays. */
+:root:root:root:root:is([data-performance="true"], [data-reduced-motion]) :not(.dock-slider-fill),
+:root:root:root:root:is([data-performance="true"], [data-reduced-motion]) *::before,
+:root:root:root:root:is([data-performance="true"], [data-reduced-motion]) *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:root:root:root:root :not(.dock-slider-fill),
+  :root:root:root:root:root *::before,
+  :root:root:root:root:root *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
