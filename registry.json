@@ -2229,6 +2229,40 @@
       "entry": "theme.css",
       "script": "theme.js",
       "stars": 0
+    },
+    {
+      "id": "keymon-ache-dance",
+      "name": "Keymon Ache Dance",
+      "type": "snippet",
+      "source": "external",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "minAppVersion": "2.6.0",
+      "author": {
+        "name": "@ToKaiseHaiAp",
+        "github": "Urxfather"
+      },
+      "description": "Bring nostalgic Toyland vibes to LastWave Desktop with Keymon Ache grooving in his signature 8-frame dance right on the live progress bar. Includes a sky-blue to gold seekbar trail, floating music notes, and automatic pause/reduced-motion support — crafted by @ToKaiseHaiAp.",
+      "tags": [
+        "seekbar",
+        "keymon-ache",
+        "dance",
+        "animated",
+        "cartoon"
+      ],
+      "previews": [
+        "previews/preview.png"
+      ],
+      "swatch": [
+        "#24a9f5",
+        "#ffd54f",
+        "#ff3b5c"
+      ],
+      "updatedAt": "2027-01-01",
+      "repo": "Urxfather/lastwave-keymon-ache-dance",
+      "commit": "467ed594e31303c5a958fced0afb02ca82da98f4",
+      "subpath": "",
+      "stars": 0
     }
   ]
 }
