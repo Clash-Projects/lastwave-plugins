@@ -2229,6 +2229,40 @@
       "entry": "theme.css",
       "script": "theme.js",
       "stars": 0
+    },
+    {
+      "id": "supercar-smoke",
+      "name": "Supercar Drift Smoke",
+      "type": "snippet",
+      "source": "external",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "minAppVersion": "2.6.0",
+      "author": {
+        "name": "@ToKaiseHaiAp",
+        "github": "Urxfather"
+      },
+      "description": "A crimson hypercar tearing down your LastWave progress bar with spinning alloy wheels, exhaust backfire, and a billowing cloudy white tire-smoke trail. Works in both normal and fullscreen docks — crafted by @ToKaiseHaiAp.",
+      "tags": [
+        "seekbar",
+        "supercar",
+        "car",
+        "smoke",
+        "animated"
+      ],
+      "previews": [
+        "previews/preview.png"
+      ],
+      "swatch": [
+        "#e51c23",
+        "#ffffff",
+        "#ff7b00"
+      ],
+      "updatedAt": "2027-01-02",
+      "repo": "Urxfather/lastwave-supercar-drift-smoke",
+      "commit": "6960c0780c535f9694f18e3943cc24bcf6792053",
+      "subpath": "",
+      "stars": 0
     }
   ]
 }
