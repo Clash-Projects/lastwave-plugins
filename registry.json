@@ -2229,6 +2229,40 @@
       "entry": "theme.css",
       "script": "theme.js",
       "stars": 0
+    },
+    {
+      "id": "ocean-wave-seekbar",
+      "name": "Ocean Wave Surge",
+      "type": "snippet",
+      "source": "external",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "minAppVersion": "2.6.0",
+      "author": {
+        "name": "@ToKaiseHaiAp",
+        "github": "Urxfather"
+      },
+      "description": "A crashing turquoise ocean wave with seafoam crest, bubbles, and flying splash droplets surging forward along the live progress bar. Supports both the main player bar and fullscreen immersive dock — crafted by @ToKaiseHaiAp.",
+      "tags": [
+        "seekbar",
+        "ocean",
+        "wave",
+        "water",
+        "animated"
+      ],
+      "previews": [
+        "previews/preview.png"
+      ],
+      "swatch": [
+        "#023e8a",
+        "#00b4d8",
+        "#ffffff"
+      ],
+      "updatedAt": "2027-01-02",
+      "repo": "Urxfather/lastwave-ocean-wave-surge",
+      "commit": "2a6be2f42443cc2e776d4a333f30911c1ea5dae1",
+      "subpath": "",
+      "stars": 0
     }
   ]
 }
