@@ -2229,6 +2229,42 @@
       "entry": "theme.css",
       "script": "theme.js",
       "stars": 0
+    },
+    {
+      "id": "hoodie-river-splash",
+      "name": "Hoodie Boy River Splash",
+      "type": "snippet",
+      "source": "external",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "minAppVersion": "2.6.0",
+      "author": {
+        "name": "@ToKaiseHaiAp",
+        "github": "Urxfather"
+      },
+      "description": "An anime boy in a light-brown hoodie (hood down, styled black hair) and half-pants sitting on a grey brick dam wall seekbar with a blue river flowing underneath as his dangling feet kick up water splashes — crafted by @ToKaiseHaiAp.",
+      "tags": [
+        "seekbar",
+        "hoodie",
+        "river",
+        "water",
+        "splash",
+        "anime",
+        "animated"
+      ],
+      "previews": [
+        "previews/preview.png"
+      ],
+      "swatch": [
+        "#6b737d",
+        "#00b4d8",
+        "#c59265"
+      ],
+      "updatedAt": "2027-01-02",
+      "repo": "Urxfather/lastwave-hoodie-river-splash",
+      "commit": "b127afbfc35bfb4f814512505d9976190bab8006",
+      "subpath": "",
+      "stars": 0
     }
   ]
 }
