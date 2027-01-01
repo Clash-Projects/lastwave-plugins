@@ -2229,6 +2229,40 @@
       "entry": "theme.css",
       "script": "theme.js",
       "stars": 0
+    },
+    {
+      "id": "shinchan-dance",
+      "name": "Shinchan Dance",
+      "type": "snippet",
+      "source": "external",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "minAppVersion": "2.6.0",
+      "author": {
+        "name": "@ToKaiseHaiAp",
+        "github": "Urxfather"
+      },
+      "description": "Shinnosuke Nohara (Shinchan) performs his iconic Buri-Buri butt dance and Action Kamen groove right on top of the live progress bar. Features a vibrant red-to-gold seekbar trail, floating comic music notes, and automatic pause/reduced-motion support — crafted by @ToKaiseHaiAp.",
+      "tags": [
+        "seekbar",
+        "shinchan",
+        "anime",
+        "dance",
+        "animated"
+      ],
+      "previews": [
+        "previews/preview.png"
+      ],
+      "swatch": [
+        "#e5242b",
+        "#ffd426",
+        "#fbd0b0"
+      ],
+      "updatedAt": "2027-01-01",
+      "repo": "Urxfather/lastwave-shinchan-dance",
+      "commit": "0a36e10f9180158b6dc5b117404c286f7e172bda",
+      "subpath": "",
+      "stars": 0
     }
   ]
 }
